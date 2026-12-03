@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Veyraq.Core/Veyraq.Core.csproj" />
+    <Project Path="src/Veyraq/Veyraq.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Veyraq.Core.Tests/Veyraq.Core.Tests.csproj" />
+  </Folder>
+</Solution>

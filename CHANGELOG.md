@@ -1,3 +1,8 @@
+## [Veyraq 0.3.0] - 2026-12-03
+
+- **Attribution:** Veyraq by Tafeem, based on Koda for Windows by Ivorisnoob (GPL-3.0).
+- **Rebranding:** Renamed application, namespaces (Veyraq.*), executable (Veyraq.exe), MSI installer (Veyraq.msi), AUMID (Veyraq.Desktop), URI protocol (eyraq://), local data directory (%LocalAppData%\Veyraq / VEYRAQ_DATA), icons, and repository links.
+- **WinUI 3 Liquid Glass & DESIGN.md Styling:** Applied Veyraq's Android DESIGN.md & Color.kt palette (#B8D4FF primary blue, #D0BCFF secondary purple, #1E1E1E dark surface tokens), 16px/8px rounded geometry, and floating Liquid Glass player dock styling in App.xaml and MainWindow.xaml.
 # Changelog
 
 What changed in each release of Koda for Windows, newest first.
@@ -90,7 +95,7 @@ your place.
 - **Mini player.** A small always-on-top player for while you work.
 - **Skip back and ahead** buttons beside previous and next, by 5, 10, 15 or 30 seconds, also on
   Ctrl+Alt+Left and Right.
-- **The Windows ways in.** Open at login, taskbar progress and thumbnail buttons, `koda://`
+- **The Windows ways in.** Open at login, taskbar progress and thumbnail buttons, `veyraq://`
   links, the Windows share sheet for a song's link, and a choice of audio output.
 
 ### Fixed

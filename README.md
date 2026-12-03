@@ -1,5 +1,10 @@
+# Veyraq for Windows
+
+> **Veyraq by Tafeem, based on Koda for Windows by Ivorisnoob (GPL-3.0)**
+
+---
 <p align="center">
-  <img src="src/Koda/Assets/icon.png" width="120" alt="Koda logo"/>
+  <img src="src/Veyraq/Assets/icon.png" width="120" alt="Koda logo"/>
 </p>
 
 <h1 align="center">Koda for Windows</h1>
@@ -9,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ivorisnoob/koda-windows/releases/latest"><img src="https://img.shields.io/github/v/release/Ivorisnoob/koda-windows?style=for-the-badge&label=download&color=0078D4" alt="Latest release"/></a>
+  <a href="https://github.com/Tafeem/Veyraq-Windows/releases/latest"><img src="https://img.shields.io/github/v/release/Ivorisnoob/koda-windows?style=for-the-badge&label=download&color=0078D4" alt="Latest release"/></a>
   <img src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 11"/>
   <img src="https://img.shields.io/badge/.NET-10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10"/>
   <img src="https://img.shields.io/badge/WinUI%203-6750A4?style=for-the-badge&logo=windows&logoColor=white" alt="WinUI 3"/>
@@ -54,13 +59,13 @@ shared with Koda for Android and the rest of the family.
 
 ## Download
 
-Get the latest release from the [releases page](https://github.com/Ivorisnoob/koda-windows/releases/latest).
+Get the latest release from the [releases page](https://github.com/Tafeem/Veyraq-Windows/releases/latest).
 Both downloads are for Windows 11 on x64 and carry everything they need.
 
 | File | What it is |
 |---|---|
 | `Koda-<version>-win-x64.msi` | **The installer.** Double-click it: Koda lands in your own Programs folder with a Start menu entry. No administrator rights needed. Installing a newer version replaces the old one and keeps your library. |
-| `Koda-<version>-win-x64-portable.zip` | **Portable.** Unzip anywhere and run `Koda.exe`. Nothing is installed or registered. |
+| `Koda-<version>-win-x64-portable.zip` | **Portable.** Unzip anywhere and run `Veyraq.exe`. Nothing is installed or registered. |
 
 The release is not code-signed, so SmartScreen may say the file is unrecognised: choose
 **More info**, then **Run anyway**. There is no MSIX yet - that format needs a signing certificate
@@ -107,7 +112,7 @@ Windows already trusts.
 
 - Media keys and the Windows media card, the taskbar's progress and buttons, and a Jump List.
 - Close to the tray and keep playing; a song notification while Koda is out of sight.
-- A mini player that stays on top, a choice of audio output, open at login, `koda://` links and
+- A mini player that stays on top, a choice of audio output, open at login, `veyraq://` links and
   the Windows share sheet.
 - Ctrl + and Ctrl - scale the window's content, and Ctrl 0 puts it back to 100%; the choice is
   remembered.
@@ -120,11 +125,11 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 Settings, library, downloads and the listening cache live in your per-user local app data,
 `%LOCALAPPDATA%\Koda`. Lossless (FLAC) downloads get their own folder, `%LOCALAPPDATA%\Koda\flac`,
-named after the song. Set `KODA_DATA` to keep them somewhere else, for example beside a portable
+named after the song. Set `VEYRAQ_DATA` to keep them somewhere else, for example beside a portable
 copy:
 
 ```powershell
-$env:KODA_DATA = 'D:\KodaData'
+$env:VEYRAQ_DATA = 'D:\KodaData'
 ```
 
 Last.fm and YouTube Music sign-ins are kept in the Windows Credential Manager on that PC, never in
@@ -136,16 +141,16 @@ in `account.json` and `account-mirror.json` in the data folder.
 You need Windows 11 (22H2 or newer) and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-dotnet build src\Koda\Koda.csproj -p:Platform=x64
-dotnet test tests\Koda.Core.Tests
+dotnet build src\Veyraq\Veyraq.csproj -p:Platform=x64
+dotnet test tests\Veyraq.Core.Tests
 ```
 
 The app is unpackaged and self-contained and runs straight from
-`src\Koda\bin\x64\Debug\net10.0-windows10.0.26100.0\Koda.exe`.
+`src\Veyraq\bin\x64\Debug\net10.0-windows10.0.26100.0\Veyraq.exe`.
 
 The release artifacts - the portable zip, the MSI, and the MSIX when a signing certificate is
 given - come from one script. The MSI is built with the [WiX Toolset](https://wixtoolset.org)
-(`dotnet tool install --tool-path <path> wix --version 5.0.2`), from `installer/Koda.wxs`.
+(`dotnet tool install --tool-path <path> wix --version 5.0.2`), from `installer/Veyraq.wxs`.
 
 ```powershell
 .\scripts\build-release.ps1
@@ -157,8 +162,8 @@ given - come from one script. The MSI is built with the [WiX Toolset](https://wi
 | Path | What it is |
 |---|---|
 | `src/Koda` | The WinUI 3 app: shell, pages, playback, lyrics, system integration. |
-| `src/Koda.Core` | The engine: InnerTube client, parsers, audio transport and store, library, lyrics, downloads, Last.fm, Discord, and the YouTube Music account. |
-| `tests/Koda.Core.Tests` | Offline tests, driven by recorded responses in `Fixtures`. |
+| `src/Veyraq.Core` | The engine: InnerTube client, parsers, audio transport and store, library, lyrics, downloads, Last.fm, Discord, and the YouTube Music account. |
+| `tests/Veyraq.Core.Tests` | Offline tests, driven by recorded responses in `Fixtures`. |
 | `installer` | The WiX project for the MSI. |
 | `scripts` | The release build script. |
 
@@ -169,7 +174,7 @@ and the parsers are written against those, so the test suite runs offline and ne
 
 Join the [Koda Telegram community](https://t.me/ivorisnoob_chat) for releases, help and feedback
 on every Koda, Windows and Android alike. Bugs can also go to the
-[issue tracker](https://github.com/Ivorisnoob/koda-windows/issues).
+[issue tracker](https://github.com/Tafeem/Veyraq-Windows/issues).
 
 ## License
 
