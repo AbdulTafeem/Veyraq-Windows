@@ -72,6 +72,10 @@ public sealed partial class MainWindow : Window
     private delegate nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam);
     private static readonly WndProc SubclassedProc = OnWndProc;
 
+        public static bool UseClassicKodaUi =>
+        Environment.GetEnvironmentVariable("VEYRAQ_CLASSIC") == "1" ||
+        Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "--classic-koda", StringComparison.OrdinalIgnoreCase));
+
     private PlaybackService Playback => PlaybackService.Instance;
 
     private VideoPlaybackService Video => VideoPlaybackService.Instance;
@@ -190,7 +194,17 @@ public sealed partial class MainWindow : Window
 
         ContentFrame.Navigated += OnContentNavigated;
         Nav.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, (_, _) => UpdatePaneChrome());
-        NavigateRoot(typeof(HomePage), null, "home");
+        if (UseClassicKodaUi)
+        {
+            NavigateRoot(typeof(HomePage), null, "home");
+        }
+        else
+        {
+            Nav.IsPaneVisible = false;
+            TitleSearch.Visibility = Visibility.Collapsed;
+            PlayerBar.Visibility = Visibility.Collapsed;
+            NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
+        }
         RefreshSidebar();
 
         OnTrackChanged();
@@ -653,7 +667,17 @@ public sealed partial class MainWindow : Window
 
         if (_currentTag == $"playlist:{playlist.Id}")
         {
+            if (UseClassicKodaUi)
+        {
             NavigateRoot(typeof(HomePage), null, "home");
+        }
+        else
+        {
+            Nav.IsPaneVisible = false;
+            TitleSearch.Visibility = Visibility.Collapsed;
+            PlayerBar.Visibility = Visibility.Collapsed;
+            NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
+        }
         }
 
         App.Library.DeletePlaylist(playlist.Id);
@@ -1320,7 +1344,17 @@ public sealed partial class MainWindow : Window
 
             if (ContentFrame.Content is IVideoPage)
             {
-                NavigateRoot(typeof(HomePage), null, "home");
+                if (UseClassicKodaUi)
+        {
+            NavigateRoot(typeof(HomePage), null, "home");
+        }
+        else
+        {
+            Nav.IsPaneVisible = false;
+            TitleSearch.Visibility = Visibility.Collapsed;
+            PlayerBar.Visibility = Visibility.Collapsed;
+            NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
+        }
             }
         }
     }
@@ -1332,7 +1366,7 @@ public sealed partial class MainWindow : Window
         var onWatch = ContentFrame.Content is VideoWatchPage;
         var onNowPlaying = ContentFrame.Content is NowPlayingPage;
         var videoOn = Video.HasVideo && !onWatch;
-        PlayerBar.Visibility = !onWatch && !onNowPlaying && !videoOn ? Visibility.Visible : Visibility.Collapsed;
+        var onVeyraqWall = ContentFrame.Content is VeyraqWallPage; PlayerBar.Visibility = !onVeyraqWall && !onWatch && !onNowPlaying && !videoOn ? Visibility.Visible : Visibility.Collapsed;
         VideoBar.Visibility = videoOn && !onNowPlaying ? Visibility.Visible : Visibility.Collapsed;
         if (VideoBar.Visibility == Visibility.Visible)
         {
