@@ -13,17 +13,20 @@
       <img
         id="room-bg"
         src="assets/room-bg.webp"
-        alt="Bright minimalist living room with projected smart-home music wall"
+        alt="Minimalist listening room"
       />
+      <div id="room-color-wash" aria-hidden="true"></div>
 
       <!-- Main Projection Wall -->
       <div id="wall" aria-label="Veyraq Record Wall">
+        <div id="wall-ambient-wash" aria-hidden="true"></div>
+
         <header class="wall-header">
           <div class="brand-group">
-            <img class="avatar" src="assets/veyraq-logo.svg" alt="Veyraq Music logo" />
+            <img class="avatar" src="assets/veyraq-logo.svg" alt="Veyraq Music" />
             <div>
               <div class="brand-name">Veyraq Music</div>
-              <div class="brand-sub">Hi-Fi Analog Room</div>
+              <div class="brand-sub">Listening Room</div>
             </div>
           </div>
 
@@ -39,7 +42,7 @@
 
             <div class="hud-rule"></div>
 
-            <button class="bell-btn" id="bell-btn" type="button" aria-label="Pull a random record" title="Pull a random record">
+            <button class="bell-btn" id="bell-btn" type="button" aria-label="Random record" title="Random record">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
@@ -48,7 +51,7 @@
           </div>
         </header>
 
-        <nav class="view-toggle" role="tablist" aria-label="Wall, Shelf, Library, Queue, or Lyrics">
+        <nav class="view-toggle" role="tablist" aria-label="Views">
           <button class="toggle-btn active" id="btn-wall" type="button" role="tab" aria-selected="true">Wall</button>
           <button class="toggle-btn" id="btn-shelf" type="button" role="tab" aria-selected="false">Shelf</button>
           <button class="toggle-btn" id="btn-library" type="button" role="tab" aria-selected="false">Library</button>
@@ -73,7 +76,7 @@
             </div>
           </div>
 
-          <div id="active-sleeve" role="button" tabindex="0" aria-label="Put the record back"></div>
+          <div id="active-sleeve" role="button" tabindex="0" aria-label="Put record back"></div>
 
           <div id="tonearm" aria-hidden="true">
             <div class="arm-pivot"></div>
@@ -86,7 +89,7 @@
           <aside id="drawer-panel" aria-label="Library and Queue">
             <div class="panel-header">
               <span id="drawer-title">LIBRARY</span>
-              <button class="panel-close" id="drawer-close" type="button" aria-label="Close panel">ESC</button>
+              <button class="panel-close" id="drawer-close" type="button" aria-label="Close">ESC</button>
             </div>
             <div id="drawer-list"></div>
           </aside>
@@ -114,21 +117,21 @@
                 <button class="ctrl-btn" id="btn-like" type="button" aria-label="Like song" title="Like song">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                 </button>
-                <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous record">
+                <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
                 </button>
                 <button class="ctrl-btn" id="btn-play" type="button" aria-label="Play or pause">
                   <svg id="icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                   <svg id="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                 </button>
-                <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next record">
+                <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 </button>
               </div>
             </div>
             <div class="pc-progress-row">
               <span class="pc-time" id="pc-pos">0:00</span>
-              <div class="pc-bar" id="pc-bar" role="slider" tabindex="0" aria-label="Seek position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="pc-bar" id="pc-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div class="pc-bar-fill" id="pc-bar-fill"></div>
               </div>
               <span class="pc-time" id="pc-dur">0:00</span>
@@ -140,23 +143,14 @@
         <div id="shelf-hint">Click any cover above or pull a record from the shelf</div>
       </div>
 
-      <!-- Right Architectural Wall Synced Lyrics Stage (above the physical turntable) -->
-      <aside id="right-wall-lyrics" aria-label="Live synced lyrics display">
-        <div class="rwl-ambient-glow" id="rwl-glow"></div>
+      <!-- Architectural Right Wall Projection Lyrics (mounted flush on the plaster wall above turntable) -->
+      <aside id="right-wall-lyrics" aria-label="Synced lyrics">
         <div class="rwl-header">
-          <div class="rwl-badge">
-            <span class="rwl-dot"></span>
-            <span>LIVE LYRICS</span>
-          </div>
-          <span class="rwl-tag" id="lyrics-mode-tag">STANDBY</span>
+          <span class="rwl-label" id="lyrics-mode-tag">LYRICS</span>
+          <span class="rwl-track-sub" id="rwl-track-info"></span>
         </div>
-        <div class="rwl-track-sub" id="rwl-track-info">Ready on deck</div>
         <div id="lyrics-scroll" role="list">
-          <div class="panel-empty">Pull a record from the shelf to project live synced lyrics</div>
-        </div>
-        <div class="rwl-footer">
-          <span>CLICK LINE TO SEEK</span>
-          <span>4K ANALOG DISPLAY</span>
+          <div class="panel-empty">Select a record to project lyrics</div>
         </div>
       </aside>
 

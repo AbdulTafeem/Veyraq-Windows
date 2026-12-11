@@ -81,7 +81,7 @@ function extractDominantColor(url, fallbackHex, callback) {
 let shelfRecords = [];
 let featuredRecords = [];
 let focusedIndex = 0;
-let pulledRecord = null;
+let pulledRecord = null; resetAmbientColor();
 let isPlaying = false;
 let currentDuration = 0;
 let spineButtons = [];
@@ -178,7 +178,7 @@ function renderCoverRow() {
     img.draggable = false;
     card.appendChild(img);
 
-    card.addEventListener("pointerup", (e) => {
+    card.addEventListener("click", (e) => {
       if (wasDragged) return;
       e.stopPropagation();
       setFocusCover(idx);
@@ -293,8 +293,36 @@ const playerCardEl = document.getElementById("player-card");
 let timers = [];
 function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
+function hexToRgbTriplet(hex) {
+  const c = (hex || "#17181c").replace("#", "");
+  if (c.length < 6) return "23, 24, 28";
+  const r = parseInt(c.slice(0, 2), 16);
+  const g = parseInt(c.slice(2, 4), 16);
+  const b = parseInt(c.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function softAmbientTriplet(hex) {
+  const c = (hex || "#f5f4f8").replace("#", "");
+  if (c.length < 6) return "245, 244, 248";
+  const r = Math.round(238 * 0.72 + parseInt(c.slice(0, 2), 16) * 0.28);
+  const g = Math.round(238 * 0.72 + parseInt(c.slice(2, 4), 16) * 0.28);
+  const b = Math.round(242 * 0.72 + parseInt(c.slice(4, 6), 16) * 0.28);
+  return `${r}, ${g}, ${b}`;
+}
+
 function applyAccentColor(hex) {
   document.documentElement.style.setProperty("--accent", hex);
+  document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(hex));
+  document.documentElement.style.setProperty("--ambient-rgb", softAmbientTriplet(hex));
+  document.body.classList.add("has-active-track");
+}
+
+function resetAmbientColor() {
+  document.documentElement.style.setProperty("--accent", "#17181c");
+  document.documentElement.style.setProperty("--accent-rgb", "23, 24, 28");
+  document.documentElement.style.setProperty("--ambient-rgb", "245, 244, 248");
+  document.body.classList.remove("has-active-track");
 }
 
 function renderLyricsPanel() {
@@ -522,7 +550,7 @@ function putRecordBack() {
     anim.onfinish = () => {
       activeSleeveEl.classList.remove("visible");
       spineButtons.forEach(b => b.classList.remove("pulled"));
-      pulledRecord = null;
+      pulledRecord = null; resetAmbientColor();
       btnShelf.classList.remove("active");
       btnShelf.setAttribute("aria-selected", "false");
       btnWall.classList.add("active");
