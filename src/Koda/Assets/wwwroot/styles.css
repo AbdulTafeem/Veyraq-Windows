@@ -1109,3 +1109,87 @@ body.window-paused #player-card.playing .eq-bar {
     background: Canvas;
   }
 }
+/* Evening Lamp Mode (dimmed room architecture while projected wall & lyrics glow) */
+#room-evening-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    radial-gradient(ellipse 66% 62% at 47% 38%, rgba(16, 17, 22, 0.14) 0%, rgba(14, 15, 20, 0.56) 72%, rgba(10, 11, 16, 0.72) 100%);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-main);
+}
+
+body.evening-mode #room-evening-shade {
+  opacity: 1;
+}
+
+body.evening-mode #wall-ambient-wash {
+  background:
+    radial-gradient(ellipse 80% 74% at 50% 42%, rgba(255, 248, 236, 0.42) 0%, rgba(var(--accent-rgb), 0.24) 60%, rgba(255, 246, 232, 0.12) 100%);
+  opacity: 1;
+}
+
+/* Physical turntable subtle LED indicator on the right console */
+#turntable-deck-fx {
+  position: absolute;
+  left: 1326px;
+  top: 520px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.deck-led {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(23, 24, 28, 0.25);
+  transition: background-color 0.4s var(--ease-main), box-shadow 0.4s var(--ease-main);
+}
+
+body.audio-playing .deck-led {
+  background: #22c55e;
+  box-shadow: 0 0 8px 2px rgba(34, 197, 94, 0.75);
+}
+
+/* Vinyl run-out groove & cover art label */
+.vinyl-runout {
+  position: absolute;
+  inset: 72px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  pointer-events: none;
+}
+
+#vinyl-label {
+  overflow: hidden;
+}
+
+#vinyl-label-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.88;
+  filter: contrast(1.06);
+}
+
+.spindle-hole {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 2px rgba(23, 24, 28, 0.65);
+}
+
+/* Double-click Cinema / Focus Mode */
+body.cinema-mode .wall-header,
+body.cinema-mode .view-toggle,
+body.cinema-mode #player-card,
+body.cinema-mode #shelf-hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

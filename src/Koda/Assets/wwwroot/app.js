@@ -73,6 +73,17 @@ function resetAmbientColor() {
   document.body.classList.remove("has-active-track");
 }
 
+function formatEditorialTitle(rawTitle, rawAlbum) {
+  const clean = (rawTitle || "").trim();
+  const match = clean.match(/^(.+?)\s*[\(\[](?:from|feat\.?|ft\.?|official|lyrical|full\s+song|video|audio)[^\)\]]*[\)\]]\s*$/i);
+  if (match && match[1].trim().length >= 2) {
+    const main = match[1].trim();
+    const extra = clean.slice(main.length).trim().replace(/^[\(\[]|[\)\]]$/g, "");
+    return { headline: main, subtitlePrefix: extra };
+  }
+  return { headline: clean, subtitlePrefix: rawAlbum && rawAlbum !== clean ? rawAlbum : "" };
+}
+
 function formatTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));
   const m = Math.floor(s / 60);
@@ -429,11 +440,14 @@ function pullRecord(rec, triggerEnginePlay) {
 
   applyAccentColor(rec.colour);
 
+  const ed = formatEditorialTitle(rec.title, rec.album);
   document.getElementById("tb-artist").textContent = rec.artist;
-  document.getElementById("rwl-track-info").textContent = `${rec.title} — ${rec.artist}`;
-  document.getElementById("tb-title").textContent = rec.title;
+  document.getElementById("rwl-track-info").textContent = `${ed.headline} — ${rec.artist}`;
+  document.getElementById("tb-title").textContent = ed.headline;
   document.getElementById("tb-meta").textContent =
-    `${rec.album || rec.title} · ${rec.year || "LP"} · ${formatTime(rec.duration)}`;
+    `${ed.subtitlePrefix || rec.album || "LP"} · ${rec.year || "LP"} · ${formatTime(rec.duration)}`;
+  const labelImg = document.getElementById("vinyl-label-img");
+  if (labelImg) labelImg.src = coverSrc;
 
   const thumb = document.getElementById("pc-thumb");
   thumb.style.backgroundColor = rec.colour;
@@ -537,6 +551,7 @@ function putRecordBack() {
 }
 
 function applyVisualPlayState(play) {
+  document.body.classList.toggle("audio-playing", Boolean(play));
   isPlaying = Boolean(play);
   vinylDiscEl.classList.toggle("playing", isPlaying);
   tonearmEl.classList.toggle("engaged", isPlaying);
@@ -764,3 +779,16 @@ window.addEventListener("blur", updateWindowActivity);
 window.addEventListener("focus", updateWindowActivity);
 
 buildCollection(DEMO_TRACKS);
+const themeBtn = document.getElementById("theme-btn");
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    const evening = document.body.classList.toggle("evening-mode");
+    document.getElementById("icon-moon").style.display = evening ? "none" : "block";
+    document.getElementById("icon-sun").style.display = evening ? "block" : "none";
+  });
+}
+
+document.getElementById("wall").addEventListener("dblclick", (e) => {
+  if (e.target.closest("button, input, .cover-item, #active-sleeve, #vinyl-disc, #player-card, #drawer-panel")) return;
+  document.body.classList.toggle("cinema-mode");
+});

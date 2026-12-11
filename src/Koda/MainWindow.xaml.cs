@@ -72,7 +72,28 @@ public sealed partial class MainWindow : Window
     private delegate nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam);
     private static readonly WndProc SubclassedProc = OnWndProc;
 
-        public static bool UseClassicKodaUi =>
+            private void ConfigureFramelessWallChrome()
+    {
+        TitleBarContent.Visibility = Visibility.Collapsed;
+        ZoomHost.SetValue(Grid.RowProperty, 0);
+        ZoomHost.SetValue(Grid.RowSpanProperty, 2);
+
+        if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
+        {
+            var bar = AppWindow.TitleBar;
+            bar.ExtendsContentIntoTitleBar = true;
+            bar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 23, 24, 28);
+            bar.ButtonInactiveForegroundColor = Windows.UI.Color.FromArgb(140, 23, 24, 28);
+            bar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(22, 23, 24, 28);
+            bar.ButtonHoverForegroundColor = Windows.UI.Color.FromArgb(255, 23, 24, 28);
+            bar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(38, 23, 24, 28);
+            SetTitleBar(null);
+        }
+    }
+
+    public static bool UseClassicKodaUi =>
         Environment.GetEnvironmentVariable("VEYRAQ_CLASSIC") == "1" ||
         Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "--classic-koda", StringComparison.OrdinalIgnoreCase));
 
@@ -203,6 +224,7 @@ public sealed partial class MainWindow : Window
             Nav.IsPaneVisible = false;
             TitleSearch.Visibility = Visibility.Collapsed;
             PlayerBar.Visibility = Visibility.Collapsed;
+            ConfigureFramelessWallChrome();
             NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
         }
         RefreshSidebar();
@@ -676,6 +698,7 @@ public sealed partial class MainWindow : Window
             Nav.IsPaneVisible = false;
             TitleSearch.Visibility = Visibility.Collapsed;
             PlayerBar.Visibility = Visibility.Collapsed;
+            ConfigureFramelessWallChrome();
             NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
         }
         }
@@ -1353,6 +1376,7 @@ public sealed partial class MainWindow : Window
             Nav.IsPaneVisible = false;
             TitleSearch.Visibility = Visibility.Collapsed;
             PlayerBar.Visibility = Visibility.Collapsed;
+            ConfigureFramelessWallChrome();
             NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
         }
             }
