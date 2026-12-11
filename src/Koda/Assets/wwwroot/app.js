@@ -34,6 +34,45 @@ function isLightColor(hex) {
   return (0.299 * r + 0.587 * g + 0.114 * b) > 152;
 }
 
+function hexToRgbTriplet(hex) {
+  const c = (hex || "#17181c").replace("#", "");
+  if (c.length < 6) return "23, 24, 28";
+  const r = parseInt(c.slice(0, 2), 16);
+  const g = parseInt(c.slice(2, 4), 16);
+  const b = parseInt(c.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function softAmbientTriplet(hex) {
+  const c = (hex || "#f5f4f8").replace("#", "");
+  if (c.length < 6) return "245, 244, 248";
+  const r = Math.round(235 * 0.56 + parseInt(c.slice(0, 2), 16) * 0.44);
+  const g = Math.round(235 * 0.56 + parseInt(c.slice(2, 4), 16) * 0.44);
+  const b = Math.round(240 * 0.56 + parseInt(c.slice(4, 6), 16) * 0.44);
+  return `${r}, ${g}, ${b}`;
+}
+
+function applyExactPalette(accentHex, ambientHex) {
+  document.documentElement.style.setProperty("--accent", accentHex);
+  document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(accentHex));
+  document.documentElement.style.setProperty("--ambient-rgb", hexToRgbTriplet(ambientHex));
+  document.body.classList.add("has-active-track");
+}
+
+function applyAccentColor(hex) {
+  document.documentElement.style.setProperty("--accent", hex);
+  document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(hex));
+  document.documentElement.style.setProperty("--ambient-rgb", softAmbientTriplet(hex));
+  document.body.classList.add("has-active-track");
+}
+
+function resetAmbientColor() {
+  document.documentElement.style.setProperty("--accent", "#17181c");
+  document.documentElement.style.setProperty("--accent-rgb", "23, 24, 28");
+  document.documentElement.style.setProperty("--ambient-rgb", "245, 244, 248");
+  document.body.classList.remove("has-active-track");
+}
+
 function formatTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));
   const m = Math.floor(s / 60);
@@ -41,47 +80,10 @@ function formatTime(sec) {
   return `${m}:${rem}`;
 }
 
-function extractDominantColor(url, fallbackHex, callback) {
-  if (!url) {
-    callback(fallbackHex);
-    return;
-  }
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.onload = () => {
-    try {
-      const c = document.createElement("canvas");
-      c.width = 24;
-      c.height = 24;
-      const ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0, 24, 24);
-      const data = ctx.getImageData(0, 0, 24, 24).data;
-      let r = 0, g = 0, b = 0, count = 0;
-      for (let i = 0; i < data.length; i += 16) {
-        const pr = data[i], pg = data[i + 1], pb = data[i + 2];
-        const lum = 0.299 * pr + 0.587 * pg + 0.114 * pb;
-        if (lum > 24 && lum < 235) {
-          r += pr; g += pg; b += pb; count++;
-        }
-      }
-      if (count > 0) {
-        const hex = "#" + [r, g, b].map(v => Math.round(v / count).toString(16).padStart(2, "0")).join("");
-        callback(hex);
-      } else {
-        callback(fallbackHex);
-      }
-    } catch {
-      callback(fallbackHex);
-    }
-  };
-  img.onerror = () => callback(fallbackHex);
-  img.src = url;
-}
-
 let shelfRecords = [];
 let featuredRecords = [];
 let focusedIndex = 0;
-let pulledRecord = null; if (!isPlaying) resetAmbientColor();
+let pulledRecord = null;
 let isPlaying = false;
 let currentDuration = 0;
 let spineButtons = [];
@@ -293,47 +295,8 @@ const playerCardEl = document.getElementById("player-card");
 let timers = [];
 function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
-function hexToRgbTriplet(hex) {
-  const c = (hex || "#17181c").replace("#", "");
-  if (c.length < 6) return "23, 24, 28";
-  const r = parseInt(c.slice(0, 2), 16);
-  const g = parseInt(c.slice(2, 4), 16);
-  const b = parseInt(c.slice(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-}
-
-function softAmbientTriplet(hex) {
-  const c = (hex || "#f5f4f8").replace("#", "");
-  if (c.length < 6) return "245, 244, 248";
-  const r = Math.round(238 * 0.72 + parseInt(c.slice(0, 2), 16) * 0.28);
-  const g = Math.round(238 * 0.72 + parseInt(c.slice(2, 4), 16) * 0.28);
-  const b = Math.round(242 * 0.72 + parseInt(c.slice(4, 6), 16) * 0.28);
-  return `${r}, ${g}, ${b}`;
-}
-
-function applyExactPalette(accentHex, ambientHex) {
-  document.documentElement.style.setProperty("--accent", accentHex);
-  document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(accentHex));
-  document.documentElement.style.setProperty("--ambient-rgb", hexToRgbTriplet(ambientHex));
-  document.body.classList.add("has-active-track");
-}
-
-function applyAccentColor(hex) {
-  document.documentElement.style.setProperty("--accent", hex);
-  document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(hex));
-  document.documentElement.style.setProperty("--ambient-rgb", softAmbientTriplet(hex));
-  document.body.classList.add("has-active-track");
-}
-
-function resetAmbientColor() {
-  document.documentElement.style.setProperty("--accent", "#17181c");
-  document.documentElement.style.setProperty("--accent-rgb", "23, 24, 28");
-  document.documentElement.style.setProperty("--ambient-rgb", "245, 244, 248");
-  document.body.classList.remove("has-active-track");
-}
-
 function renderLyricsPanel() {
-  lyricsModeTagEl.textContent = lyricsData.isSynced ? "SYNCED" : "TEXT";
+  lyricsModeTagEl.textContent = lyricsData.isSynced ? "SYNCED" : "LYRICS";
   lyricsScrollEl.innerHTML = "";
   activeLyricIdx = -1;
 
@@ -438,7 +401,9 @@ function renderDrawerTracks(tracks, currentIdx = -1) {
 
 function pullRecord(rec, triggerEnginePlay) {
   clearTimers();
-  applyVisualPlayState(false);
+  if (triggerEnginePlay) {
+    applyVisualPlayState(false);
+  }
 
   spineButtons.forEach((b, i) => b.classList.toggle("pulled", i === rec.shelfIndex));
   pulledRecord = rec;
@@ -463,13 +428,9 @@ function pullRecord(rec, triggerEnginePlay) {
   activeSleeveEl.appendChild(sImg);
 
   applyAccentColor(rec.colour);
-  extractDominantColor(coverSrc, rec.colour, (dominant) => {
-    if (pulledRecord && pulledRecord.shelfIndex === rec.shelfIndex) {
-      applyAccentColor(dominant);
-    }
-  });
 
-  document.getElementById("tb-artist").textContent = rec.artist; document.getElementById("rwl-track-info").textContent = `${rec.title} — ${rec.artist}`;
+  document.getElementById("tb-artist").textContent = rec.artist;
+  document.getElementById("rwl-track-info").textContent = `${rec.title} — ${rec.artist}`;
   document.getElementById("tb-title").textContent = rec.title;
   document.getElementById("tb-meta").textContent =
     `${rec.album || rec.title} · ${rec.year || "LP"} · ${formatTime(rec.duration)}`;
@@ -487,7 +448,7 @@ function pullRecord(rec, triggerEnginePlay) {
   document.getElementById("pc-bar-fill").style.width = "0%";
 
   const spineCenterX = (420 - 240) + rec.shelfIndex * 18.3 + 8.7;
-  const targetCenterX = (1025 / 2) - 60;
+  const targetCenterX = (1025 / 2) - 30;
   const dx = spineCenterX - targetCenterX;
   const dy = (669 - 62) - (100 + 260);
   const sx = 17.4 / 260;
@@ -511,6 +472,10 @@ function pullRecord(rec, triggerEnginePlay) {
     titleBlockEl.classList.add("visible");
     playerCardEl.classList.add("visible");
     if (lyricsOpen) lyricsPanelEl.classList.add("visible");
+    if (isPlaying) {
+      vinylDiscEl.classList.add("playing");
+      tonearmEl.classList.add("engaged");
+    }
   }, reduced ? 1 : 540));
 
   if (triggerEnginePlay) {
@@ -524,17 +489,21 @@ function pullRecord(rec, triggerEnginePlay) {
   }
 }
 
-function putRecordBack() { if (!pulledRecord) return; clearTimers();
+function putRecordBack() {
+  if (!pulledRecord) return;
+  clearTimers();
 
   const rec = pulledRecord;
   vinylDiscEl.classList.remove("out", "playing");
   tonearmEl.classList.remove("visible", "engaged");
   titleBlockEl.classList.remove("visible");
-  if (!isPlaying) { playerCardEl.classList.remove("visible"); }
-  lyricsPanelEl.classList.remove("visible");
+  if (!isPlaying) {
+    playerCardEl.classList.remove("visible");
+    lyricsPanelEl.classList.remove("visible");
+  }
 
   const spineCenterX = (420 - 240) + rec.shelfIndex * 18.3 + 8.7;
-  const targetCenterX = (1025 / 2) - 60;
+  const targetCenterX = (1025 / 2) - 30;
   const dx = spineCenterX - targetCenterX;
   const dy = (669 - 62) - (100 + 260);
   const sx = 17.4 / 260;
@@ -553,7 +522,10 @@ function putRecordBack() { if (!pulledRecord) return; clearTimers();
     anim.onfinish = () => {
       activeSleeveEl.classList.remove("visible");
       spineButtons.forEach(b => b.classList.remove("pulled"));
-      pulledRecord = null; if (!isPlaying) resetAmbientColor();
+      pulledRecord = null;
+      if (!isPlaying) {
+        resetAmbientColor();
+      }
       btnShelf.classList.remove("active");
       btnShelf.setAttribute("aria-selected", "false");
       btnWall.classList.add("active");
@@ -574,8 +546,9 @@ function applyVisualPlayState(play) {
 }
 
 function togglePlayback() {
-  if (!pulledRecord) return;
-  if (pulledRecord.id && !pulledRecord.isDemo) {
+  if (!pulledRecord && !isPlaying) return;
+  const activeId = pulledRecord ? pulledRecord.id : "";
+  if ((activeId && (!pulledRecord || !pulledRecord.isDemo)) || isPlaying) {
     postToHost({ type: isPlaying ? "pause" : "resume" });
   } else {
     applyVisualPlayState(!isPlaying);
@@ -630,7 +603,7 @@ if (window.chrome && window.chrome.webview) {
             ...t,
             shelfIndex: 0,
             featuredIndex: 0,
-            colour: PALETTE[0],
+            colour: msg.accentColor || PALETTE[0],
             height: 108,
             tilt: 0,
             isDemo: false
@@ -709,7 +682,7 @@ if (window.chrome && window.chrome.webview) {
 }
 
 document.getElementById("pc-bar").addEventListener("click", (e) => {
-  if (!pulledRecord || currentDuration <= 0) return;
+  if (currentDuration <= 0) return;
   const rect = e.currentTarget.getBoundingClientRect();
   const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
   postToHost({ type: "seek", seconds: ratio * currentDuration });
@@ -737,7 +710,7 @@ btnQueue.addEventListener("click", () => openDrawer("queue"));
 btnLyrics.addEventListener("click", () => {
   lyricsOpen = !lyricsOpen;
   btnLyrics.classList.toggle("active", lyricsOpen);
-  if (pulledRecord) {
+  if (pulledRecord || isPlaying) {
     lyricsPanelEl.classList.toggle("visible", lyricsOpen);
   }
 });
@@ -748,14 +721,18 @@ activeSleeveEl.addEventListener("click", () => putRecordBack());
 vinylDiscEl.addEventListener("click", () => togglePlayback());
 document.getElementById("btn-play").addEventListener("click", () => togglePlayback());
 document.getElementById("btn-prev").addEventListener("click", () => {
-  if (!pulledRecord) return;
-  if (pulledRecord.id && !pulledRecord.isDemo) postToHost({ type: "previous" });
-  else pullRecord(shelfRecords[(pulledRecord.shelfIndex - 1 + shelfRecords.length) % shelfRecords.length], false);
+  if (pulledRecord && (!pulledRecord.id || pulledRecord.isDemo)) {
+    pullRecord(shelfRecords[(pulledRecord.shelfIndex - 1 + shelfRecords.length) % shelfRecords.length], false);
+  } else {
+    postToHost({ type: "previous" });
+  }
 });
 document.getElementById("btn-next").addEventListener("click", () => {
-  if (!pulledRecord) return;
-  if (pulledRecord.id && !pulledRecord.isDemo) postToHost({ type: "next" });
-  else pullRecord(shelfRecords[(pulledRecord.shelfIndex + 1) % shelfRecords.length], false);
+  if (pulledRecord && (!pulledRecord.id || pulledRecord.isDemo)) {
+    pullRecord(shelfRecords[(pulledRecord.shelfIndex + 1) % shelfRecords.length], false);
+  } else {
+    postToHost({ type: "next" });
+  }
 });
 document.getElementById("bell-btn").addEventListener("click", () => {
   if (shelfRecords.length > 0) {
@@ -768,7 +745,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "/") { e.preventDefault(); searchInput.focus(); }
   else if (e.key === "Escape") { if (activeDrawer) closeDrawer(); else putRecordBack(); }
   else if (e.key.toLowerCase() === "l") { btnLyrics.click(); }
-  else if (e.key === " " && pulledRecord) { e.preventDefault(); togglePlayback(); }
+  else if (e.key === " " && (pulledRecord || isPlaying)) { e.preventDefault(); togglePlayback(); }
   else if (e.key === "ArrowLeft") {
     if (pulledRecord) pullRecord(shelfRecords[(pulledRecord.shelfIndex - 1 + shelfRecords.length) % shelfRecords.length], true);
     else setFocusCover(focusedIndex - 1);
@@ -778,7 +755,6 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-buildCollection(DEMO_TRACKS);
 function updateWindowActivity() {
   const paused = document.hidden || !document.hasFocus();
   document.body.classList.toggle("window-paused", paused);
@@ -786,3 +762,5 @@ function updateWindowActivity() {
 document.addEventListener("visibilitychange", updateWindowActivity);
 window.addEventListener("blur", updateWindowActivity);
 window.addEventListener("focus", updateWindowActivity);
+
+buildCollection(DEMO_TRACKS);
