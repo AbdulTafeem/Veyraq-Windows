@@ -18,9 +18,9 @@ namespace Koda.Interop;
 public static class AppIdentity
 {
     /// <summary>Stable across launches: the shell keys its records on it.</summary>
-    public const string Aumid = "Koda.Desktop";
+    public const string Aumid = "Veyraq.Desktop";
 
-    private const string DisplayName = "Koda";
+    private const string DisplayName = "Veyraq";
 
     /// <summary>Where the shell looks up an unpackaged app's name and icon.</summary>
     private const string RegistryPath = @"Software\Classes\AppUserModelId\" + Aumid;

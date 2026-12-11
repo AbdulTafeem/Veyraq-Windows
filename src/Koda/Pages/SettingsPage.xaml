@@ -1099,7 +1099,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Koda" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="Veyraq" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
                                 Text="A music player for Windows, powered by YouTube Music."
                                 Style="{ThemeResource CaptionTextBlockStyle}"
@@ -1143,7 +1143,7 @@
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="License" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
-                                Text="GPL-3.0, like the rest of the family. Not affiliated with Google or YouTube."
+                                Text="Veyraq is based on Koda by ivorisnoob (GPL-3.0). Glass design inspired by samasante/liquid-glass (MIT)."
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 TextWrapping="Wrap" />

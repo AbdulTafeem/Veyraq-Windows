@@ -84,7 +84,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         _current = this;
 
-        Title = "Koda";
+        Title = "Veyraq";
         SystemBackdrop = new MicaBackdrop();
 
         var appWindow = AppWindow;

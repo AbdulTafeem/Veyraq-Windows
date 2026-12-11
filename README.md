@@ -2,7 +2,9 @@
   <img src="src/Koda/Assets/icon.png" width="120" alt="Koda logo"/>
 </p>
 
-<h1 align="center">Koda for Windows</h1>
+<h1 align="center">Veyraq for Windows</h1>
+
+<p align="center">Veyraq is based on Koda by ivorisnoob (GPL-3.0) — <a href="https://github.com/Ivorisnoob/koda-windows">github.com/Ivorisnoob/koda-windows</a></p>
 
 <p align="center">
   <b>A native music player for Windows, powered by YouTube Music.</b>

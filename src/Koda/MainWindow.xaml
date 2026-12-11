@@ -6,7 +6,7 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:helpers="using:Koda.Helpers"
     xmlns:controls="using:Koda.Controls"
-    Title="Koda">
+    Title="Veyraq">
 
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
