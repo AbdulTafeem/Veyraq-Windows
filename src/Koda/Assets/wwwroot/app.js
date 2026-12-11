@@ -132,7 +132,7 @@ setInterval(refreshClock, 15000);
 const coverTrackEl = document.getElementById("cover-track");
 const focusCaptionEl = document.getElementById("focus-caption");
 const shelfLedgeEl = document.getElementById("shelf-ledge");
-const lyricsPanelEl = document.getElementById("lyrics-panel");
+const lyricsPanelEl = document.getElementById("right-wall-lyrics");
 const lyricsScrollEl = document.getElementById("lyrics-scroll");
 const lyricsModeTagEl = document.getElementById("lyrics-mode-tag");
 const drawerPanelEl = document.getElementById("drawer-panel");
@@ -334,7 +334,10 @@ function updateActiveLyric(positionSeconds) {
   if (found !== activeLyricIdx) {
     activeLyricIdx = found;
     const nodes = lyricsScrollEl.querySelectorAll(".lyric-line");
-    nodes.forEach((n, idx) => n.classList.toggle("active", idx === found));
+    nodes.forEach((n, idx) => {
+      n.classList.toggle("active", idx === found);
+      n.classList.toggle("past", found >= 0 && idx < found);
+    });
     if (found >= 0 && nodes[found]) {
       nodes[found].scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -431,7 +434,7 @@ function pullRecord(rec, triggerEnginePlay) {
     }
   });
 
-  document.getElementById("tb-artist").textContent = rec.artist;
+  document.getElementById("tb-artist").textContent = rec.artist; document.getElementById("rwl-track-info").textContent = `${rec.title} — ${rec.artist}`;
   document.getElementById("tb-title").textContent = rec.title;
   document.getElementById("tb-meta").textContent =
     `${rec.album || rec.title} · ${rec.year || "LP"} · ${formatTime(rec.duration)}`;
@@ -742,3 +745,10 @@ window.addEventListener("keydown", (e) => {
 });
 
 buildCollection(DEMO_TRACKS);
+function updateWindowActivity() {
+  const paused = document.hidden || !document.hasFocus();
+  document.body.classList.toggle("window-paused", paused);
+}
+document.addEventListener("visibilitychange", updateWindowActivity);
+window.addEventListener("blur", updateWindowActivity);
+window.addEventListener("focus", updateWindowActivity);

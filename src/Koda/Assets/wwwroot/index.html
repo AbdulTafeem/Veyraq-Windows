@@ -16,6 +16,7 @@
         alt="Bright minimalist living room with projected smart-home music wall"
       />
 
+      <!-- Main Projection Wall -->
       <div id="wall" aria-label="Veyraq Record Wall">
         <header class="wall-header">
           <div class="brand-group">
@@ -47,13 +48,13 @@
           </div>
         </header>
 
-        <div class="view-toggle" role="tablist" aria-label="Wall, Shelf, Library, Queue, or Lyrics">
+        <nav class="view-toggle" role="tablist" aria-label="Wall, Shelf, Library, Queue, or Lyrics">
           <button class="toggle-btn active" id="btn-wall" type="button" role="tab" aria-selected="true">Wall</button>
           <button class="toggle-btn" id="btn-shelf" type="button" role="tab" aria-selected="false">Shelf</button>
           <button class="toggle-btn" id="btn-library" type="button" role="tab" aria-selected="false">Library</button>
           <button class="toggle-btn" id="btn-queue" type="button" role="tab" aria-selected="false">Queue</button>
-          <button class="toggle-btn" id="btn-lyrics" type="button" role="tab" aria-selected="false">Lyrics</button>
-        </div>
+          <button class="toggle-btn active" id="btn-lyrics" type="button" role="tab" aria-selected="true">Lyrics</button>
+        </nav>
 
         <div id="status-banner" role="status" aria-live="polite"></div>
 
@@ -81,16 +82,6 @@
               <div class="arm-headshell"></div>
             </div>
           </div>
-
-          <aside id="lyrics-panel" aria-label="Live lyrics">
-            <div class="panel-header">
-              <span>LIVE LYRICS</span>
-              <span id="lyrics-mode-tag">SYNC</span>
-            </div>
-            <div id="lyrics-scroll">
-              <div class="panel-empty">Play any song to view live lyrics</div>
-            </div>
-          </aside>
 
           <aside id="drawer-panel" aria-label="Library and Queue">
             <div class="panel-header">
@@ -148,6 +139,26 @@
 
         <div id="shelf-hint">Click any cover above or pull a record from the shelf</div>
       </div>
+
+      <!-- Right Architectural Wall Synced Lyrics Stage (above the physical turntable) -->
+      <aside id="right-wall-lyrics" aria-label="Live synced lyrics display">
+        <div class="rwl-ambient-glow" id="rwl-glow"></div>
+        <div class="rwl-header">
+          <div class="rwl-badge">
+            <span class="rwl-dot"></span>
+            <span>LIVE LYRICS</span>
+          </div>
+          <span class="rwl-tag" id="lyrics-mode-tag">STANDBY</span>
+        </div>
+        <div class="rwl-track-sub" id="rwl-track-info">Ready on deck</div>
+        <div id="lyrics-scroll" role="list">
+          <div class="panel-empty">Pull a record from the shelf to project live synced lyrics</div>
+        </div>
+        <div class="rwl-footer">
+          <span>CLICK LINE TO SEEK</span>
+          <span>4K ANALOG DISPLAY</span>
+        </div>
+      </aside>
 
       <div id="shelf-shadow"></div>
       <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
