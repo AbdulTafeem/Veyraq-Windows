@@ -34,6 +34,7 @@ public sealed class VeyraqWebBridge : IDisposable
         "like",
         "getQueue",
         "getLibrary",
+        "getLyrics",
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -45,6 +46,7 @@ public sealed class VeyraqWebBridge : IDisposable
     private readonly DispatcherQueue _dispatch;
     private readonly Dictionary<string, Song> _knownSongs = new(StringComparer.Ordinal);
     private CancellationTokenSource? _searchCts;
+    private string? _lastLyricsSongId;
     private bool _disposed;
 
     public VeyraqWebBridge(CoreWebView2 webView, DispatcherQueue dispatch)
@@ -252,6 +254,16 @@ public sealed class VeyraqWebBridge : IDisposable
                 case "getLibrary":
                     OnLibraryChanged();
                     break;
+
+                case "getLyrics":
+                {
+                    var current = playback.CurrentSong;
+                    if (current is not null)
+                    {
+                        await FetchAndSendLyricsAsync(current);
+                    }
+                    break;
+                }
             }
         }
         catch (Exception error)
@@ -305,12 +317,79 @@ public sealed class VeyraqWebBridge : IDisposable
         }
     }
 
+    private async Task FetchAndSendLyricsAsync(Song song)
+    {
+        try
+        {
+            var lyrics = await LyricsService.For(song);
+            if (PlaybackService.Instance.CurrentSong?.Id != song.Id)
+            {
+                return;
+            }
+
+            if (lyrics is null)
+            {
+                PostMessage(new
+                {
+                    type = "lyrics",
+                    trackId = song.Id,
+                    isSynced = false,
+                    lines = Array.Empty<object>(),
+                });
+                return;
+            }
+
+            if (lyrics.IsSynced)
+            {
+                PostMessage(new
+                {
+                    type = "lyrics",
+                    trackId = song.Id,
+                    isSynced = true,
+                    lines = lyrics.Lines.Select(l => new
+                    {
+                        time = l.Time,
+                        text = l.Text,
+                    }).ToArray(),
+                });
+            }
+            else if (!string.IsNullOrWhiteSpace(lyrics.Plain))
+            {
+                var plainLines = lyrics.Plain
+                    .Split('\n', StringSplitOptions.TrimEntries)
+                    .Where(line => line.Length > 0)
+                    .Select(line => new { time = -1.0, text = line })
+                    .ToArray();
+
+                PostMessage(new
+                {
+                    type = "lyrics",
+                    trackId = song.Id,
+                    isSynced = false,
+                    lines = plainLines,
+                });
+            }
+        }
+        catch (Exception)
+        {
+        }
+    }
+
     private void OnTrackChanged()
     {
         var current = PlaybackService.Instance.CurrentSong;
         if (current is not null)
         {
             _knownSongs[current.Id] = current;
+            if (_lastLyricsSongId != current.Id)
+            {
+                _lastLyricsSongId = current.Id;
+                _ = FetchAndSendLyricsAsync(current);
+            }
+        }
+        else
+        {
+            _lastLyricsSongId = null;
         }
 
         PostMessage(new
@@ -384,7 +463,7 @@ public sealed class VeyraqWebBridge : IDisposable
         album = song.Album?.Title ?? song.Title,
         year = song.Year ?? DateTime.Now.Year,
         duration = song.Duration ?? 0,
-        coverUrl = song.Artwork?.Url.ToString() ?? string.Empty,
+        coverUrl = song.Artwork?.Resized(2160).ToString() ?? string.Empty,
         liked = App.Library.IsLiked(song),
     };
 

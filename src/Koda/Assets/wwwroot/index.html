@@ -47,9 +47,12 @@
           </div>
         </header>
 
-        <div class="view-toggle" role="tablist" aria-label="Wall or Shelf view">
+        <div class="view-toggle" role="tablist" aria-label="Wall, Shelf, Library, Queue, or Lyrics">
           <button class="toggle-btn active" id="btn-wall" type="button" role="tab" aria-selected="true">Wall</button>
           <button class="toggle-btn" id="btn-shelf" type="button" role="tab" aria-selected="false">Shelf</button>
+          <button class="toggle-btn" id="btn-library" type="button" role="tab" aria-selected="false">Library</button>
+          <button class="toggle-btn" id="btn-queue" type="button" role="tab" aria-selected="false">Queue</button>
+          <button class="toggle-btn" id="btn-lyrics" type="button" role="tab" aria-selected="false">Lyrics</button>
         </div>
 
         <div id="status-banner" role="status" aria-live="polite"></div>
@@ -79,6 +82,24 @@
             </div>
           </div>
 
+          <aside id="lyrics-panel" aria-label="Live lyrics">
+            <div class="panel-header">
+              <span>LIVE LYRICS</span>
+              <span id="lyrics-mode-tag">SYNC</span>
+            </div>
+            <div id="lyrics-scroll">
+              <div class="panel-empty">Play any song to view live lyrics</div>
+            </div>
+          </aside>
+
+          <aside id="drawer-panel" aria-label="Library and Queue">
+            <div class="panel-header">
+              <span id="drawer-title">LIBRARY</span>
+              <button class="panel-close" id="drawer-close" type="button" aria-label="Close panel">ESC</button>
+            </div>
+            <div id="drawer-list"></div>
+          </aside>
+
           <div id="title-block">
             <div class="tb-artist" id="tb-artist"></div>
             <div class="tb-title" id="tb-title"></div>
@@ -99,6 +120,9 @@
                 <span class="eq-bar"></span>
               </div>
               <div class="pc-controls">
+                <button class="ctrl-btn" id="btn-like" type="button" aria-label="Like song" title="Like song">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </button>
                 <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous record">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
                 </button>
@@ -117,11 +141,12 @@
                 <div class="pc-bar-fill" id="pc-bar-fill"></div>
               </div>
               <span class="pc-time" id="pc-dur">0:00</span>
+              <input id="pc-vol" type="range" min="0" max="100" value="100" aria-label="Volume" title="Volume" />
             </div>
           </div>
         </div>
 
-        <div id="shelf-hint">Search above or pull a record from the shelf</div>
+        <div id="shelf-hint">Click any cover above or pull a record from the shelf</div>
       </div>
 
       <div id="shelf-shadow"></div>

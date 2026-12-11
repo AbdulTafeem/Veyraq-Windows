@@ -5,7 +5,7 @@ All messages between the Record Wall WebView2 UI (`https://veyraq.app/`) and the
 ## Security & Validation Rules
 - Maximum incoming payload size: 8,192 bytes UTF-8.
 - Top-level JSON object must contain a string `"type"` matching the allowlist below.
-- String inputs (`query`, `trackId`) are trimmed, length-bounded, and passed only as typed arguments to `EngineHost.Music`, `PlaybackService.Instance`, and `App.Library`. No message text is ever executed or evaluated.
+- String inputs (`query`, `trackId`) are trimmed, length-bounded, and passed only as typed arguments to `EngineHost.Music`, `PlaybackService.Instance`, `LyricsService`, and `App.Library`. No message text is ever executed or evaluated.
 
 ## UI -> App Messages
 
@@ -22,6 +22,7 @@ All messages between the Record Wall WebView2 UI (`https://veyraq.app/`) and the
 | `like` | `trackId` (optional string) | `App.Library.ToggleLike(song)` |
 | `getQueue` | none | Emits `queue` snapshot from `PlaybackService.Instance.Queue` |
 | `getLibrary` | none | Emits `library` snapshot from `App.Library` (`Liked`, `Recent`) |
+| `getLyrics` | none | Fetches synced/plain lyrics via `LyricsService.For(currentSong)` |
 
 ## App -> UI Messages
 
@@ -33,4 +34,5 @@ All messages between the Record Wall WebView2 UI (`https://veyraq.app/`) and the
 | `progress` | `position` (seconds), `duration` (seconds) | `PlaybackService.PositionTick` |
 | `queue` | `items` (list of track DTOs), `currentIndex` (int or null) | `PlaybackService.QueueChanged` or `getQueue` |
 | `library` | `liked` (list), `recent` (list) | `App.Library.Changed` or `getLibrary` |
+| `lyrics` | `trackId`, `isSynced` (bool), `lines` (`time`, `text`) | `PlaybackService.TrackChanged` or `getLyrics` |
 | `error` | `code` (string), `message` (string) | Validation failure or engine exception |
