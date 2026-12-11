@@ -69,7 +69,7 @@ html, body {
   pointer-events: none;
   z-index: 5;
   background:
-    radial-gradient(circle at 46% 36%, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--ambient-rgb), 0.14) 48%, rgba(var(--ambient-rgb), 0.28) 100%);
+    radial-gradient(circle at 46% 36%, rgba(var(--accent-rgb), 0.34) 0%, rgba(var(--ambient-rgb), 0.24) 52%, rgba(var(--ambient-rgb), 0.42) 100%);
   mix-blend-mode: multiply;
   opacity: 0;
   transition: opacity 1.1s var(--ease-main), background 1.1s var(--ease-main);
@@ -94,7 +94,7 @@ body.has-active-track #room-color-wash {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 68% 64% at 50% 42%, rgba(var(--accent-rgb), 0.18) 0%, rgba(var(--ambient-rgb), 0.08) 62%, transparent 100%);
+    radial-gradient(ellipse 75% 70% at 50% 42%, rgba(var(--accent-rgb), 0.26) 0%, rgba(var(--ambient-rgb), 0.14) 65%, transparent 100%);
   opacity: 0;
   transition: opacity 0.9s var(--ease-main), background 0.9s var(--ease-main);
   z-index: 1;

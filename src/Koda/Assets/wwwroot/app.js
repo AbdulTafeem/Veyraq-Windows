@@ -81,7 +81,7 @@ function extractDominantColor(url, fallbackHex, callback) {
 let shelfRecords = [];
 let featuredRecords = [];
 let focusedIndex = 0;
-let pulledRecord = null; resetAmbientColor();
+let pulledRecord = null; if (!isPlaying) resetAmbientColor();
 let isPlaying = false;
 let currentDuration = 0;
 let spineButtons = [];
@@ -311,6 +311,13 @@ function softAmbientTriplet(hex) {
   return `${r}, ${g}, ${b}`;
 }
 
+function applyExactPalette(accentHex, ambientHex) {
+  document.documentElement.style.setProperty("--accent", accentHex);
+  document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(accentHex));
+  document.documentElement.style.setProperty("--ambient-rgb", hexToRgbTriplet(ambientHex));
+  document.body.classList.add("has-active-track");
+}
+
 function applyAccentColor(hex) {
   document.documentElement.style.setProperty("--accent", hex);
   document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(hex));
@@ -517,17 +524,13 @@ function pullRecord(rec, triggerEnginePlay) {
   }
 }
 
-function putRecordBack() {
-  if (!pulledRecord) return;
-  clearTimers();
-  postToHost({ type: "pause" });
-  applyVisualPlayState(false);
+function putRecordBack() { if (!pulledRecord) return; clearTimers();
 
   const rec = pulledRecord;
   vinylDiscEl.classList.remove("out", "playing");
   tonearmEl.classList.remove("visible", "engaged");
   titleBlockEl.classList.remove("visible");
-  playerCardEl.classList.remove("visible");
+  if (!isPlaying) { playerCardEl.classList.remove("visible"); }
   lyricsPanelEl.classList.remove("visible");
 
   const spineCenterX = (420 - 240) + rec.shelfIndex * 18.3 + 8.7;
@@ -550,7 +553,7 @@ function putRecordBack() {
     anim.onfinish = () => {
       activeSleeveEl.classList.remove("visible");
       spineButtons.forEach(b => b.classList.remove("pulled"));
-      pulledRecord = null; resetAmbientColor();
+      pulledRecord = null; if (!isPlaying) resetAmbientColor();
       btnShelf.classList.remove("active");
       btnShelf.setAttribute("aria-selected", "false");
       btnWall.classList.add("active");
@@ -611,6 +614,9 @@ if (window.chrome && window.chrome.webview) {
 
       case "nowPlaying": {
         if (!msg.track) break;
+        if (msg.accentColor) {
+          applyExactPalette(msg.accentColor, msg.ambientColor || msg.accentColor);
+        }
         const t = msg.track;
         btnLike.classList.toggle("liked", Boolean(t.liked));
         const existing = shelfRecords.find(r => r.id === t.id);

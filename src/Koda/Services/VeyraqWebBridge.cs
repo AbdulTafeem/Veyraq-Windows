@@ -1,3 +1,7 @@
+using System.Net.Http;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -377,25 +381,35 @@ public sealed class VeyraqWebBridge : IDisposable
 
     private void OnTrackChanged()
     {
+        _ = EmitNowPlayingAsync();
+    }
+
+    private async Task EmitNowPlayingAsync()
+    {
         var current = PlaybackService.Instance.CurrentSong;
-        if (current is not null)
-        {
-            _knownSongs[current.Id] = current;
-            if (_lastLyricsSongId != current.Id)
-            {
-                _lastLyricsSongId = current.Id;
-                _ = FetchAndSendLyricsAsync(current);
-            }
-        }
-        else
+        if (current is null)
         {
             _lastLyricsSongId = null;
+            PostMessage(new { type = "nowPlaying", track = (object?)null });
+            return;
         }
+
+        _knownSongs[current.Id] = current;
+        if (_lastLyricsSongId != current.Id)
+        {
+            _lastLyricsSongId = current.Id;
+            _ = FetchAndSendLyricsAsync(current);
+        }
+
+        var thumbUrl = current.Artwork?.Resized(120).ToString() ?? string.Empty;
+        var (accent, ambient) = await ExtractPaletteAsync(thumbUrl);
 
         PostMessage(new
         {
             type = "nowPlaying",
-            track = current is null ? null : ToTrackDto(current),
+            accentColor = accent,
+            ambientColor = ambient,
+            track = ToTrackDto(current),
         });
     }
 
@@ -453,6 +467,80 @@ public sealed class VeyraqWebBridge : IDisposable
             liked = liked.Select(ToTrackDto).ToArray(),
             recent = recent.Select(ToTrackDto).ToArray(),
         });
+    }
+
+        private static readonly HttpClient ArtHttp = new();
+    private static readonly Dictionary<string, (string Accent, string Ambient)> PaletteCache = new(StringComparer.Ordinal);
+
+    private static async Task<(string Accent, string Ambient)> ExtractPaletteAsync(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return ("#17181c", "#f5f4f8");
+        }
+
+        if (PaletteCache.TryGetValue(url, out var cached))
+        {
+            return cached;
+        }
+
+        try
+        {
+            var bytes = await ArtHttp.GetByteArrayAsync(url);
+            using var stream = new InMemoryRandomAccessStream();
+            await stream.WriteAsync(bytes.AsBuffer());
+            stream.Seek(0);
+
+            var decoder = await BitmapDecoder.CreateAsync(stream);
+            var transform = new BitmapTransform { ScaledWidth = 24, ScaledHeight = 24 };
+            var pixelProvider = await decoder.GetPixelDataAsync(
+                BitmapPixelFormat.Rgba8,
+                BitmapAlphaMode.Premultiplied,
+                transform,
+                ExifOrientationMode.IgnoreExifOrientation,
+                ColorManagementMode.DoNotColorManage);
+
+            var px = pixelProvider.DetachPixelData();
+            long rSum = 0, gSum = 0, bSum = 0, weightSum = 0;
+
+            for (int i = 0; i + 3 < px.Length; i += 4)
+            {
+                byte r = px[i];
+                byte g = px[i + 1];
+                byte b = px[i + 2];
+                int max = Math.Max(r, Math.Max(g, b));
+                int min = Math.Min(r, Math.Min(g, b));
+                int sat = max == 0 ? 0 : (max - min) * 100 / max;
+                int lum = (r * 299 + g * 587 + b * 114) / 1000;
+                if (lum < 18 || lum > 242) continue;
+
+                int weight = 1 + (sat / 16);
+                rSum += r * weight;
+                gSum += g * weight;
+                bSum += b * weight;
+                weightSum += weight;
+            }
+
+            if (weightSum > 0)
+            {
+                int r = (int)(rSum / weightSum);
+                int g = (int)(gSum / weightSum);
+                int b = (int)(bSum / weightSum);
+                var accent = $"#{r:x2}{g:x2}{b:x2}";
+                int ar = (int)(235 * 0.56 + r * 0.44);
+                int ag = (int)(235 * 0.56 + g * 0.44);
+                int ab = (int)(240 * 0.56 + b * 0.44);
+                var ambient = $"#{ar:x2}{ag:x2}{ab:x2}";
+                var result = (accent, ambient);
+                PaletteCache[url] = result;
+                return result;
+            }
+        }
+        catch
+        {
+        }
+
+        return ("#2d3240", "#ebe9f2");
     }
 
     private static object ToTrackDto(Song song) => new
