@@ -285,12 +285,7 @@ html, body {
   opacity: 0;
 }
 
-#active-stage {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 15;
-}
+#active-stage { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
 
 #vinyl-disc {
   position: absolute;
@@ -455,10 +450,7 @@ html, body {
   transform: rotate(18deg);
 }
 
-#title-block {
-  position: absolute;
-  bottom: 24px;
-  left: 28px;
+#title-block { position: absolute; bottom: 88px; left: 28px; background: rgba(255,255,255,0.72); backdrop-filter: blur(8px); padding: 8px 12px; border-radius: 8px;
   max-width: 56%;
   opacity: 0;
   transform: translateY(14px);
@@ -495,10 +487,7 @@ html, body {
   color: var(--ink-soft);
 }
 
-#player-card {
-  position: absolute;
-  bottom: 24px;
-  right: 28px;
+#player-card { position: absolute; bottom: 88px; right: 28px;
   width: 236px;
   padding: 8px 10px;
   border-radius: 9px;

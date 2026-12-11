@@ -1,0 +1,459 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Koda.Core;
+using Koda.Playback;
+using Microsoft.UI.Dispatching;
+using Microsoft.Web.WebView2.Core;
+
+namespace Koda.Services;
+
+/// <summary>
+/// Validated JSON message bridge between the Record Wall WebView2 UI and Koda's engine/playback services.
+/// </summary>
+public sealed class VeyraqWebBridge : IDisposable
+{
+    public const int MaxIncomingBytes = 8192;
+    public const int MaxQueryLength = 120;
+    public const int MaxIdLength = 64;
+
+    private static readonly HashSet<string> AllowedTypes = new(StringComparer.Ordinal)
+    {
+        "search",
+        "play",
+        "pause",
+        "resume",
+        "next",
+        "previous",
+        "seek",
+        "setVolume",
+        "like",
+        "getQueue",
+        "getLibrary",
+    };
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+    };
+
+    private readonly CoreWebView2 _webView;
+    private readonly DispatcherQueue _dispatch;
+    private readonly Dictionary<string, Song> _knownSongs = new(StringComparer.Ordinal);
+    private CancellationTokenSource? _searchCts;
+    private bool _disposed;
+
+    public VeyraqWebBridge(CoreWebView2 webView, DispatcherQueue dispatch)
+    {
+        _webView = webView;
+        _dispatch = dispatch;
+
+        _webView.WebMessageReceived += OnWebMessageReceived;
+
+        var playback = PlaybackService.Instance;
+        playback.TrackChanged += OnTrackChanged;
+        playback.PlayStateChanged += OnPlayStateChanged;
+        playback.PositionTick += OnPositionTick;
+        playback.QueueChanged += OnQueueChanged;
+        App.Library.Changed += OnLibraryChanged;
+    }
+
+    public void SendInitialState()
+    {
+        OnTrackChanged();
+        OnPlayStateChanged();
+        OnPositionTick();
+        OnQueueChanged();
+        OnLibraryChanged();
+    }
+
+    public static bool TryValidateIncoming(string rawJson, out string type, out JsonElement root, out string error)
+    {
+        type = string.Empty;
+        root = default;
+        error = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(rawJson))
+        {
+            error = "Empty message.";
+            return false;
+        }
+
+        if (Encoding.UTF8.GetByteCount(rawJson) > MaxIncomingBytes)
+        {
+            error = "Message exceeds maximum allowed size.";
+            return false;
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(rawJson);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                error = "Message root must be a JSON object.";
+                return false;
+            }
+
+            if (!doc.RootElement.TryGetProperty("type", out var typeProp) || typeProp.ValueKind != JsonValueKind.String)
+            {
+                error = "Missing string 'type' field.";
+                return false;
+            }
+
+            var candidate = typeProp.GetString() ?? string.Empty;
+            if (!AllowedTypes.Contains(candidate))
+            {
+                error = $"Unsupported message type '{candidate}'.";
+                return false;
+            }
+
+            type = candidate;
+            root = doc.RootElement.Clone();
+            return true;
+        }
+        catch (JsonException)
+        {
+            error = "Malformed JSON payload.";
+            return false;
+        }
+    }
+
+    private void OnWebMessageReceived(CoreWebView2 sender, CoreWebView2WebMessageReceivedEventArgs args)
+    {
+        string raw;
+        try
+        {
+            raw = args.WebMessageAsJson;
+        }
+        catch (Exception)
+        {
+            SendError("invalid_message", "Could not read web message.");
+            return;
+        }
+
+        if (!TryValidateIncoming(raw, out var type, out var root, out var validationError))
+        {
+            SendError("invalid_message", validationError);
+            return;
+        }
+
+        _ = HandleCommandAsync(type, root);
+    }
+
+    private async Task HandleCommandAsync(string type, JsonElement root)
+    {
+        try
+        {
+            var playback = PlaybackService.Instance;
+
+            switch (type)
+            {
+                case "search":
+                {
+                    if (!TryGetBoundedString(root, "query", MaxQueryLength, out var query) || string.IsNullOrWhiteSpace(query))
+                    {
+                        SendError("invalid_query", "Search query must be 1..120 characters.");
+                        return;
+                    }
+
+                    await ExecuteSearchAsync(query.Trim());
+                    break;
+                }
+
+                case "play":
+                {
+                    if (!TryGetBoundedString(root, "trackId", MaxIdLength, out var trackId) || string.IsNullOrWhiteSpace(trackId))
+                    {
+                        SendError("invalid_track", "Missing or invalid trackId.");
+                        return;
+                    }
+
+                    trackId = trackId.Trim();
+                    if (_knownSongs.TryGetValue(trackId, out var song))
+                    {
+                        var context = _knownSongs.Values.ToList();
+                        await playback.PlayNowAsync(song, context);
+                    }
+                    else
+                    {
+                        await playback.PlayLinkedSongAsync(trackId);
+                    }
+                    break;
+                }
+
+                case "pause":
+                    playback.Pause();
+                    break;
+
+                case "resume":
+                    playback.Play();
+                    break;
+
+                case "next":
+                    await playback.NextAsync();
+                    break;
+
+                case "previous":
+                    await playback.PreviousAsync();
+                    break;
+
+                case "seek":
+                {
+                    if (!root.TryGetProperty("seconds", out var secProp) || secProp.ValueKind != JsonValueKind.Number || !secProp.TryGetDouble(out var seconds) || double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0)
+                    {
+                        SendError("invalid_seek", "Seek seconds must be a non-negative number.");
+                        return;
+                    }
+
+                    playback.SeekSeconds(seconds);
+                    break;
+                }
+
+                case "setVolume":
+                {
+                    if (!root.TryGetProperty("volume", out var volProp) || volProp.ValueKind != JsonValueKind.Number || !volProp.TryGetDouble(out var volume) || double.IsNaN(volume) || double.IsInfinity(volume))
+                    {
+                        SendError("invalid_volume", "Volume must be between 0 and 100.");
+                        return;
+                    }
+
+                    var clamped = Math.Clamp(volume, 0, 100);
+                    playback.SetVolumePercent(clamped);
+                    App.SetVolume(clamped);
+                    OnPlayStateChanged();
+                    break;
+                }
+
+                case "like":
+                {
+                    Song? target = null;
+                    if (TryGetBoundedString(root, "trackId", MaxIdLength, out var id) && !string.IsNullOrWhiteSpace(id))
+                    {
+                        _knownSongs.TryGetValue(id.Trim(), out target);
+                    }
+
+                    target ??= playback.CurrentSong;
+                    if (target is not null)
+                    {
+                        App.Library.ToggleLike(target);
+                        OnTrackChanged();
+                    }
+                    break;
+                }
+
+                case "getQueue":
+                    OnQueueChanged();
+                    break;
+
+                case "getLibrary":
+                    OnLibraryChanged();
+                    break;
+            }
+        }
+        catch (Exception error)
+        {
+            App.WriteError($"VeyraqWebBridge.{type}", error);
+            SendError("engine_error", error.Message);
+        }
+    }
+
+    public async Task ExecuteSearchAsync(string query)
+    {
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _searchCts = cts;
+
+        try
+        {
+            var results = await EngineHost.Music.SearchAsync(query, SearchFilter.Songs, cts.Token);
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var combined = results.TopSongs
+                .Concat(results.Songs)
+                .GroupBy(s => s.Id, StringComparer.Ordinal)
+                .Select(g => g.First())
+                .Take(44)
+                .ToArray();
+
+            foreach (var s in combined)
+            {
+                _knownSongs[s.Id] = s;
+            }
+
+            PostMessage(new
+            {
+                type = "searchResults",
+                query,
+                tracks = combined.Select(ToTrackDto).ToArray(),
+            });
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception error)
+        {
+            App.WriteError("VeyraqWebBridge.ExecuteSearchAsync", error);
+            SendError("search_failed", error.Message);
+        }
+    }
+
+    private void OnTrackChanged()
+    {
+        var current = PlaybackService.Instance.CurrentSong;
+        if (current is not null)
+        {
+            _knownSongs[current.Id] = current;
+        }
+
+        PostMessage(new
+        {
+            type = "nowPlaying",
+            track = current is null ? null : ToTrackDto(current),
+        });
+    }
+
+    private void OnPlayStateChanged()
+    {
+        var playback = PlaybackService.Instance;
+        PostMessage(new
+        {
+            type = "playbackState",
+            isPlaying = playback.IsPlaying,
+            isLoading = playback.IsLoading,
+            volume = App.Volume,
+        });
+    }
+
+    private void OnPositionTick()
+    {
+        var playback = PlaybackService.Instance;
+        PostMessage(new
+        {
+            type = "progress",
+            position = playback.PositionSeconds,
+            duration = playback.DurationSeconds,
+        });
+    }
+
+    private void OnQueueChanged()
+    {
+        var queue = PlaybackService.Instance.Queue;
+        foreach (var item in queue.Items)
+        {
+            _knownSongs[item.Song.Id] = item.Song;
+        }
+
+        PostMessage(new
+        {
+            type = "queue",
+            currentIndex = queue.CurrentIndex,
+            items = queue.Items.Select(i => ToTrackDto(i.Song)).ToArray(),
+        });
+    }
+
+    private void OnLibraryChanged()
+    {
+        var liked = App.Library.Liked.Take(44).ToArray();
+        var recent = App.Library.Recent.Take(44).ToArray();
+        foreach (var s in liked.Concat(recent))
+        {
+            _knownSongs[s.Id] = s;
+        }
+
+        PostMessage(new
+        {
+            type = "library",
+            liked = liked.Select(ToTrackDto).ToArray(),
+            recent = recent.Select(ToTrackDto).ToArray(),
+        });
+    }
+
+    private static object ToTrackDto(Song song) => new
+    {
+        id = song.Id,
+        title = song.Title,
+        artist = song.ArtistLine,
+        album = song.Album?.Title ?? song.Title,
+        year = song.Year ?? DateTime.Now.Year,
+        duration = song.Duration ?? 0,
+        coverUrl = song.Artwork?.Url.ToString() ?? string.Empty,
+        liked = App.Library.IsLiked(song),
+    };
+
+    private void SendError(string code, string message) => PostMessage(new
+    {
+        type = "error",
+        code,
+        message,
+    });
+
+    private void PostMessage(object payload)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var json = JsonSerializer.Serialize(payload, JsonOptions);
+        _dispatch.TryEnqueue(() =>
+        {
+            if (!_disposed)
+            {
+                try
+                {
+                    _webView.PostWebMessageAsJson(json);
+                }
+                catch (Exception)
+                {
+                }
+            }
+        });
+    }
+
+    private static bool TryGetBoundedString(JsonElement root, string propertyName, int maxLength, out string value)
+    {
+        value = string.Empty;
+        if (!root.TryGetProperty(propertyName, out var prop) || prop.ValueKind != JsonValueKind.String)
+        {
+            return false;
+        }
+
+        var raw = prop.GetString();
+        if (raw is null || raw.Length > maxLength)
+        {
+            return false;
+        }
+
+        value = raw;
+        return true;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+
+        _webView.WebMessageReceived -= OnWebMessageReceived;
+
+        var playback = PlaybackService.Instance;
+        playback.TrackChanged -= OnTrackChanged;
+        playback.PlayStateChanged -= OnPlayStateChanged;
+        playback.PositionTick -= OnPositionTick;
+        playback.QueueChanged -= OnQueueChanged;
+        App.Library.Changed -= OnLibraryChanged;
+    }
+}

@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using Koda.Services;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
@@ -8,17 +10,19 @@ namespace Koda.Pages;
 
 /// <summary>
 /// Full-window WebView2 host for the Veyraq Record Wall UI, served offline
-/// from Assets\wwwroot via a virtual host mapping.
+/// from Assets\wwwroot via a virtual host mapping and connected to Koda's engine via VeyraqWebBridge.
 /// </summary>
 public sealed partial class VeyraqWallPage : Page
 {
     public const string VirtualHostName = "veyraq.app";
     private bool _initialized;
+    private VeyraqWebBridge? _bridge;
 
     public VeyraqWallPage()
     {
         InitializeComponent();
         Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -54,11 +58,20 @@ public sealed partial class VeyraqWallPage : Page
             settings.AreDevToolsEnabled = false;
 #endif
 
+            _bridge = new VeyraqWebBridge(core, DispatcherQueue.GetForCurrentThread());
+            WallWebView.NavigationCompleted += (_, _) => _bridge?.SendInitialState();
+
             WallWebView.Source = new Uri($"https://{VirtualHostName}/index.html");
         }
         catch (Exception error)
         {
             App.WriteError("VeyraqWallPage WebView2 init failed", error);
         }
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        _bridge?.Dispose();
+        _bridge = null;
     }
 }
