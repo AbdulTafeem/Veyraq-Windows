@@ -804,3 +804,15 @@ document.querySelectorAll(".lwp-mood").forEach((btn) => {
     postToHost({ type: "search", query: q });
   });
 });
+const activeStage3d = document.getElementById("active-stage");
+document.getElementById("wall").addEventListener("pointermove", (e) => {
+  if (!pulledRecord || document.body.classList.contains("window-paused")) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+  const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+  activeStage3d.style.transform = `rotateY(${(nx * 2.6).toFixed(2)}deg) rotateX(${(-ny * 2.0).toFixed(2)}deg)`;
+});
+document.getElementById("wall").addEventListener("pointerleave", () => {
+  activeStage3d.style.transform = "rotateY(0deg) rotateX(0deg)";
+});
