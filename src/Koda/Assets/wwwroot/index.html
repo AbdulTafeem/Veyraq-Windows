@@ -3,47 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Veyraq UI Host</title>
-  <style>
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      display: grid;
-      place-items: center;
-      background: #f5f4f8;
-      color: #17181c;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      user-select: none;
-    }
-    .card {
-      padding: 28px 36px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 1px solid rgba(23, 24, 28, 0.12);
-      box-shadow: 0 18px 40px -16px rgba(23, 24, 28, 0.16);
-      text-align: center;
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    p {
-      margin: 0;
-      font-size: 12px;
-      opacity: 0.6;
-      font-family: Consolas, monospace;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-  </style>
+  <title>Veyraq Music</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="card">
-    <h1>Veyraq UI loaded</h1>
-    <p>Virtual host: https://veyraq.app/index.html</p>
+  <div id="viewport">
+    <div id="canvas">
+      <img
+        id="room-bg"
+        src="assets/room-bg.webp"
+        alt="Bright minimalist living room with projected smart-home music wall"
+      />
+
+      <div id="wall" aria-label="Veyraq Record Wall">
+        <header class="wall-header">
+          <div class="brand-group">
+            <img class="avatar" src="assets/avatar.webp" alt="Veyraq avatar" />
+            <div>
+              <div class="brand-name">Veyraq Music</div>
+              <div class="brand-sub">Hi-Fi Analog Room</div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="search-pill">
+              <input id="wall-search" type="search" placeholder="Search songs, albums, artists..." aria-label="Search music" />
+            </div>
+
+            <div class="clock-block">
+              <div class="clock-time" id="hud-time">00:00</div>
+              <div class="clock-date" id="hud-date">Monday 1 January</div>
+            </div>
+
+            <div class="hud-rule"></div>
+
+            <button class="bell-btn" id="bell-btn" type="button" aria-label="Pull a random record" title="Pull a random record">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="view-toggle" role="tablist" aria-label="Wall or Shelf view">
+          <button class="toggle-btn active" id="btn-wall" type="button" role="tab" aria-selected="true">Wall</button>
+          <button class="toggle-btn" id="btn-shelf" type="button" role="tab" aria-selected="false">Shelf</button>
+        </div>
+
+        <div id="cover-row-stage" aria-label="Featured covers">
+          <div id="cover-track"></div>
+          <div id="focus-caption"></div>
+        </div>
+
+        <div id="active-stage" aria-live="polite">
+          <div id="vinyl-disc" role="button" tabindex="0" aria-label="Play or pause record">
+            <div id="vinyl-spin-layer">
+              <div class="vinyl-sheen"></div>
+              <div id="vinyl-label">
+                <span class="spindle-hole"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="active-sleeve" role="button" tabindex="0" aria-label="Put the record back"></div>
+
+          <div id="tonearm" aria-hidden="true">
+            <div class="arm-pivot"></div>
+            <div id="arm-rod-wrap">
+              <div class="arm-rod"></div>
+              <div class="arm-headshell"></div>
+            </div>
+          </div>
+
+          <div id="title-block">
+            <div class="tb-artist" id="tb-artist"></div>
+            <div class="tb-title" id="tb-title"></div>
+            <div class="tb-meta" id="tb-meta"></div>
+          </div>
+
+          <div id="player-card">
+            <img id="pc-thumb" src="" alt="" />
+            <div class="pc-info">
+              <div class="pc-album" id="pc-album"></div>
+              <div class="pc-track" id="pc-track"></div>
+            </div>
+            <div class="eq-bars" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <div class="pc-controls">
+              <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous record">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-play" type="button" aria-label="Play or pause">
+                <svg id="icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next record">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="shelf-hint">Pull a record from the shelf</div>
+      </div>
+
+      <div id="shelf-shadow"></div>
+      <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
+    </div>
   </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

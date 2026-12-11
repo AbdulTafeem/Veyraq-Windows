@@ -6,7 +6,7 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:helpers="using:Koda.Helpers"
     xmlns:controls="using:Koda.Controls"
-    Title="Veyraq">
+    Title="Veyraq Music">
 
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
@@ -53,7 +53,7 @@
                     <Image Source="ms-appx:///Assets/icon.png" Width="18" Height="18" Margin="4,0,0,0" VerticalAlignment="Center" />
                     <TextBlock
                         x:Name="AppTitle"
-                        Text="Koda"
+                        Text="Veyraq Music"
                         Margin="8,0,0,0"
                         VerticalAlignment="Center"
                         Style="{ThemeResource CaptionTextBlockStyle}" />

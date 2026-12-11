@@ -88,7 +88,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         _current = this;
 
-        Title = "Veyraq";
+        Title = "Veyraq Music";
         SystemBackdrop = new MicaBackdrop();
 
         var appWindow = AppWindow;
