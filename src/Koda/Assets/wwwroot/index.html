@@ -52,6 +52,8 @@
           <button class="toggle-btn" id="btn-shelf" type="button" role="tab" aria-selected="false">Shelf</button>
         </div>
 
+        <div id="status-banner" role="status" aria-live="polite"></div>
+
         <div id="cover-row-stage" aria-label="Featured covers">
           <div id="cover-track"></div>
           <div id="focus-caption"></div>
@@ -84,33 +86,42 @@
           </div>
 
           <div id="player-card">
-            <img id="pc-thumb" src="" alt="" />
-            <div class="pc-info">
-              <div class="pc-album" id="pc-album"></div>
-              <div class="pc-track" id="pc-track"></div>
+            <div class="pc-top">
+              <img id="pc-thumb" src="" alt="" />
+              <div class="pc-info">
+                <div class="pc-album" id="pc-album"></div>
+                <div class="pc-track" id="pc-track"></div>
+              </div>
+              <div class="eq-bars" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+              <div class="pc-controls">
+                <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous record">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                </button>
+                <button class="ctrl-btn" id="btn-play" type="button" aria-label="Play or pause">
+                  <svg id="icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  <svg id="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next record">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+              </div>
             </div>
-            <div class="eq-bars" aria-hidden="true">
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-              <span class="eq-bar"></span>
-            </div>
-            <div class="pc-controls">
-              <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous record">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-              </button>
-              <button class="ctrl-btn" id="btn-play" type="button" aria-label="Play or pause">
-                <svg id="icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                <svg id="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-              </button>
-              <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next record">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-              </button>
+            <div class="pc-progress-row">
+              <span class="pc-time" id="pc-pos">0:00</span>
+              <div class="pc-bar" id="pc-bar" role="slider" tabindex="0" aria-label="Seek position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="pc-bar-fill" id="pc-bar-fill"></div>
+              </div>
+              <span class="pc-time" id="pc-dur">0:00</span>
             </div>
           </div>
         </div>
 
-        <div id="shelf-hint">Pull a record from the shelf</div>
+        <div id="shelf-hint">Search above or pull a record from the shelf</div>
       </div>
 
       <div id="shelf-shadow"></div>
