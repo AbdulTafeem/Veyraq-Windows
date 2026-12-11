@@ -157,7 +157,7 @@ body.has-active-track #wall-ambient-wash {
   backdrop-filter: blur(8px);
   border-radius: 999px;
   padding: 6px 14px;
-  width: 196px;
+  width: 176px;
   font-family: "Manrope", sans-serif;
   font-size: 11px;
   color: var(--ink);
@@ -204,10 +204,7 @@ body.has-active-track #wall-ambient-wash {
   border-radius: 50%;
 }
 
-.view-toggle {
-  position: absolute;
-  top: 26px;
-  left: 48%;
+.view-toggle { position: absolute; top: 26px; left: 43%;
   transform: translateX(-50%);
   display: inline-flex;
   border: 1px solid var(--ink);
@@ -1109,27 +1106,7 @@ body.window-paused #player-card.playing .eq-bar {
     background: Canvas;
   }
 }
-/* Evening Lamp Mode (dimmed room architecture while projected wall & lyrics glow) */
-#room-evening-shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-  background:
-    radial-gradient(ellipse 66% 62% at 47% 38%, rgba(16, 17, 22, 0.14) 0%, rgba(14, 15, 20, 0.56) 72%, rgba(10, 11, 16, 0.72) 100%);
-  opacity: 0;
-  transition: opacity 0.9s var(--ease-main);
-}
 
-body.evening-mode #room-evening-shade {
-  opacity: 1;
-}
-
-body.evening-mode #wall-ambient-wash {
-  background:
-    radial-gradient(ellipse 80% 74% at 50% 42%, rgba(255, 248, 236, 0.42) 0%, rgba(var(--accent-rgb), 0.24) 60%, rgba(255, 246, 232, 0.12) 100%);
-  opacity: 1;
-}
 
 /* Physical turntable subtle LED indicator on the right console */
 #turntable-deck-fx {
@@ -1190,6 +1167,134 @@ body.cinema-mode .wall-header,
 body.cinema-mode .view-toggle,
 body.cinema-mode #player-card,
 body.cinema-mode #shelf-hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* Left Architectural Wall Minimal Braun-style Acoustic Plaque */
+#left-wall-plaque {
+  position: absolute;
+  left: 34px;
+  top: 96px;
+  width: 162px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  z-index: 32;
+  opacity: 0.78;
+  transition: opacity 0.35s var(--ease-main);
+}
+
+#left-wall-plaque:hover {
+  opacity: 1;
+}
+
+.lwp-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.lwp-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background-color 0.5s var(--ease-main);
+}
+
+.lwp-rule {
+  width: 100%;
+  height: 1px;
+  background: rgba(23, 24, 28, 0.11);
+}
+
+.lwp-meter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 18px;
+  padding: 0 2px;
+}
+
+.lwp-meter span {
+  width: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: rgba(23, 24, 28, 0.28);
+  transition: background-color 0.4s var(--ease-main);
+}
+
+body.audio-playing .lwp-meter span {
+  background: var(--accent);
+}
+
+body.audio-playing .lwp-meter span:nth-child(1) { animation: lwpBar 0.62s ease-in-out infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(2) { animation: lwpBar 0.44s ease-in-out 0.1s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(3) { animation: lwpBar 0.76s ease-in-out 0.2s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(4) { animation: lwpBar 0.50s ease-in-out 0.05s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(5) { animation: lwpBar 0.68s ease-in-out 0.15s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(6) { animation: lwpBar 0.48s ease-in-out 0.25s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(7) { animation: lwpBar 0.72s ease-in-out 0.08s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(8) { animation: lwpBar 0.55s ease-in-out 0.18s infinite alternate; }
+
+@keyframes lwpBar {
+  from { height: 3px; }
+  to { height: 17px; }
+}
+
+.lwp-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lwp-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.lwp-row span:last-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.lwp-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lwp-mood {
+  appearance: none;
+  border: 1px solid rgba(23, 24, 28, 0.16);
+  background: transparent;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-main), color 0.2s var(--ease-main), border-color 0.2s var(--ease-main);
+}
+
+.lwp-mood:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+body.cinema-mode #left-wall-plaque {
   opacity: 0 !important;
   pointer-events: none !important;
 }

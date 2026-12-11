@@ -15,13 +15,36 @@
         src="assets/room-bg.webp"
         alt="Minimalist listening room"
       />
-      <div id="room-evening-shade" aria-hidden="true"></div>
       <div id="room-color-wash" aria-hidden="true"></div>
 
       <!-- Physical Turntable Subtle Deck Status Indicator -->
       <div id="turntable-deck-fx" aria-hidden="true">
         <span class="deck-led"></span>
       </div>
+
+      <!-- Left Architectural Wall Minimal Acoustic Spec Plaque (above the lounge chair) -->
+      <aside id="left-wall-plaque" aria-label="Acoustic room telemetry">
+        <div class="lwp-kicker">
+          <span class="lwp-dot"></span>
+          <span>DECK 01 · STEREO</span>
+        </div>
+        <div class="lwp-rule"></div>
+        <div class="lwp-meter" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="lwp-specs">
+          <div class="lwp-row"><span>OUTPUT</span><span id="lwp-state">STANDBY</span></div>
+          <div class="lwp-row"><span>SIGNAL</span><span>LOSSLESS PCM</span></div>
+          <div class="lwp-row"><span>SHELF</span><span id="lwp-count">44 LPS</span></div>
+        </div>
+        <div class="lwp-rule"></div>
+        <div class="lwp-moods" aria-label="Curated room moods">
+          <button type="button" class="lwp-mood" data-query="lofi chill beats">CHILL</button>
+          <button type="button" class="lwp-mood" data-query="acoustic unplugged">ACOUSTIC</button>
+          <button type="button" class="lwp-mood" data-query="ambient piano instrumental">AMBIENT</button>
+          <button type="button" class="lwp-mood" data-query="late night r&b soul">LATE NIGHT</button>
+        </div>
+      </aside>
 
       <!-- Main Projection Wall -->
       <div id="wall" aria-label="Veyraq Record Wall">
@@ -38,7 +61,7 @@
 
           <div class="hud-right">
             <div class="search-pill">
-              <input id="wall-search" type="search" placeholder="Search songs, albums, artists..." aria-label="Search music" />
+              <input id="wall-search" type="search" placeholder="Search music..." aria-label="Search music" />
             </div>
 
             <div class="clock-block">
@@ -47,16 +70,6 @@
             </div>
 
             <div class="hud-rule"></div>
-
-            <button class="bell-btn" id="theme-btn" type="button" aria-label="Toggle evening lamp mode" title="Toggle Daylight / Evening Lamp">
-              <svg id="icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-              </svg>
-              <svg id="icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-              </svg>
-            </button>
 
             <button class="bell-btn" id="bell-btn" type="button" aria-label="Random record" title="Random record">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

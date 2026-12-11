@@ -552,6 +552,7 @@ function putRecordBack() {
 
 function applyVisualPlayState(play) {
   document.body.classList.toggle("audio-playing", Boolean(play));
+  const st = document.getElementById("lwp-state"); if (st) st.textContent = play ? "ACTIVE" : "STANDBY";
   isPlaying = Boolean(play);
   vinylDiscEl.classList.toggle("playing", isPlaying);
   tonearmEl.classList.toggle("engaged", isPlaying);
@@ -791,4 +792,15 @@ if (themeBtn) {
 document.getElementById("wall").addEventListener("dblclick", (e) => {
   if (e.target.closest("button, input, .cover-item, #active-sleeve, #vinyl-disc, #player-card, #drawer-panel")) return;
   document.body.classList.toggle("cinema-mode");
+});
+document.querySelectorAll(".lwp-mood").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const q = btn.getAttribute("data-query");
+    if (!q) return;
+    closeDrawer();
+    searchInput.value = q;
+    showStatus(`CURATING ${btn.textContent}...`, true);
+    if (pulledRecord) putRecordBack();
+    postToHost({ type: "search", query: q });
+  });
 });
