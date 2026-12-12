@@ -39,7 +39,7 @@ public sealed class VeyraqWebBridge : IDisposable
         "getQueue",
         "getLibrary",
         "getLyrics",
-        "setLyricsOffset",
+        "setLyricsOffset", "getAlbumDetails",
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -49,7 +49,7 @@ public sealed class VeyraqWebBridge : IDisposable
 
     private readonly CoreWebView2 _webView;
     private readonly DispatcherQueue _dispatch;
-    private readonly Dictionary<string, Song> _knownSongs = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Song> _knownSongs = new(StringComparer.Ordinal); private readonly Dictionary<string, object> _albumCache = new(StringComparer.Ordinal);
     private CancellationTokenSource? _searchCts;
     private string? _lastLyricsSongId;
     private bool _disposed;
@@ -270,6 +270,51 @@ public sealed class VeyraqWebBridge : IDisposable
                     break;
                 }
 
+                case "getAlbumDetails":
+                {
+                    if (!TryGetBoundedString(root, "albumId", MaxIdLength, out var albumId) || string.IsNullOrWhiteSpace(albumId))
+                    {
+                        PostMessage(new { type = "albumDetails", albumId = string.Empty, available = false });
+                        return;
+                    }
+                    albumId = albumId.Trim();
+                    if (_albumCache.TryGetValue(albumId, out var cached))
+                    {
+                        PostMessage(cached);
+                        return;
+                    }
+                    try
+                    {
+                        var page = await EngineHost.Music.AlbumAsync(albumId);
+                        foreach (var s in page.Songs)
+                        {
+                            if (!string.IsNullOrWhiteSpace(s.Id)) _knownSongs[s.Id] = s;
+                        }
+                        var creditsList = new List<string>(2);
+                        if (!string.IsNullOrWhiteSpace(page.DetailLine)) creditsList.Add(page.DetailLine.Trim());
+                        if (!string.IsNullOrWhiteSpace(page.Description)) creditsList.Add(page.Description.Trim());
+                        var tracks = page.Songs.Select(s => new { id = s.Id, title = s.Title, duration = s.Duration ?? 0 }).ToArray();
+                        object payload = new
+                        {
+                            type = "albumDetails",
+                            albumId,
+                            available = tracks.Length > 0,
+                            title = page.Album.Title,
+                            artist = page.Album.ArtistLine,
+                            year = page.Album.Year ?? 0,
+                            totalDuration = page.Songs.Sum(s => s.Duration ?? 0),
+                            credits = creditsList.Count > 0 ? string.Join(" · ", creditsList) : null,
+                            tracks
+                        };
+                        _albumCache[albumId] = payload;
+                        PostMessage(payload);
+                    }
+                    catch
+                    {
+                        PostMessage(new { type = "albumDetails", albumId, available = false });
+                    }
+                    break;
+                }
                 case "setLyricsOffset":
                 {
                     var current = playback.CurrentSong;

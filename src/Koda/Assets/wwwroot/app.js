@@ -469,12 +469,7 @@ function pullRecord(rec, triggerEnginePlay) {
   tonearmEl.classList.remove("visible", "engaged");
 
   const coverSrc = rec.coverUrl || "assets/cover-0.webp";
-  activeSleeveEl.style.backgroundColor = rec.colour;
-  activeSleeveEl.innerHTML = "";
-  const sImg = document.createElement("img");
-  sImg.src = coverSrc;
-  sImg.alt = rec.title;
-  activeSleeveEl.appendChild(sImg);
+  setSleeveFlipped(false); if (btnFlipSleeve) btnFlipSleeve.classList.remove("visible"); const sf = document.getElementById("sleeve-front"); const sb = document.getElementById("sleeve-back"); if (sf) { sf.style.backgroundColor = rec.colour; sf.innerHTML = ""; const sImg = document.createElement("img"); sImg.src = coverSrc; sImg.alt = rec.title; sf.appendChild(sImg); } if (sb) sb.innerHTML = "";
 
   applyAccentColor(rec.colour);
 
@@ -524,7 +519,7 @@ function pullRecord(rec, triggerEnginePlay) {
     tonearmEl.classList.add("visible");
     titleBlockEl.classList.add("visible");
     playerCardEl.classList.add("visible");
-    if (lyricsOpen) lyricsPanelEl.classList.add("visible");
+    if (btnFlipSleeve) btnFlipSleeve.classList.add("visible"); if (lyricsOpen) lyricsPanelEl.classList.add("visible");
     if (isPlaying) {
       vinylDiscEl.classList.add("playing");
       tonearmEl.classList.add("engaged");
@@ -796,7 +791,7 @@ btnLyrics.addEventListener("click", () => {
 btnLyrics.classList.add("active");
 document.getElementById("drawer-close").addEventListener("click", closeDrawer);
 
-activeSleeveEl.addEventListener("click", () => putRecordBack());
+activeSleeveEl.addEventListener("click", (e) => { if (!e.target.closest(".sb-track")) toggleSleeveFlip(); });
 vinylDiscEl.addEventListener("click", () => togglePlayback());
 document.getElementById("btn-play").addEventListener("click", () => togglePlayback());
 document.getElementById("btn-prev").addEventListener("click", () => {
@@ -937,3 +932,67 @@ window.addEventListener("blur", updateWindowActivity);
 window.addEventListener("focus", updateWindowActivity);
 
 buildCollection(DEMO_TRACKS);
+let isSleeveFlipped = false;
+let currentPlayingTrackId = "";
+const albumDetailsCache = new Map();
+const btnFlipSleeve = document.getElementById("btn-flip-sleeve");
+const sleeveBackEl = document.getElementById("sleeve-back");
+
+function setSleeveFlipped(flipped) {
+  isSleeveFlipped = Boolean(flipped);
+  activeSleeveEl.classList.toggle("flipped", isSleeveFlipped);
+  if (btnFlipSleeve) {
+    btnFlipSleeve.textContent = isSleeveFlipped ? "FRONT" : "FLIP";
+    btnFlipSleeve.setAttribute("aria-pressed", isSleeveFlipped ? "true" : "false");
+  }
+  if (isSleeveFlipped && pulledRecord) {
+    const aid = (pulledRecord.albumId || "").trim();
+    if (!aid) { renderSleeveBack({ available: false }); return; }
+    if (albumDetailsCache.has(aid)) renderSleeveBack(albumDetailsCache.get(aid));
+    else {
+      if (sleeveBackEl) sleeveBackEl.innerHTML = `<div class="sb-empty">Loading sleeve notes...</div>`;
+      postToHost({ type: "getAlbumDetails", albumId: aid });
+    }
+  }
+}
+
+function toggleSleeveFlip() { if (pulledRecord) setSleeveFlipped(!isSleeveFlipped); }
+
+function renderSleeveBack(d) {
+  if (!sleeveBackEl) return;
+  if (!d || !d.available || !Array.isArray(d.tracks) || d.tracks.length === 0) {
+    sleeveBackEl.innerHTML = `<div class="sb-empty">Details not available</div>`;
+    return;
+  }
+  const meta = [d.year > 0 ? String(d.year) : "", d.totalDuration > 0 ? formatTime(d.totalDuration) : ""].filter(Boolean).join(" · ");
+  const rows = d.tracks.map((tr, i) => {
+    const cur = currentPlayingTrackId && tr.id === currentPlayingTrackId ? " active" : "";
+    return `<button type="button" class="sb-track${cur}" data-track-id="${tr.id}"><span class="sb-num">${String(i + 1).padStart(2, "0")}</span><span class="sb-name">${tr.title}</span><span class="sb-dur">${tr.duration > 0 ? formatTime(tr.duration) : ""}</span></button>`;
+  }).join("");
+  const cred = d.credits ? `<div class="sb-credits">${d.credits}</div>` : "";
+  sleeveBackEl.innerHTML = `<div class="sb-header"><div class="sb-title">${d.title}</div><div class="sb-sub">${d.artist}${meta ? " · " + meta : ""}</div></div><div class="sb-tracklist">${rows}</div>${cred}`;
+  sleeveBackEl.querySelectorAll(".sb-track").forEach((b) => {
+    b.addEventListener("click", (e) => { e.stopPropagation(); const id = b.getAttribute("data-track-id"); if (id) postToHost({ type: "play", trackId: id }); });
+  });
+}
+
+if (btnFlipSleeve) btnFlipSleeve.addEventListener("click", (e) => { e.stopPropagation(); toggleSleeveFlip(); });
+window.addEventListener("keydown", (e) => {
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if (e.key.toLowerCase() === "f" && pulledRecord) { e.preventDefault(); toggleSleeveFlip(); }
+});
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (!msg || !msg.type) return;
+    if (msg.type === "albumDetails") {
+      if (msg.albumId) albumDetailsCache.set(msg.albumId, msg);
+      if (isSleeveFlipped && pulledRecord && (pulledRecord.albumId || "") === msg.albumId) renderSleeveBack(msg);
+    } else if (msg.type === "nowPlaying" && msg.track) {
+      currentPlayingTrackId = msg.track.id || "";
+      if (isSleeveFlipped && pulledRecord && pulledRecord.albumId && albumDetailsCache.has(pulledRecord.albumId)) {
+        renderSleeveBack(albumDetailsCache.get(pulledRecord.albumId));
+      }
+    }
+  });
+}
