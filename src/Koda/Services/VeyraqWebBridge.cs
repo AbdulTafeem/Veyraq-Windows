@@ -510,12 +510,26 @@ public sealed class VeyraqWebBridge : IDisposable
         return result;
     }
 
+    private readonly Dictionary<string, TrackDto[]> _searchCache = new(StringComparer.OrdinalIgnoreCase);
+
     public async Task ExecuteSearchAsync(string query)
     {
         _searchCts?.Cancel();
         _searchCts?.Dispose();
         var cts = new CancellationTokenSource();
         _searchCts = cts;
+
+        var cacheKey = query.Trim();
+        if (_searchCache.TryGetValue(cacheKey, out var cachedTracks) && cachedTracks.Length > 0)
+        {
+            PostMessage(new
+            {
+                type = "searchResults",
+                query,
+                tracks = cachedTracks,
+            });
+            return;
+        }
 
         try
         {
@@ -563,7 +577,7 @@ public sealed class VeyraqWebBridge : IDisposable
             {
                 type = "searchResults",
                 query,
-                tracks = await ToTrackDtosWithColoursAsync(combined),
+                tracks = combined.Select(s => ToTrackDto(s)).ToArray(),
             });
         }
         catch (OperationCanceledException)
@@ -850,6 +864,7 @@ public sealed class VeyraqWebBridge : IDisposable
         int Year,
         double Duration,
         string CoverUrl,
+        string ThumbUrl,
         string Colour,
         bool Liked,
         string QueueItemId = "");
@@ -862,7 +877,8 @@ public sealed class VeyraqWebBridge : IDisposable
         song.Album?.Title ?? song.Title,
         song.Year ?? 0,
         song.Duration ?? 0,
-        song.Artwork?.Resized(2160).ToString() ?? string.Empty,
+        song.Artwork?.Resized(1080).ToString() ?? string.Empty,
+        song.Artwork?.Resized(360).ToString() ?? string.Empty,
         colour ?? string.Empty,
         App.Library.IsLiked(song),
         queueItemId);

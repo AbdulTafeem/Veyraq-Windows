@@ -1579,3 +1579,78 @@ if (window.chrome && window.chrome.webview) {
     });
   }
 })();
+// === Instant Thumbnails, Progressive HD Upgrade & Smooth Image Fade-In ===
+document.addEventListener("load", (e) => {
+  const img = e.target;
+  if (img && img.tagName === "IMG") {
+    img.classList.add("loaded");
+  }
+}, true);
+
+// Mark already-cached images as loaded immediately
+document.querySelectorAll("img").forEach((img) => {
+  if (img.complete) img.classList.add("loaded");
+});
+
+const prefetchedUrls = new Set();
+function prefetchImageUrl(url) {
+  if (!url || prefetchedUrls.has(url)) return;
+  prefetchedUrls.add(url);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = url;
+}
+
+// Render shelf cards using lightweight ThumbUrl first (~80ms), then prefetch neighbors
+const _perfPrevRenderCoverRow = renderCoverRow;
+renderCoverRow = function() {
+  _perfPrevRenderCoverRow();
+  coverTrackEl.querySelectorAll(".cover-item").forEach((card, idx) => {
+    const img = card.querySelector("img");
+    const rec = featuredRecords[idx];
+    if (!img || !rec) return;
+    const fastSrc = rec.thumbUrl || rec.coverUrl;
+    if (fastSrc && img.getAttribute("src") !== fastSrc) {
+      img.classList.remove("loaded");
+      img.src = fastSrc;
+    }
+    if (img.complete && img.naturalWidth > 0) img.classList.add("loaded");
+  });
+
+  // Silently warm the browser cache for adjacent shelf covers
+  for (let i = Math.max(0, centerIndex - 3); i < Math.min(featuredRecords.length, centerIndex + 8); i++) {
+    const r = featuredRecords[i];
+    if (r) {
+      prefetchImageUrl(r.thumbUrl || r.coverUrl);
+      if (Math.abs(i - centerIndex) <= 1) prefetchImageUrl(r.coverUrl);
+    }
+  }
+};
+
+// Upgrade the pulled active sleeve progressively: instant ThumbUrl -> crisp HD CoverUrl
+const _perfPrevPullRecord = pullRecord;
+pullRecord = function(rec, autoPlay) {
+  _perfPrevPullRecord(rec, autoPlay);
+  if (!rec) return;
+  const fastSrc = rec.thumbUrl || rec.coverUrl;
+  const hdSrc = rec.coverUrl || fastSrc;
+  if (sleeveArtEl && fastSrc) {
+    sleeveArtEl.src = fastSrc;
+    if (sleeveArtEl.complete) sleeveArtEl.classList.add("loaded");
+    if (hdSrc && hdSrc !== fastSrc) {
+      const hdLoader = new Image();
+      hdLoader.decoding = "async";
+      hdLoader.onload = () => {
+        if (pulledRecord && pulledRecord.id === rec.id) {
+          sleeveArtEl.src = hdSrc;
+          sleeveArtEl.classList.add("loaded");
+        }
+      };
+      hdLoader.src = hdSrc;
+    }
+  }
+  if (playerArtEl && fastSrc) {
+    playerArtEl.src = fastSrc;
+    if (playerArtEl.complete) playerArtEl.classList.add("loaded");
+  }
+};
