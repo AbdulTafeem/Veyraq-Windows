@@ -3320,3 +3320,5 @@ body,
   background: #000000 !important;
   transform: scale(1.07) !important;
 }
+#pc-thumb { display: none !important; }
+#player-card { bottom: 92px !important; }
