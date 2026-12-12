@@ -455,7 +455,7 @@ function pullRecord(rec, triggerEnginePlay) {
   }
 
   spineButtons.forEach((b, i) => b.classList.toggle("pulled", i === rec.shelfIndex));
-  pulledRecord = rec;
+  pulledRecord = rec; lastActiveRecord = rec;
   if (typeof rec.featuredIndex === "number" && rec.featuredIndex >= 0) setFocusCover(rec.featuredIndex);
 
   btnWall.classList.remove("active");
@@ -775,9 +775,13 @@ btnLike.addEventListener("click", () => {
 });
 
 btnWall.addEventListener("click", () => { closeDrawer(); putRecordBack(); });
+let lastActiveRecord = null;
 btnShelf.addEventListener("click", () => {
   closeDrawer();
-  if (!pulledRecord && featuredRecords[focusedIndex]) {
+  if (pulledRecord) return;
+  if (lastActiveRecord && (isPlaying || currentPlayingTrackId)) {
+    pullRecord(lastActiveRecord, false);
+  } else if (featuredRecords[focusedIndex]) {
     pullRecord(featuredRecords[focusedIndex], true);
   }
 });

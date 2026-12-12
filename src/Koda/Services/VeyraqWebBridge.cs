@@ -277,9 +277,32 @@ public sealed class VeyraqWebBridge : IDisposable
                     var albumId = (rawAlbumId ?? string.Empty).Trim();
                     var trackId = (rawTrackId ?? string.Empty).Trim();
 
-                    if (string.IsNullOrEmpty(albumId) && !string.IsNullOrEmpty(trackId) && _knownSongs.TryGetValue(trackId, out var knownSong))
+                    Song? knownSong = null;
+                    if (!string.IsNullOrEmpty(trackId))
+                    {
+                        _knownSongs.TryGetValue(trackId, out knownSong);
+                    }
+                    knownSong ??= playback.CurrentSong;
+
+                    if (string.IsNullOrEmpty(albumId) && knownSong is not null)
                     {
                         albumId = (knownSong.Album?.Id ?? string.Empty).Trim();
+                    }
+
+                    if (string.IsNullOrEmpty(albumId) && knownSong is not null)
+                    {
+                        try
+                        {
+                            var q = $"{knownSong.Title} {knownSong.ArtistLine}".Trim();
+                            var songSearch = await EngineHost.Music.SearchAsync(q, SearchFilter.Songs);
+                            var matched = songSearch.TopSongs.Concat(songSearch.Songs)
+                                .FirstOrDefault(s => !string.IsNullOrWhiteSpace(s.Album?.Id));
+                            if (matched?.Album?.Id is { Length: > 0 } resolvedAid)
+                            {
+                                albumId = resolvedAid.Trim();
+                            }
+                        }
+                        catch { }
                     }
 
                     if (string.IsNullOrEmpty(albumId))
@@ -406,9 +429,31 @@ public sealed class VeyraqWebBridge : IDisposable
                 return;
             }
 
-            var combined = DeduplicateSongs(
-                results.TopSongs.Concat(results.Songs).Concat(results.Videos),
-                44);
+            var pool = new List<Song>(results.TopSongs.Concat(results.Songs).Concat(results.Videos));
+            if (DeduplicateSongs(pool, 44).Count < 28)
+            {
+                try
+                {
+                    var songOnly = await EngineHost.Music.SearchAsync(query, SearchFilter.Songs, cts.Token);
+                    pool.AddRange(songOnly.TopSongs);
+                    pool.AddRange(songOnly.Songs);
+                }
+                catch { }
+            }
+            if (DeduplicateSongs(pool, 44).Count < 28 && results.Albums.Length > 0)
+            {
+                foreach (var alb in results.Albums.Take(3))
+                {
+                    if (cts.IsCancellationRequested || string.IsNullOrWhiteSpace(alb.Id)) break;
+                    try
+                    {
+                        var albPage = await EngineHost.Music.AlbumAsync(alb.Id, cts.Token);
+                        pool.AddRange(albPage.Songs);
+                    }
+                    catch { }
+                }
+            }
+            var combined = DeduplicateSongs(pool, 44);
 
             foreach (var s in combined)
             {
