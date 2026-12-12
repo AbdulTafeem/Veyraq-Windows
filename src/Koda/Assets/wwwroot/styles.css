@@ -2813,3 +2813,21 @@ body.audio-playing .deck-led {
   font-weight: 600;
   color: var(--ink-soft);
 }
+/* === Veyraq Fit 3D Plaque On Console Box === */
+#console-3d-plaque {
+  left: 1368px !important;
+  top: 604px !important;
+  width: 112px !important;
+  padding: 7px 9px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(23, 24, 28, 0.12) !important;
+  background: rgba(242, 241, 239, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  transform: perspective(1100px) rotateY(-14deg) skewY(1.4deg) !important;
+}
+
+#console-3d-plaque:hover {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(23, 24, 28, 0.24) !important;
+  transform: perspective(1100px) rotateY(-14deg) skewY(1.4deg) !important;
+}

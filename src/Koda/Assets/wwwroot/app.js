@@ -1808,3 +1808,23 @@ document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
     });
   }
 })();
+// === Veyraq Direct Console About Trigger ===
+(function bindDirectConsoleAbout() {
+  const consolePlaque = document.getElementById("console-3d-plaque");
+  const overlay = document.getElementById("about-page-overlay");
+  const statusEl = document.getElementById("ap-update-status");
+  const feedbackEl = document.getElementById("ap-update-feedback");
+
+  consolePlaque?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!overlay) return;
+    if (typeof closeDrawer === "function") closeDrawer();
+    const willOpen = !overlay.classList.contains("open");
+    overlay.classList.toggle("open", willOpen);
+    if (willOpen) {
+      if (statusEl) statusEl.textContent = "CHECKING...";
+      if (feedbackEl) feedbackEl.textContent = "Checking release status...";
+      postToHost({ type: "checkUpdate" });
+    }
+  });
+})();
