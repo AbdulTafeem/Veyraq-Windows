@@ -1510,3 +1510,138 @@ body.cinema-mode #left-wall-plaque {
 #left-wall-plaque {
   opacity: 0.88 !important;
 }
+/* === 4K Material Craft, 180g Vinyl Micro-Grooves & 120fps GPU Motion === */
+
+/* 180g Pressed Vinyl Micro-Grooves & Anisotropic Light Reflection */
+#vinyl-disc {
+  background:
+    radial-gradient(circle at center, transparent 0 38px, rgba(255, 255, 255, 0.09) 38.5px, transparent 39.5px),
+    radial-gradient(circle at center, transparent 0 43px, rgba(0, 0, 0, 0.7) 43.5px, transparent 44.5px),
+    repeating-radial-gradient(
+      circle at center,
+      #0e0f12 0px,
+      #14161b 0.7px,
+      #0b0c0e 1.4px,
+      #191b22 2.1px
+    ) !important;
+  box-shadow:
+    0 26px 48px -12px rgba(0, 0, 0, 0.56),
+    0 6px 14px -4px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.vinyl-sheen {
+  background: conic-gradient(
+    from 18deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.19) 24deg,
+    rgba(var(--accent-rgb), 0.14) 36deg,
+    transparent 62deg,
+    transparent 178deg,
+    rgba(255, 255, 255, 0.16) 204deg,
+    rgba(var(--accent-rgb), 0.12) 216deg,
+    transparent 242deg
+  ) !important;
+  mix-blend-mode: screen;
+}
+
+/* Tactile Gatefold Cardboard Sleeve with Left Spine Crease & Paper Highlight */
+#active-sleeve::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.3));
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Precision Machined Anodized Aluminum Tonearm */
+.arm-pivot {
+  background: radial-gradient(circle at 35% 35%, #4a4d57 0%, #1a1c22 65%, #0d0e11 100%) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+.arm-pivot::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.arm-rod {
+  width: 2.5px !important;
+  background: linear-gradient(to right, #d4d6dc, #2b2e36 55%, #7c808d) !important;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.arm-headshell {
+  width: 9px !important;
+  height: 15px !important;
+  background: linear-gradient(145deg, #2d3038, #121317) !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+#arm-rod-wrap {
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Smooth 120fps Progress Bar (driven by rAF interpolation instead of discrete 1s jumps) */
+.pc-bar-fill {
+  transition: none !important;
+  will-change: width;
+}
+
+/* Tactile Neighbor Wave on Vinyl Shelf Spines */
+.spine {
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s var(--ease-main) !important;
+}
+
+.spine.neighbor-1 {
+  transform: translateY(-5px) rotate(0deg) !important;
+  z-index: 38;
+}
+
+.spine.neighbor-2 {
+  transform: translateY(-2px) rotate(0deg) !important;
+  z-index: 36;
+}
+
+/* Pure GPU-Composited Lyrics Flow (zero layout reflow on active line change) */
+.lyric-line {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  transform-origin: left center;
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transition:
+    transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, color;
+}
+
+.lyric-line.active {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: var(--ink) !important;
+  transform: translate3d(3px, 0, 0) scale(1.08) !important;
+}
+
+/* Crisp 4K Cover Carousel Spring */
+#cover-track {
+  transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.cover-item {
+  transition:
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}

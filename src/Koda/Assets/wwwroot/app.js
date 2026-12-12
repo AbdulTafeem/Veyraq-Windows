@@ -832,3 +832,84 @@ document.getElementById("btn-lyric-later")?.addEventListener("click", () => {
   showStatus(`LYRICS SYNC ${next >= 0 ? "+" : ""}${next}S`);
   postToHost({ type: "setLyricsOffset", offset: next });
 });
+// === 120fps Smooth Progress Interpolation, Lerped 3D Parallax & Shelf Neighbor Wave ===
+let lastTickPos = 0;
+let lastTickStamp = performance.now();
+let targetTiltX = 0;
+let targetTiltY = 0;
+let currentTiltX = 0;
+let currentTiltY = 0;
+
+// Hook into progress updates for sub-frame interpolation
+const origBarFill = document.getElementById("pc-bar-fill");
+const origPosLabel = document.getElementById("pc-pos");
+
+window.addEventListener("message", () => {});
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (msg && msg.type === "progress") {
+      lastTickPos = Number(msg.position) || 0;
+      lastTickStamp = performance.now();
+    }
+  });
+}
+
+// Neighbor spine tactile wave on hover
+shelfLedgeEl.addEventListener("pointerover", (e) => {
+  const btn = e.target.closest(".spine");
+  if (!btn) return;
+  const idx = spineButtons.indexOf(btn);
+  spineButtons.forEach((b, i) => {
+    const dist = Math.abs(i - idx);
+    b.classList.toggle("neighbor-1", dist === 1);
+    b.classList.toggle("neighbor-2", dist === 2);
+  });
+});
+
+shelfLedgeEl.addEventListener("pointerleave", () => {
+  spineButtons.forEach((b) => b.classList.remove("neighbor-1", "neighbor-2"));
+});
+
+// Override direct pointermove tilt with smooth spring lerp
+const wallElRef = document.getElementById("wall");
+const stage3dRef = document.getElementById("active-stage");
+wallElRef.addEventListener("pointermove", (e) => {
+  if (!pulledRecord || document.body.classList.contains("window-paused")) {
+    targetTiltX = 0;
+    targetTiltY = 0;
+    return;
+  }
+  const rect = wallElRef.getBoundingClientRect();
+  const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+  const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+  targetTiltY = nx * 2.4;
+  targetTiltX = -ny * 1.8;
+});
+wallElRef.addEventListener("pointerleave", () => {
+  targetTiltX = 0;
+  targetTiltY = 0;
+});
+
+function smoothProgressRaf(now) {
+  if (!document.body.classList.contains("window-paused")) {
+    // Smooth 120fps playback progress bar & lyrics look-ahead
+    if (isPlaying && currentDuration > 0) {
+      const elapsed = (now - lastTickStamp) / 1000;
+      const interpPos = Math.min(currentDuration, lastTickPos + Math.max(0, elapsed));
+      const pct = (interpPos / currentDuration) * 100;
+      if (origBarFill) origBarFill.style.width = `${pct.toFixed(3)}%`;
+      if (origPosLabel) origPosLabel.textContent = formatTime(interpPos);
+      updateActiveLyric(interpPos);
+    }
+
+    // Smooth spring-lerped 3D parallax
+    currentTiltX += (targetTiltX - currentTiltX) * 0.12;
+    currentTiltY += (targetTiltY - currentTiltY) * 0.12;
+    if (stage3dRef && (Math.abs(currentTiltX) > 0.01 || Math.abs(currentTiltY) > 0.01)) {
+      stage3dRef.style.transform = `rotateY(${currentTiltY.toFixed(3)}deg) rotateX(${currentTiltX.toFixed(3)}deg)`;
+    }
+  }
+  requestAnimationFrame(smoothProgressRaf);
+}
+requestAnimationFrame(smoothProgressRaf);
