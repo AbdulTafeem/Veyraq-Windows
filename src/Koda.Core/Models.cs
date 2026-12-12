@@ -33,8 +33,8 @@ public record Artwork(Uri Url, int Width = 0, int Height = 0)
         if (separator < 0) return Url;
         var head = s[..separator];
         var directives = s[separator..];
-        directives = Regex.Replace(directives, @"w\d+-h\d+", $"w{pixels}-h{pixels}");
-        directives = Regex.Replace(directives, @"(?<![a-z])s\d+", $"s{pixels}");
+        var safePx = Math.Min(pixels, 1080); directives = Regex.Replace(directives, @"w\d+-h\d+", $"w{safePx}-h{safePx}");
+        directives = Regex.Replace(directives, @"(?<![a-z])s\d+", $"s{safePx}");
         return Uri.TryCreate(head + directives, UriKind.Absolute, out var rewritten) ? rewritten : Url;
     }
 }

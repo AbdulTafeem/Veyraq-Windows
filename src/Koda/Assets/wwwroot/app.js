@@ -1096,8 +1096,17 @@ putRecordBack = function() {
 applyTonearmPose();
 document.addEventListener("error", (e) => {
   const img = e.target;
-  if (img && img.tagName === "IMG" && img.src && img.src.includes("i.ytimg.com/vi/") && img.src.endsWith("/maxresdefault.jpg")) {
+  if (!img || img.tagName !== "IMG" || !img.src) return;
+  const step = Number(img.dataset.errStep || "0");
+  if (step === 0 && img.src.includes("i.ytimg.com/vi/") && img.src.includes("/maxresdefault.jpg")) {
+    img.dataset.errStep = "1";
     img.src = img.src.replace("/maxresdefault.jpg", "/hqdefault.jpg");
+  } else if (step <= 1 && img.src.includes("w1080-h1080")) {
+    img.dataset.errStep = "2";
+    img.src = img.src.replace("w1080-h1080", "w544-h544");
+  } else if (step <= 2 && !img.src.includes("assets/cover-")) {
+    img.dataset.errStep = "3";
+    img.src = "assets/cover-0.webp";
   }
 }, true);
 // === Step 3: Configurable moods.json, Mood Result Count & Real Cover Dominant Spine Colours ===
