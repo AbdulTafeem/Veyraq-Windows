@@ -2621,3 +2621,195 @@ body.audio-playing .deck-led {
   letter-spacing: 0.1em;
   color: var(--ink);
 }
+/* === Veyraq 3D About Plaque & About Page === */
+#turntable-deck-fx {
+  left: 1326px !important;
+  top: 520px !important;
+  width: 18px !important;
+  height: 18px !important;
+  z-index: 44 !important;
+}
+
+.deck-led {
+  width: 5px !important;
+  height: 5px !important;
+  background: rgba(23, 24, 28, 0.24) !important;
+}
+
+body.audio-playing .deck-led {
+  background: #22c55e !important;
+  box-shadow: 0 0 10px 3px rgba(34, 197, 94, 0.9) !important;
+}
+
+#console-3d-plaque {
+  appearance: none;
+  position: absolute;
+  left: 1350px;
+  top: 594px;
+  width: 132px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 24, 28, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+  transform: perspective(900px) rotateY(-12deg) skewY(1.2deg);
+  transform-origin: left center;
+  box-shadow:
+    0 12px 24px -10px rgba(23, 24, 28, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: transform 0.25s var(--ease-spring), background-color 0.25s var(--ease-main), border-color 0.25s var(--ease-main);
+  z-index: 43;
+}
+
+#console-3d-plaque:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(23, 24, 28, 0.28);
+  transform: perspective(900px) rotateY(-12deg) skewY(1.2deg) translateY(-2px);
+}
+
+.c3d-tag {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.c3d-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.c3d-sub {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+#about-page-overlay {
+  position: absolute;
+  inset: 74px 28px 24px 28px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(247, 246, 244, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  z-index: 56;
+}
+
+#about-page-overlay.open {
+  display: flex;
+}
+
+.ap-card {
+  width: 540px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(23, 24, 28, 0.14);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 22px 48px -18px rgba(23, 24, 28, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ap-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ap-kicker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.ap-heading {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.ap-maker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-top: 3px;
+}
+
+.ap-rule {
+  height: 1px;
+  background: rgba(23, 24, 28, 0.1);
+}
+
+.ap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+
+.ap-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(23, 24, 28, 0.03);
+  border: 1px solid rgba(23, 24, 28, 0.07);
+}
+
+.ap-label {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.ap-val {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ap-notes {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(23, 24, 28, 0.78);
+}
+
+.ap-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ap-feedback {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}

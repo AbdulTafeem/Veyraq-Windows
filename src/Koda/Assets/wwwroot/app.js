@@ -1753,3 +1753,58 @@ function syncFlipButtonVisibility() {
 document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
   document.getElementById("btn-about")?.click();
 });
+// === Veyraq Full About Page & Console Trigger ===
+(function wireFullAboutPage() {
+  const overlay = document.getElementById("about-page-overlay");
+  const btnAbout = document.getElementById("btn-about");
+  const consolePlaque = document.getElementById("console-3d-plaque");
+  const closeBtn = document.getElementById("about-page-close");
+  const checkBtn = document.getElementById("ap-check-update-btn");
+  const statusEl = document.getElementById("ap-update-status");
+  const verEl = document.getElementById("ap-version");
+  const feedbackEl = document.getElementById("ap-update-feedback");
+
+  function openAboutPage() {
+    if (!overlay) return;
+    if (typeof closeDrawer === "function") closeDrawer();
+    overlay.classList.add("open");
+    if (btnAbout) {
+      btnAbout.classList.add("active");
+      btnAbout.setAttribute("aria-selected", "true");
+    }
+    postToHost({ type: "checkUpdate" });
+  }
+
+  function closeAboutPage() {
+    if (!overlay) return;
+    overlay.classList.remove("open");
+    if (btnAbout) {
+      btnAbout.classList.remove("active");
+      btnAbout.setAttribute("aria-selected", "false");
+    }
+  }
+
+  btnAbout?.addEventListener("click", () => {
+    if (overlay?.classList.contains("open")) closeAboutPage();
+    else openAboutPage();
+  });
+
+  consolePlaque?.addEventListener("click", openAboutPage);
+  closeBtn?.addEventListener("click", closeAboutPage);
+
+  checkBtn?.addEventListener("click", () => {
+    if (statusEl) statusEl.textContent = "CHECKING...";
+    if (feedbackEl) feedbackEl.textContent = "Checking release status...";
+    postToHost({ type: "checkUpdate" });
+  });
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", (event) => {
+      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      if (!msg || msg.type !== "updateStatus") return;
+      if (verEl && msg.version) verEl.textContent = String(msg.version);
+      if (statusEl && msg.status) statusEl.textContent = String(msg.status).toUpperCase();
+      if (feedbackEl && msg.message) feedbackEl.textContent = String(msg.message);
+    });
+  }
+})();
