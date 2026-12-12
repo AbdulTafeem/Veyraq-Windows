@@ -1474,3 +1474,39 @@ body.cinema-mode #left-wall-plaque {
     inset -1.5px 0 0 rgba(0, 0, 0, 0.26),
     2px 0 4px rgba(0, 0, 0, 0.12) !important;
 }
+.rwl-nudge {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+  opacity: 0.45;
+  transition: opacity 0.2s var(--ease-main);
+}
+
+#right-wall-lyrics:hover .rwl-nudge {
+  opacity: 1;
+}
+
+.rwl-nudge button {
+  appearance: none;
+  border: 1px solid rgba(23, 24, 28, 0.18);
+  background: rgba(255, 255, 255, 0.45);
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.rwl-nudge button:hover {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+#left-wall-plaque {
+  opacity: 0.88 !important;
+}

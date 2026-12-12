@@ -38,7 +38,7 @@ public sealed class VeyraqWebBridge : IDisposable
         "like",
         "getQueue",
         "getLibrary",
-        "getLyrics",
+        "getLyrics", "setLyricsOffset",
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -268,6 +268,17 @@ public sealed class VeyraqWebBridge : IDisposable
                     }
                     break;
                 }
+
+                case "setLyricsOffset":
+                {
+                    var current = playback.CurrentSong;
+                    if (current is not null && root.TryGetProperty("offset", out var offProp) && offProp.ValueKind == JsonValueKind.Number && offProp.TryGetDouble(out var offset) && !double.IsNaN(offset) && !double.IsInfinity(offset))
+                    {
+                        App.Library.SetLyricsOffset(Math.Clamp(offset, -30, 30), current.Id);
+                        await FetchAndSendLyricsAsync(current);
+                    }
+                    break;
+                }
             }
         }
         catch (Exception error)
@@ -286,14 +297,14 @@ public sealed class VeyraqWebBridge : IDisposable
 
         try
         {
-            var results = await EngineHost.Music.SearchAsync(query, SearchFilter.Songs, cts.Token);
+            var results = await EngineHost.Music.SearchAsync(query, SearchFilter.All, cts.Token);
             if (cts.IsCancellationRequested)
             {
                 return;
             }
 
             var combined = results.TopSongs
-                .Concat(results.Songs)
+                .Concat(results.Songs).Concat(results.Videos)
                 .GroupBy(s => s.Id, StringComparer.Ordinal)
                 .Select(g => g.First())
                 .Take(44)
@@ -325,11 +336,24 @@ public sealed class VeyraqWebBridge : IDisposable
     {
         try
         {
-            var lyrics = await LyricsService.For(song);
+            // Clean "(From ...)" / "[Official ...]" suffixes so LyricsService matches the exact recording & artist
+            var cleanTitle = System.Text.RegularExpressions.Regex.Replace(
+                song.Title,
+                @"\s*[\(\[](?:from|feat\.?|ft\.?|official|lyrical|full\s+song|video|audio)[^\)\]]*[\)\]]\s*$",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+
+            var lookupSong = string.IsNullOrEmpty(cleanTitle) || cleanTitle == song.Title
+                ? song
+                : song with { Title = cleanTitle };
+
+            var lyrics = await LyricsService.For(lookupSong);
             if (PlaybackService.Instance.CurrentSong?.Id != song.Id)
             {
                 return;
             }
+
+            var savedOffset = App.Library.LyricsOffset(song.Id);
 
             if (lyrics is null)
             {
@@ -338,6 +362,7 @@ public sealed class VeyraqWebBridge : IDisposable
                     type = "lyrics",
                     trackId = song.Id,
                     isSynced = false,
+                    offset = savedOffset,
                     lines = Array.Empty<object>(),
                 });
                 return;
@@ -350,9 +375,10 @@ public sealed class VeyraqWebBridge : IDisposable
                     type = "lyrics",
                     trackId = song.Id,
                     isSynced = true,
+                    offset = savedOffset,
                     lines = lyrics.Lines.Select(l => new
                     {
-                        time = l.Time,
+                        time = Math.Max(0, l.Time + savedOffset),
                         text = l.Text,
                     }).ToArray(),
                 });
@@ -370,6 +396,7 @@ public sealed class VeyraqWebBridge : IDisposable
                     type = "lyrics",
                     trackId = song.Id,
                     isSynced = false,
+                    offset = savedOffset,
                     lines = plainLines,
                 });
             }
