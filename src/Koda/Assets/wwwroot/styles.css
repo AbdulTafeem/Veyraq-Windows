@@ -3129,3 +3129,13 @@ body.audio-playing .deck-led {
   outline: 1.5px solid rgba(23, 24, 28, 0.7);
   outline-offset: 2px;
 }
+/* Keep Outer Viewport & Side Strip Clean Neutral Without Pink/Album Edge Tint */
+html,
+body,
+#viewport {
+  background: rgb(247, 246, 244) !important;
+}
+
+#room-color-wash {
+  opacity: 0 !important;
+}
