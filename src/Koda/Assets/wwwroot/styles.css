@@ -3001,3 +3001,44 @@ body.audio-playing .deck-led {
     2px 3px 6px rgba(23, 24, 28, 0.24) !important;
   line-height: 1 !important;
 }
+/* === Clean Engraved Minimal "ABOUT" On Console Door (No Drop Shadow) === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1322px !important;
+  top: 564px !important;
+  width: auto !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transform: perspective(1200px) rotateY(-12deg) skewY(1.1deg) !important;
+  transform-origin: top left !important;
+  transition: opacity 0.2s var(--ease-main), color 0.2s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: perspective(1200px) rotateY(-12deg) skewY(1.1deg) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  display: block !important;
+  font-family: "Manrope", "Segoe UI", sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.24em !important;
+  color: rgba(23, 24, 28, 0.44) !important;
+  text-shadow: none !important;
+  line-height: 1 !important;
+  transition: color 0.2s var(--ease-main) !important;
+}
+
+#console-3d-plaque:hover .c3d-main {
+  color: rgba(23, 24, 28, 0.88) !important;
+}
