@@ -1,0 +1,16 @@
+:root {
+  --vq-ink: #0B0B0D;
+  --vq-ink-elevated: #141418;
+  --vq-paper: #F5F5F7;
+  --vq-paper-pure: #FFFFFF;
+  --vq-ember: #FF6A3D;
+  --vq-ember-hover: #FF7F57;
+  --vq-muted-dark: #86868B;
+  --vq-muted-light: #6E6E73;
+  --vq-rule-dark: rgba(255, 255, 255, 0.09);
+  --vq-rule-light: rgba(11, 11, 13, 0.08);
+  --vq-radius-pill: 999px;
+  --vq-radius-card: 20px;
+  --vq-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --vq-font-display: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+}

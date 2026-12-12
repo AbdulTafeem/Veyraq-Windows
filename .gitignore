@@ -30,3 +30,5 @@ docs/
 
 # WiX Toolset extension folder (build tooling state, not source)
 .wix/
+
+dist/

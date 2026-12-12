@@ -68,7 +68,7 @@ public static class LyricsShare
         content.Children.Add(linesPanel);
         content.Children.Add(new TextBlock
         {
-            Text = "Koda",
+            Text = "Veyraq",
             FontSize = 12,
             FontWeight = FontWeights.SemiBold,
             Foreground = new SolidColorBrush(Color.FromArgb(0xA6, 0xFF, 0xFF, 0xFF)),

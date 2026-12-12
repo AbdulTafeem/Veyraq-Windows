@@ -48,7 +48,7 @@ public sealed class TrayIconHost : IDisposable
             uFlags = (_hIcon != 0 ? Win32.NIF_ICON : 0) | Win32.NIF_MESSAGE | Win32.NIF_TIP,
             uCallbackMessage = TrayCallbackMessage,
             hIcon = _hIcon,
-            szTip = "Koda",
+            szTip = "Veyraq",
         };
 
         _added = Win32.Shell_NotifyIconW(Win32.NIM_ADD, ref _data);

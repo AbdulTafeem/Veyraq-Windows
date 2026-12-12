@@ -20,7 +20,7 @@ public sealed class MiniPlayerWindow : Window
 
     public MiniPlayerWindow()
     {
-        Title = "Koda";
+        Title = "Veyraq";
         SystemBackdrop = new MicaBackdrop();
 
         _page = new MiniPlayerPage();
