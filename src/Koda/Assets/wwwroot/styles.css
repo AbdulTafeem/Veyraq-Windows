@@ -1909,3 +1909,156 @@ html, body {
   background: rgba(220, 38, 38, 0.14);
   color: #b91c1c;
 }
+/* === Razor-Sharp Native Text Across Every Panel (Zero 3D Texture Rasterization) === */
+html, body, #canvas, button, input {
+  -webkit-font-smoothing: subpixel-antialiased !important;
+  text-rendering: geometricPrecision !important;
+}
+
+/* 1. Left Wall Plaque: remove blurry rotateY/skewY 3D rasterization & sharpen micro-labels */
+#left-wall-plaque {
+  transform: none !important;
+  backface-visibility: visible !important;
+  color: #17181c !important;
+}
+
+.lwp-status,
+.lwp-stat-label,
+.lwp-stat-val,
+.lwp-mood,
+.lwp-mood-status {
+  color: #17181c !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-shadow: none !important;
+}
+
+.lwp-stat-label {
+  font-size: 9px !important;
+  opacity: 0.78 !important;
+}
+
+.lwp-stat-val {
+  font-size: 9.5px !important;
+}
+
+.lwp-mood {
+  font-size: 8.5px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(23, 24, 28, 0.22) !important;
+}
+
+.lwp-mood.active {
+  background: #17181c !important;
+  color: #ffffff !important;
+}
+
+.lwp-mood-status {
+  font-size: 8.5px !important;
+  opacity: 0.85 !important;
+}
+
+/* 2. Right Wall Lyrics: remove rotateY/skewY bitmap blur so Hindi & English lyrics render at 100% native DPI */
+#right-wall-lyrics {
+  transform: translateY(10px) !important;
+  backface-visibility: visible !important;
+}
+
+#right-wall-lyrics.visible {
+  transform: none !important;
+}
+
+.rwl-label {
+  font-size: 9px !important;
+  font-weight: 700 !important;
+}
+
+.rwl-track-sub {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.78) !important;
+}
+
+.lyric-line {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.46) !important;
+  transform: none !important;
+  transition: color 0.25s ease, opacity 0.25s ease !important;
+}
+
+.lyric-line.past {
+  color: rgba(23, 24, 28, 0.34) !important;
+}
+
+.lyric-line.active {
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+  color: #111216 !important;
+  transform: none !important;
+}
+
+/* 3. Library & Queue Drawer: crisp opaque-glass background without backdrop-filter subpixel blur */
+#drawer-panel {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(23, 24, 28, 0.16) !important;
+  transform: none !important;
+}
+
+#drawer-title,
+.crate-btn,
+.crate-name,
+.crate-sub,
+.q-section-label,
+.drawer-song,
+.drawer-artist {
+  color: #17181c !important;
+  -webkit-font-smoothing: subpixel-antialiased !important;
+}
+
+.crate-btn:hover {
+  color: #ffffff !important;
+}
+
+.crate-sub,
+.q-section-label,
+.drawer-artist {
+  opacity: 0.72 !important;
+}
+
+/* 4. Top Clock, Nav Pills, Player Card & Shelf Spines */
+.clock-time {
+  font-weight: 700 !important;
+  color: #17181c !important;
+}
+
+.clock-date {
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.74) !important;
+}
+
+.brand-sub {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.72) !important;
+}
+
+#player-card {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.pc-artist,
+.pc-time {
+  color: rgba(23, 24, 28, 0.74) !important;
+  font-weight: 600 !important;
+}
+
+.spine {
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+}
