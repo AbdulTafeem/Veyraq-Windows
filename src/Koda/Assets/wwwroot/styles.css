@@ -3145,45 +3145,34 @@ body,
 #viewport {
   background: #ececef !important;
 }
-/* Allow layoutScene() in app.js to scale and center #canvas cleanly without a side gap */
+
+/* Restore Centered Room Scene & Eliminate Subpixel Right-Edge Line */
+html,
+body,
+#viewport {
+  background: #ececef !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
 #canvas {
   transform: none !important;
   transform-origin: top left !important;
   left: revert !important;
   top: revert !important;
-}
-/* Fill Right Edge Seamlessly Without White Strip */
-#room-bg {
-  width: 100% !important;
-  height: 100% !important;
-}
-/* Clean Edge-to-Edge Viewport & Room Fill Without Right White Strip */
-html,
-body,
-#viewport,
-#room-bg {
-  background: #ececef !important;
-}
-
-#canvas {
-  left: 0 !important;
-  top: 0 !important;
   width: 1600px !important;
   height: 893px !important;
-}
-/* Blend Far-Right Edge Seamlessly Without Sharp Vertical Strip */
-#room-bg {
-  object-fit: fill !important;
+  overflow: visible !important;
 }
 
-#canvas::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 64px;
-  background: linear-gradient(to right, rgba(214, 214, 219, 0), rgba(214, 214, 219, 0.55));
-  pointer-events: none;
-  z-index: 6;
+#room-bg {
+  left: -2px !important;
+  top: -2px !important;
+  width: 1604px !important;
+  height: 897px !important;
+  object-fit: cover !important;
+  background: #ececef !important;
 }

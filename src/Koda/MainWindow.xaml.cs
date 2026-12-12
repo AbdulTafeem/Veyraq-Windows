@@ -75,6 +75,12 @@ public sealed partial class MainWindow : Window
             private void ConfigureFramelessWallChrome()
     {
         TitleBarContent.Visibility = Visibility.Collapsed;
+        Nav.BorderThickness = new Thickness(0);
+        Nav.CornerRadius = new CornerRadius(0);
+        Nav.Margin = new Thickness(0);
+        Nav.Padding = new Thickness(0);
+        Nav.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 236, 236, 239));
+        Root.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 236, 236, 239));
         ZoomHost.SetValue(Grid.RowProperty, 0);
         ZoomHost.SetValue(Grid.RowSpanProperty, 2);
 

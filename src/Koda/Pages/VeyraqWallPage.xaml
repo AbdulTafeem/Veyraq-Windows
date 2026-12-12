@@ -4,13 +4,13 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
-    Background="#FFF5F4F8">
+    Background="#FFECECEF">
 
     <Grid x:Name="HostGrid">
         <muxc:WebView2
             x:Name="WallWebView"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
-            DefaultBackgroundColor="#FFF5F4F8" />
+            DefaultBackgroundColor="#FFECECEF" />
     </Grid>
 </Page>
