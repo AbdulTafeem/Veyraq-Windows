@@ -157,7 +157,7 @@ const canvasEl = document.getElementById("canvas");
 function layoutScene() {
   const vw = viewportEl.clientWidth || window.innerWidth;
   const vh = viewportEl.clientHeight || window.innerHeight;
-  const scale = Math.max(vw / 1600, vh / 893);
+  const scale = Math.min(vw / 1600, vh / 893);
   canvasEl.style.zoom = String(scale);
   canvasEl.style.left = `${Math.round((vw - 1600 * scale) / 2)}px`;
   canvasEl.style.top = `${Math.round((vh - 893 * scale) / 2)}px`;
@@ -1853,3 +1853,98 @@ document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
     }
   });
 })();
+// === Release Update Info & Temporary Calibration Mode (?calibrate=1 or F9) ===
+(function wireUpdateInfoAndCalibration() {
+  const statusEl = document.getElementById("ap-update-status");
+  const verEl = document.getElementById("ap-version");
+  const feedbackEl = document.getElementById("ap-update-feedback");
+  const overlay = document.getElementById("about-page-overlay");
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", (event) => {
+      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      if (!msg || msg.type !== "updateInfo") return;
+
+      const cur = String(msg.current || "").trim();
+      const lat = String(msg.latest || "").trim();
+      const url = String(msg.url || "").trim();
+
+      if (verEl && cur) verEl.textContent = cur;
+      if (statusEl) {
+        if (cur && lat && lat !== cur) {
+          statusEl.textContent = `UPDATE ${lat} AVAILABLE`;
+        } else {
+          statusEl.textContent = "UP TO DATE";
+        }
+      }
+      if (feedbackEl) {
+        if (cur && lat && lat !== cur) {
+          feedbackEl.textContent = url ? `Latest: ${lat} · ${url}` : `Latest: ${lat}`;
+        } else {
+          feedbackEl.textContent = `Current v${cur || "0.3.0"} · Made by Tafeem`;
+        }
+      }
+    });
+  }
+
+  const vLine = document.getElementById("cal-crosshair-v");
+  const hLine = document.getElementById("cal-crosshair-h");
+  const readout = document.getElementById("cal-readout");
+  const canvasHost = document.getElementById("canvas");
+
+  let calEnabled = new URLSearchParams(window.location.search).get("calibrate") === "1";
+  let lastCanvasPt = { x: 1366, y: 576 };
+
+  function syncCalBody() {
+    document.body.classList.toggle("calibrating", calEnabled);
+    if (calEnabled && readout) {
+      readout.textContent = `CALIBRATE [F9] · move mouse, click to lock (${lastCanvasPt.x}px, ${lastCanvasPt.y}px)`;
+    }
+  }
+
+  function toCanvasCoords(clientX, clientY) {
+    const rect = (canvasHost || document.body).getBoundingClientRect();
+    const zoom = parseFloat(canvasHost?.style.zoom || "1") || 1;
+    const x = Math.round((clientX - rect.left) / zoom);
+    const y = Math.round((clientY - rect.top) / zoom);
+    return { x, y };
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "F9") {
+      e.preventDefault();
+      calEnabled = !calEnabled;
+      syncCalBody();
+    }
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!calEnabled) return;
+    const pt = toCanvasCoords(e.clientX, e.clientY);
+    lastCanvasPt = pt;
+    if (vLine) vLine.style.left = `${pt.x}px`;
+    if (hLine) hLine.style.top = `${pt.y}px`;
+    if (readout) {
+      readout.textContent = `CALIBRATE [F9] · x=${pt.x}px, y=${pt.y}px (click to log)`;
+    }
+  });
+
+  window.addEventListener("pointerdown", (e) => {
+    if (!calEnabled) return;
+    const pt = toCanvasCoords(e.clientX, e.clientY);
+    lastCanvasPt = pt;
+    if (vLine) vLine.style.left = `${pt.x}px`;
+    if (hLine) hLine.style.top = `${pt.y}px`;
+    if (readout) {
+      readout.textContent = `LOCKED: left: ${pt.x}px; top: ${pt.y}px; [F9 to toggle]`;
+    }
+    if (overlay && !overlay.classList.contains("open")) {
+      // Do not open overlay while calibrating unless user clicks the About button with calibration off
+    }
+  }, true);
+
+  syncCalBody();
+})();
+(function(){let on=new URLSearchParams(location.search).get('calibrate')==='1';const cv=document.getElementById('canvas');let hud=document.getElementById('cal-hud');if(!hud){hud=document.createElement('div');hud.id='cal-hud';document.body.appendChild(hud)}const sync=()=>{document.body.classList.toggle('calibrating',on);hud.style.display=on?'block':'none';if(on)hud.textContent='F9: move & click middle door'};window.addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();on=!on;sync()}});window.addEventListener('pointermove',e=>{if(!on||!cv)return;const r=cv.getBoundingClientRect(),z=parseFloat(cv.style.zoom)||1;hud.textContent='x='+Math.round((e.clientX-r.left)/z)+' y='+Math.round((e.clientY-r.top)/z)});window.addEventListener('pointerdown',e=>{if(!on||!cv)return;const r=cv.getBoundingClientRect(),z=parseFloat(cv.style.zoom)||1;hud.textContent='CLICKED left:'+Math.round((e.clientX-r.left)/z)+'px top:'+Math.round((e.clientY-r.top)/z)+'px'},true);sync()})();
+
+window.chrome?.webview?.addEventListener("message",(e)=>{const m=typeof e.data==="string"?JSON.parse(e.data):e.data;if(m&&m.type==="updateInfo"){const v=document.getElementById("ap-version"),s=document.getElementById("ap-update-status"),f=document.getElementById("ap-update-feedback");if(v&&m.current)v.textContent=String(m.current);if(s)s.textContent=(m.current&&m.latest&&m.latest!==m.current)?"UPDATE "+m.latest+" AVAILABLE":"UP TO DATE";if(f)f.textContent=(m.current&&m.latest&&m.latest!==m.current)?(m.url?"Latest: "+m.latest+" Â· "+m.url:"Latest: "+m.latest):"Current v"+(m.current||"0.3.0")+" Â· Made by Tafeem"}});

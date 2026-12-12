@@ -24,9 +24,12 @@ public sealed class VeyraqWebBridge : IDisposable
     public const int MaxIncomingBytes = 8192;
     public const int MaxQueryLength = 120;
     public const int MaxIdLength = 64;
+    private const string LatestReleaseUrl = "https://api.github.com/repos/AbdulTafeem/Veyraq-Releases/releases/latest";
+    private const string DefaultReleasePageUrl = "https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest";
 
     private static readonly HashSet<string> AllowedTypes = new(StringComparer.Ordinal)
     {
+        "getInitialShelf",
         "search",
         "play",
         "pause",
@@ -39,7 +42,17 @@ public sealed class VeyraqWebBridge : IDisposable
         "getQueue",
         "getLibrary",
         "getLyrics",
-        "setLyricsOffset", "getAlbumDetails", "createPlaylist", "openPlaylist", "queueJump", "queueMove", "queueRemove", "queueClear",
+        "setLyricsOffset",
+        "getAlbumDetails",
+        "createPlaylist",
+        "openPlaylist",
+        "queueJump",
+        "queueMove",
+        "queueRemove",
+        "setShuffle",
+        "cycleRepeat",
+        "checkUpdate",
+        "queueClear",
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -47,9 +60,24 @@ public sealed class VeyraqWebBridge : IDisposable
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 
+    private static readonly HttpClient ReleaseHttp = CreateReleaseClient();
+
+    private static HttpClient CreateReleaseClient()
+    {
+        var client = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(3),
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Veyraq-Music");
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        return client;
+    }
+
     private readonly CoreWebView2 _webView;
     private readonly DispatcherQueue _dispatch;
-    private readonly Dictionary<string, Song> _knownSongs = new(StringComparer.Ordinal); private readonly Dictionary<string, object> _albumCache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Song> _knownSongs = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, object> _albumCache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TrackDto[]> _searchCache = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _searchCts;
     private string? _lastLyricsSongId;
     private bool _disposed;
@@ -374,6 +402,7 @@ public sealed class VeyraqWebBridge : IDisposable
                     }
                     break;
                 }
+
                 case "createPlaylist":
                 {
                     if ((!TryGetBoundedString(root, "name", MaxQueryLength, out var rawName) &&
@@ -466,7 +495,7 @@ public sealed class VeyraqWebBridge : IDisposable
                     break;
                 }
 
-                                case "setShuffle":
+                case "setShuffle":
                 {
                     bool enabled = root.TryGetProperty("enabled", out var en) && en.GetBoolean();
                     playback.SetShuffle(enabled);
@@ -480,23 +509,19 @@ public sealed class VeyraqWebBridge : IDisposable
                     OnQueueChanged();
                     break;
                 }
+
                 case "checkUpdate":
                 {
-                    var ver = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.3.0";
-                    PostMessage(new
-                    {
-                        type = "updateStatus",
-                        version = ver,
-                        status = "UP TO DATE",
-                        message = $"Veyraq Music v{ver} · Made by Tafeem",
-                    });
+                    await CheckLatestReleaseAsync();
                     break;
                 }
+
                 case "queueClear":
                 {
                     playback.ClearUpcoming();
                     break;
                 }
+
                 case "setLyricsOffset":
                 {
                     var current = playback.CurrentSong;
@@ -514,6 +539,56 @@ public sealed class VeyraqWebBridge : IDisposable
             App.WriteError($"VeyraqWebBridge.{type}", error);
             SendError("engine_error", error.Message);
         }
+    }
+
+    private async Task CheckLatestReleaseAsync()
+    {
+        var current = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.3.0";
+        var latest = current;
+        var url = DefaultReleasePageUrl;
+
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            using var resp = await ReleaseHttp.GetAsync(LatestReleaseUrl, cts.Token);
+            if (resp.IsSuccessStatusCode)
+            {
+                await using var stream = await resp.Content.ReadAsStreamAsync(cts.Token);
+                using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cts.Token);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("tag_name", out var tagProp) && tagProp.ValueKind == JsonValueKind.String)
+                {
+                    var tag = (tagProp.GetString() ?? string.Empty).Trim().TrimStart('v', 'V');
+                    if (!string.IsNullOrWhiteSpace(tag))
+                    {
+                        latest = tag;
+                    }
+                }
+
+                if (root.TryGetProperty("html_url", out var urlProp) && urlProp.ValueKind == JsonValueKind.String)
+                {
+                    var candidateUrl = (urlProp.GetString() ?? string.Empty).Trim();
+                    if (Uri.TryCreate(candidateUrl, UriKind.Absolute, out var parsedUri) &&
+                        string.Equals(parsedUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                    {
+                        url = candidateUrl;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Graceful offline/timeout fallback without surfacing an error banner
+        }
+
+        PostMessage(new
+        {
+            type = "updateInfo",
+            current,
+            latest,
+            url,
+        });
     }
 
     public static IReadOnlyList<Song> DeduplicateSongs(IEnumerable<Song> songs, int limit = 44)
@@ -564,9 +639,7 @@ public sealed class VeyraqWebBridge : IDisposable
         return result;
     }
 
-    private readonly Dictionary<string, TrackDto[]> _searchCache = new(StringComparer.OrdinalIgnoreCase);
-
-        public async Task SendPersonalizedShelfAsync()
+    public async Task SendPersonalizedShelfAsync()
     {
         try
         {
@@ -636,6 +709,7 @@ public sealed class VeyraqWebBridge : IDisposable
             App.WriteError("VeyraqWebBridge.SendPersonalizedShelfAsync", ex);
         }
     }
+
     public async Task ExecuteSearchAsync(string query)
     {
         _searchCts?.Cancel();
@@ -1008,18 +1082,6 @@ public sealed class VeyraqWebBridge : IDisposable
         colour ?? string.Empty,
         App.Library.IsLiked(song),
         queueItemId);
-
-    private static async Task<TrackDto[]> ToTrackDtosWithColoursAsync(IEnumerable<Song> songs)
-    {
-        var list = songs.ToList();
-        var tasks = list.Select(async s =>
-        {
-            var thumb = s.Artwork?.Resized(120).ToString() ?? string.Empty;
-            var (accent, _) = await ExtractPaletteAsync(thumb);
-            return ToTrackDto(s, accent);
-        });
-        return await Task.WhenAll(tasks);
-    }
 
     private void SendError(string code, string message) => PostMessage(new
     {
