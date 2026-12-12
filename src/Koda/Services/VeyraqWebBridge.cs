@@ -447,18 +447,18 @@ public sealed class VeyraqWebBridge : IDisposable
                                 case "setShuffle":
                 {
                     bool enabled = root.TryGetProperty("enabled", out var en) && en.GetBoolean();
-                    if (_playback.Queue.IsShuffled != enabled)
+                    if (playback.Queue.IsShuffled != enabled)
                     {
-                        _playback.Queue.ToggleShuffle();
+                        playback.Queue.ToggleShuffle();
                     }
-                    BroadcastQueue();
+                    OnQueueChanged();
                     break;
                 }
 
                 case "cycleRepeat":
                 {
-                    _playback.Queue.CycleRepeatMode();
-                    BroadcastQueue();
+                    playback.Queue.CycleRepeatMode();
+                    OnQueueChanged();
                     break;
                 }
                 case "queueClear":
@@ -830,8 +830,8 @@ public sealed class VeyraqWebBridge : IDisposable
         PostMessage(new
         {
             type = "queue",
-            shuffled = _playback.Queue.IsShuffled,
-            repeat = _playback.Queue.RepeatMode.ToString().ToLowerInvariant(),
+            shuffled = queue.IsShuffled,
+            repeat = queue.RepeatMode.ToString().ToLowerInvariant(),
             currentIndex = queue.CurrentIndex,
             count = queue.Items.Count,
             items = queue.Items.Select((QueueItem i) => ToTrackDto(i.Song, queueItemId: i.Id.ToString())).ToArray(),
