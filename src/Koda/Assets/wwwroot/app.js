@@ -2007,3 +2007,51 @@ document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
 (function(){let on=new URLSearchParams(location.search).get('calibrate')==='1';const cv=document.getElementById('canvas');let hud=document.getElementById('cal-hud');if(!hud){hud=document.createElement('div');hud.id='cal-hud';document.body.appendChild(hud)}const sync=()=>{document.body.classList.toggle('calibrating',on);hud.style.display=on?'block':'none';if(on)hud.textContent='F9: move & click middle door'};window.addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();on=!on;sync()}});window.addEventListener('pointermove',e=>{if(!on||!cv)return;const r=cv.getBoundingClientRect(),z=parseFloat(cv.style.zoom)||1;hud.textContent='x='+Math.round((e.clientX-r.left)/z)+' y='+Math.round((e.clientY-r.top)/z)});window.addEventListener('pointerdown',e=>{if(!on||!cv)return;const r=cv.getBoundingClientRect(),z=parseFloat(cv.style.zoom)||1;hud.textContent='CLICKED left:'+Math.round((e.clientX-r.left)/z)+'px top:'+Math.round((e.clientY-r.top)/z)+'px'},true);sync()})();
 
 window.chrome?.webview?.addEventListener("message",(e)=>{const m=typeof e.data==="string"?JSON.parse(e.data):e.data;if(m&&m.type==="updateInfo"){const v=document.getElementById("ap-version"),s=document.getElementById("ap-update-status"),f=document.getElementById("ap-update-feedback");if(v&&m.current)v.textContent=String(m.current);if(s)s.textContent=(m.current&&m.latest&&m.latest!==m.current)?"UPDATE "+m.latest+" AVAILABLE":"UP TO DATE";if(f)f.textContent=(m.current&&m.latest&&m.latest!==m.current)?(m.url?"Latest: "+m.latest+" Â· "+m.url:"Latest: "+m.latest):"Current v"+(m.current||"0.3.0")+" Â· Made by Tafeem"}});
+
+// === Borderless Waveform Player Sync ===
+(function initBorderlessWaveform() {
+  const wf = document.getElementById("pc-waveform");
+  const fill = document.getElementById("pc-bar-fill");
+  const shuf = document.getElementById("btn-pc-shuffle");
+  if (!wf) return;
+
+  const heights = [
+    26, 44, 62, 34, 74, 52, 86, 40, 68, 96, 58, 46, 80, 64, 38, 72, 54, 42,
+    88, 60, 48, 76, 36, 66, 92, 50, 44, 70, 56, 32, 82, 48, 64, 38, 52, 28
+  ];
+  wf.innerHTML = heights
+    .map((h) => `<span class="wf-bar" style="height:${h}%"></span>`)
+    .join("");
+  const bars = Array.from(wf.querySelectorAll(".wf-bar"));
+
+  function syncBarsFromWidth() {
+    const raw = fill ? parseFloat(fill.style.width || "0") : 0;
+    const pct = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
+    const activeCount = Math.round((pct / 100) * bars.length);
+    for (let i = 0; i < bars.length; i++) {
+      bars[i].classList.toggle("played", i < activeCount);
+    }
+  }
+
+  if (fill) {
+    new MutationObserver(syncBarsFromWidth).observe(fill, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+  }
+  syncBarsFromWidth();
+
+  shuf?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("lwp-btn-shuffle")?.click();
+  });
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", (event) => {
+      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      if (msg && msg.type === "queue" && shuf) {
+        shuf.classList.toggle("active", Boolean(msg.shuffled));
+      }
+    });
+  }
+})();

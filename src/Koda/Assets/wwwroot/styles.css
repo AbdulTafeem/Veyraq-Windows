@@ -3205,3 +3205,118 @@ body,
   height: 4px !important;
   border-radius: 999px !important;
 }
+/* Borderless Transparent Waveform Mini Player (Nothing / Braun Aesthetic) */
+#player-card {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-left: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 266px !important;
+  bottom: 98px !important;
+  right: 34px !important;
+  gap: 10px !important;
+}
+
+#player-card .pc-progress-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#player-card .pc-time {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #17181c !important;
+  min-width: 28px !important;
+}
+
+#player-card .pc-time:last-child {
+  text-align: right !important;
+}
+
+#player-card #pc-bar {
+  flex: 1 !important;
+  height: 22px !important;
+  background: transparent !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+}
+
+#player-card #pc-bar::before,
+#player-card #pc-bar-fill {
+  display: none !important;
+}
+
+.pc-waveform {
+  width: 100%;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5px;
+  pointer-events: none;
+}
+
+.wf-bar {
+  flex: 1;
+  max-width: 2px;
+  min-height: 4px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.24);
+  transition: background-color 0.14s ease, transform 0.2s ease;
+}
+
+.wf-bar.played {
+  background: #17181c;
+}
+
+#player-card #pc-bar:hover .wf-bar.played {
+  transform: scaleY(1.12);
+}
+
+#player-card .pc-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 0 8px !important;
+}
+
+#player-card .ctrl-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  color: #17181c !important;
+  background: transparent !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.18s ease !important;
+}
+
+#player-card .ctrl-btn:hover {
+  background: rgba(23, 24, 28, 0.08) !important;
+  transform: scale(1.06);
+}
+
+#player-card .ctrl-btn.active {
+  color: var(--accent) !important;
+}
+
+#player-card .ctrl-btn.pc-play-hero {
+  width: 38px !important;
+  height: 38px !important;
+  background: #17181c !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -6px rgba(23, 24, 28, 0.45) !important;
+}
+
+#player-card .ctrl-btn.pc-play-hero:hover {
+  background: #000000 !important;
+  transform: scale(1.07) !important;
+}

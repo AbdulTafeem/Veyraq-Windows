@@ -154,41 +154,37 @@
           </div>
 
           <div id="player-card">
-            <div class="pc-top">
-              <img id="pc-thumb" src="" alt="" />
-              <div class="pc-info">
-                <div class="pc-album" id="pc-album"></div>
-                <div class="pc-track" id="pc-track"></div>
-              </div>
-              <div class="eq-bars" aria-hidden="true">
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-              </div>
-              <div class="pc-controls">
-                <button class="ctrl-btn" id="btn-like" type="button" aria-label="Like song" title="Like song">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                </button>
-                <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-                </button>
-                <button class="ctrl-btn" id="btn-play" type="button" aria-label="Play or pause">
-                  <svg id="icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                  <svg id="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                </button>
-                <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                </button>
-              </div>
-            </div>
+            <img id="pc-thumb" src="" alt="" hidden />
+            <div id="pc-album" hidden></div>
+            <div id="pc-track" hidden></div>
+            <input id="pc-vol" type="range" min="0" max="100" value="100" hidden />
+
             <div class="pc-progress-row">
               <span class="pc-time" id="pc-pos">0:00</span>
               <div class="pc-bar" id="pc-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <div class="pc-bar-fill" id="pc-bar-fill"></div>
+                <div class="pc-waveform" id="pc-waveform" aria-hidden="true"></div>
+                <div class="pc-bar-fill" id="pc-bar-fill" hidden></div>
               </div>
               <span class="pc-time" id="pc-dur">0:00</span>
-              <input id="pc-vol" type="range" min="0" max="100" value="100" aria-label="Volume" title="Volume" />
+            </div>
+
+            <div class="pc-controls">
+              <button class="ctrl-btn" id="btn-like" type="button" aria-label="Like song" title="Like song">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous" title="Previous">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="5" x2="6" y2="19"/><polygon points="18 6 9 12 18 18 18 6"/></svg>
+              </button>
+              <button class="ctrl-btn pc-play-hero" id="btn-play" type="button" aria-label="Play or pause" title="Play / Pause (Space)">
+                <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                <svg id="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next" title="Next">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 6 15 12 6 18 6 6"/><line x1="18" y1="5" x2="18" y2="19"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-pc-shuffle" type="button" aria-label="Shuffle" title="Shuffle">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              </button>
             </div>
           </div>
         </div>
