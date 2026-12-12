@@ -72,7 +72,7 @@ function applyAccentColor(hex) {
 function resetAmbientColor() {
   document.documentElement.style.setProperty("--accent", "#17181c");
   document.documentElement.style.setProperty("--accent-rgb", "23, 24, 28");
-  document.documentElement.style.setProperty("--ambient-rgb", "245, 244, 248");
+  document.documentElement.style.setProperty("--ambient-rgb", "247, 246, 244");
   document.body.classList.remove("has-active-track");
 }
 
@@ -1555,6 +1555,7 @@ openDrawer = function(mode) {
     renderQueueDrawer();
   }
 };
+resetAmbientColor();
 initMoodChips();
 // === Smooth Horizontal Shelf Scroll & Auto-Center Pulled Spine ===
 if (shelfLedgeEl) {

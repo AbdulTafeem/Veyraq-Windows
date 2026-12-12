@@ -2333,3 +2333,12 @@ body.has-active-track #wall-ambient-wash {
   line-height: 1.2;
   margin-top: 1px;
 }
+/* === Clean White Room on Startup / Idle; Ambient Tint Only When Playing/Pulled === */
+:root {
+  --ambient-rgb: 247, 246, 244;
+  --accent-rgb: 23, 24, 28;
+}
+
+body:not(.has-active-track) {
+  --ambient-rgb: 247, 246, 244 !important;
+}
