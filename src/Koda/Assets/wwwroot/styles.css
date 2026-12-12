@@ -3145,3 +3145,10 @@ body,
 #viewport {
   background: #ececef !important;
 }
+/* Allow layoutScene() in app.js to scale and center #canvas cleanly without a side gap */
+#canvas {
+  transform: none !important;
+  transform-origin: top left !important;
+  left: revert !important;
+  top: revert !important;
+}
