@@ -595,10 +595,11 @@ body.window-paused #player-card.playing .eq-bar {
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  padding: 18px 4px 36px 0;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  gap: 15px;
+  padding: 28px 10px 72px 2px;
+  scroll-behavior: auto;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
 }
 
 #lyrics-scroll::-webkit-scrollbar {
@@ -606,36 +607,116 @@ body.window-paused #player-card.playing .eq-bar {
 }
 
 .lyric-line {
+  --line-blur: 0.7px;
+  --line-opacity: 0.34;
+  --line-scale: 0.965;
+  --line-y: 0px;
+  --stagger: 0ms;
+  --sweep: 0%;
   width: 100%;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.38;
-  letter-spacing: -0.015em;
-  color: rgba(23, 24, 28, 0.34);
+  font-size: 15.2px;
+  font-weight: 750;
+  line-height: 1.34;
+  letter-spacing: -0.022em;
+  color: rgba(23, 24, 28, 0.32);
   white-space: normal;
   word-wrap: break-word;
   overflow-wrap: break-word;
+  transform-origin: left center;
+  transform: translate3d(0, var(--line-y), 0) scale(var(--line-scale));
+  opacity: var(--line-opacity);
+  filter: blur(var(--line-blur));
   cursor: pointer;
+  user-select: none;
+  will-change: transform, opacity, filter;
   transition:
-    color 0.35s var(--ease-main),
-    font-size 0.38s var(--ease-spring),
-    opacity 0.35s var(--ease-main);
+    transform 0.62s cubic-bezier(0.22, 1.18, 0.36, 1) var(--stagger),
+    opacity 0.48s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
+    filter 0.52s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
+    color 0.38s ease;
 }
 
 .lyric-line.past {
-  color: rgba(23, 24, 28, 0.22);
+  --line-opacity: 0.24;
+  --line-scale: 0.955;
+  color: rgba(23, 24, 28, 0.24);
 }
 
+#lyrics-scroll.user-browsing .lyric-line,
 .lyric-line:hover {
-  color: rgba(23, 24, 28, 0.85);
+  --line-blur: 0px !important;
+  --line-opacity: 0.88 !important;
+  --line-scale: 1 !important;
+  color: rgba(23, 24, 28, 0.88);
+  transition-delay: 0ms !important;
+}
+
+.lyric-line:active {
+  transform: translate3d(0, 0, 0) scale(0.95) !important;
+  transition-duration: 0.12s !important;
 }
 
 .lyric-line.active {
-  color: var(--ink);
-  font-size: 16.5px;
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.025em;
+  --line-blur: 0px;
+  --line-opacity: 1;
+  --line-scale: 1.045;
+  font-weight: 850;
+  letter-spacing: -0.028em;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--ink) 0%,
+    var(--ink) calc(var(--sweep) - 6%),
+    rgba(23, 24, 28, 0.44) calc(var(--sweep) + 10%),
+    rgba(23, 24, 28, 0.36) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.08);
+}
+
+.lyric-interlude {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 2px 0;
+  opacity: 0.35;
+  transform: scale(0.92);
+  transform-origin: left center;
+  transition: opacity 0.45s var(--ease-spring), transform 0.55s var(--ease-spring);
+}
+
+.lyric-interlude.active {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.lyric-interlude span {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: appleDotBreath 1.45s ease-in-out infinite;
+}
+
+.lyric-interlude span:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.lyric-interlude span:nth-child(3) {
+  animation-delay: 0.44s;
+}
+
+@keyframes appleDotBreath {
+  0%, 100% {
+    transform: translateY(0) scale(0.78);
+    opacity: 0.36;
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.15);
+    opacity: 1;
+  }
 }
 
 #drawer-panel {
@@ -3625,20 +3706,133 @@ body,
 
 /* 4. Synced Lyrics Smooth Glide & Focus */
 #lyrics-scroll {
-  scroll-behavior: smooth;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 28px 10px 72px 2px;
+  scroll-behavior: auto;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+}
+
+#lyrics-scroll::-webkit-scrollbar {
+  width: 0px;
 }
 
 .lyric-line {
+  --line-blur: 0.7px;
+  --line-opacity: 0.34;
+  --line-scale: 0.965;
+  --line-y: 0px;
+  --stagger: 0ms;
+  --sweep: 0%;
+  width: 100%;
+  font-size: 15.2px;
+  font-weight: 750;
+  line-height: 1.34;
+  letter-spacing: -0.022em;
+  color: rgba(23, 24, 28, 0.32);
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
   transform-origin: left center;
-  will-change: transform, opacity;
+  transform: translate3d(0, var(--line-y), 0) scale(var(--line-scale));
+  opacity: var(--line-opacity);
+  filter: blur(var(--line-blur));
+  cursor: pointer;
+  user-select: none;
+  will-change: transform, opacity, filter;
   transition:
-    transform 0.38s var(--ease-spring-ui),
-    opacity 0.34s var(--ease-spring-ui),
-    color 0.3s var(--ease-spring-ui) !important;
+    transform 0.62s cubic-bezier(0.22, 1.18, 0.36, 1) var(--stagger),
+    opacity 0.48s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
+    filter 0.52s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
+    color 0.38s ease;
+}
+
+.lyric-line.past {
+  --line-opacity: 0.24;
+  --line-scale: 0.955;
+  color: rgba(23, 24, 28, 0.24);
+}
+
+#lyrics-scroll.user-browsing .lyric-line,
+.lyric-line:hover {
+  --line-blur: 0px !important;
+  --line-opacity: 0.88 !important;
+  --line-scale: 1 !important;
+  color: rgba(23, 24, 28, 0.88);
+  transition-delay: 0ms !important;
+}
+
+.lyric-line:active {
+  transform: translate3d(0, 0, 0) scale(0.95) !important;
+  transition-duration: 0.12s !important;
 }
 
 .lyric-line.active {
-  transform: translateX(3px) scale(1.025);
+  --line-blur: 0px;
+  --line-opacity: 1;
+  --line-scale: 1.045;
+  font-weight: 850;
+  letter-spacing: -0.028em;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--ink) 0%,
+    var(--ink) calc(var(--sweep) - 6%),
+    rgba(23, 24, 28, 0.44) calc(var(--sweep) + 10%),
+    rgba(23, 24, 28, 0.36) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.08);
+}
+
+.lyric-interlude {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 2px 0;
+  opacity: 0.35;
+  transform: scale(0.92);
+  transform-origin: left center;
+  transition: opacity 0.45s var(--ease-spring), transform 0.55s var(--ease-spring);
+}
+
+.lyric-interlude.active {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.lyric-interlude span {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: appleDotBreath 1.45s ease-in-out infinite;
+}
+
+.lyric-interlude span:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.lyric-interlude span:nth-child(3) {
+  animation-delay: 0.44s;
+}
+
+@keyframes appleDotBreath {
+  0%, 100% {
+    transform: translateY(0) scale(0.78);
+    opacity: 0.36;
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.15);
+    opacity: 1;
+  }
 }
 
 /* 5. Responsive Tactile Button & Waveform Feedback */
