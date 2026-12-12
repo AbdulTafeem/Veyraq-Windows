@@ -1675,8 +1675,8 @@ body.cinema-mode #left-wall-plaque {
 }
 
 #tonearm.paused #arm-rod-wrap {
-  transform: rotate(calc(var(--arm-angle, 16deg) - 11deg)) translateY(-4px) scale(1.04) !important;
-  filter: drop-shadow(3px 6px 6px rgba(0, 0, 0, 0.28));
+  transform: rotate(-12deg) translateY(-3px) scale(1.03) !important;
+  filter: drop-shadow(3px 6px 6px rgba(0, 0, 0, 0.26));
 }
 
 @media (prefers-reduced-motion: reduce) {
