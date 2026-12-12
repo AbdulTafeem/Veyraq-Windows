@@ -217,9 +217,22 @@ function buildCollection(rawTracks) {
 let dragStartX = 0;
 let wasDragged = false;
 
+const prefetchedUrls = new Set();
+function prefetchImageUrl(url) {
+  if (!url || prefetchedUrls.has(url)) return;
+  prefetchedUrls.add(url);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = url;
+}
+
 function renderCoverRow() {
   coverTrackEl.innerHTML = "";
-  focusedIndex = Math.min(focusedIndex, Math.max(0, featuredRecords.length - 1));
+  if (featuredRecords.length === 0) {
+    focusCaptionEl.innerHTML = "";
+    return;
+  }
+  focusedIndex = Math.max(0, Math.min(focusedIndex, featuredRecords.length - 1));
 
   featuredRecords.forEach((rec, idx) => {
     const card = document.createElement("div");
@@ -227,9 +240,24 @@ function renderCoverRow() {
     card.style.backgroundColor = rec.colour;
 
     const img = document.createElement("img");
-    img.src = rec.coverUrl || "assets/cover-0.webp";
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.src = rec.thumbUrl || rec.coverUrl || "assets/cover-0.webp";
     img.alt = `${rec.title} by ${rec.artist}`;
     img.draggable = false;
+
+    const applySpineTone = () => {
+      const realHex = extractCoverDominantHex(img, rec.colour);
+      rec.colour = realHex;
+      card.style.backgroundColor = realHex;
+      if (spineButtons[rec.shelfIndex]) {
+        spineButtons[rec.shelfIndex].style.backgroundColor = realHex;
+        spineButtons[rec.shelfIndex].style.color = isLightColor(realHex) ? "#17181c" : "#f6f3ec";
+      }
+    };
+    if (img.complete && img.naturalWidth > 0) applySpineTone();
+    else img.addEventListener("load", applySpineTone, { once: true });
+
     card.appendChild(img);
 
     card.addEventListener("click", (e) => {
@@ -242,6 +270,14 @@ function renderCoverRow() {
   });
 
   setFocusCover(focusedIndex);
+
+  for (let i = Math.max(0, focusedIndex - 3); i < Math.min(featuredRecords.length, focusedIndex + 8); i++) {
+    const r = featuredRecords[i];
+    if (r) {
+      prefetchImageUrl(r.thumbUrl || r.coverUrl);
+      if (Math.abs(i - focusedIndex) <= 1) prefetchImageUrl(r.coverUrl);
+    }
+  }
 }
 
 function setFocusCover(idx) {
@@ -473,8 +509,21 @@ function pullRecord(rec, triggerEnginePlay) {
   vinylDiscEl.classList.remove("out", "playing");
   tonearmEl.classList.remove("visible", "engaged");
 
-  const coverSrc = rec.coverUrl || "assets/cover-0.webp";
-  setSleeveFlipped(false); if (btnFlipSleeve) btnFlipSleeve.classList.remove("visible"); const sf = document.getElementById("sleeve-front"); const sb = document.getElementById("sleeve-back"); if (sf) { sf.style.backgroundColor = rec.colour; sf.innerHTML = ""; const sImg = document.createElement("img"); sImg.src = coverSrc; sImg.alt = rec.title; sf.appendChild(sImg); } if (sb) sb.innerHTML = "";
+  const fastCoverSrc = rec.thumbUrl || rec.coverUrl || "assets/cover-0.webp";
+  const hdCoverSrc = rec.coverUrl || fastCoverSrc;
+  const coverSrc = fastCoverSrc;
+  setSleeveFlipped(false); if (btnFlipSleeve) btnFlipSleeve.classList.remove("visible"); const sf = document.getElementById("sleeve-front"); const sb = document.getElementById("sleeve-back"); if (sf) { sf.style.backgroundColor = rec.colour; sf.innerHTML = ""; const sImg = document.createElement("img");
+    sImg.src = fastCoverSrc;
+    sImg.alt = rec.title;
+    sf.appendChild(sImg);
+    if (hdCoverSrc && hdCoverSrc !== fastCoverSrc) {
+      const hdLoader = new Image();
+      hdLoader.decoding = "async";
+      hdLoader.onload = () => {
+        if (pulledRecord && pulledRecord.id === rec.id) sImg.src = hdCoverSrc;
+      };
+      hdLoader.src = hdCoverSrc;
+    } } if (sb) sb.innerHTML = "";
 
   applyAccentColor(rec.colour);
 
@@ -1204,454 +1253,21 @@ searchInput.addEventListener("keydown", (e) => {
   }
 });
 
-// Refine spine colours from loaded cover images when backend colour wasn't already supplied
-const _prevRenderCoverRow = renderCoverRow;
-renderCoverRow = function() {
-  _prevRenderCoverRow();
-  coverTrackEl.querySelectorAll(".cover-item").forEach((card, idx) => {
-    const img = card.querySelector("img");
-    const rec = featuredRecords[idx];
-    if (!img || !rec) return;
-    const applyRealColor = () => {
-      const realHex = rec.colour && rec.colour.startsWith("#") ? rec.colour : extractCoverDominantHex(img, rec.colour);
-      rec.colour = realHex;
-      card.style.backgroundColor = realHex;
-      if (spineButtons[rec.shelfIndex]) {
-        spineButtons[rec.shelfIndex].style.backgroundColor = realHex;
-        spineButtons[rec.shelfIndex].style.color = isLightColor(realHex) ? "#17181c" : "#f6f3ec";
-      }
-    };
-    if (img.complete && img.naturalWidth > 0) applyRealColor();
-    else img.addEventListener("load", applyRealColor, { once: true });
-  });
-};
 
-if (window.chrome && window.chrome.webview) {
-  window.chrome.webview.addEventListener("message", (event) => {
-    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-    if (msg && msg.type === "searchResults") {
-      const count = Array.isArray(msg.tracks) ? deduplicateTracks(msg.tracks).length : 0;
-      updateMoodCountDisplay(count);
-    }
-  });
-}
-
-initMoodChips();
-// === Step 4: Library Crates & Interactive Queue Manager ===
-let libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
-let showCreateCrateInput = false;
-
-function renderLibraryDrawer() {
-  if (!drawerListEl) return;
-  drawerTitleEl.textContent = libraryViewState.mode === "crates"
-    ? "LIBRARY · CRATES"
-    : `CRATE · ${libraryViewState.crateTitle.toUpperCase()}`;
-
-  if (libraryViewState.mode === "tracks") {
-    const tracks = libraryViewState.crateTracks || [];
-    const toolbar =
-      `<div class="crate-toolbar">` +
-      `<button type="button" class="crate-btn" id="btn-crate-back">← CRATES</button>` +
-      (tracks.length > 0 ? `<button type="button" class="crate-btn" id="btn-crate-load-shelf">LOAD TO SHELF (${tracks.length})</button>` : ``) +
-      `</div>`;
-
-    drawerListEl.innerHTML = toolbar + (tracks.length === 0 ? `<div class="panel-empty">This crate is empty</div>` : ``);
-
-    document.getElementById("btn-crate-back")?.addEventListener("click", () => {
-      libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
-      renderLibraryDrawer();
-    });
-
-    document.getElementById("btn-crate-load-shelf")?.addEventListener("click", () => {
-      closeDrawer();
-      buildCollection(tracks);
-      if (shelfRecords[0]) pullRecord(shelfRecords[0], true);
-    });
-
-    tracks.forEach((t, idx) => {
-      const row = document.createElement("div");
-      row.className = "drawer-row" + (t.id === currentPlayingTrackId ? " current" : "");
-      row.innerHTML =
-        `<img src="${escapeHtml(t.coverUrl || "assets/cover-0.webp")}" alt="" />` +
-        `<div class="drawer-meta"><div class="drawer-song">${escapeHtml(t.title)}</div><div class="drawer-artist">${escapeHtml(t.artist)}</div></div>`;
-      row.addEventListener("click", () => {
-        closeDrawer();
-        const rec = {
-          ...t,
-          shelfIndex: 0,
-          featuredIndex: 0,
-          colour: t.colour || PALETTE[idx % PALETTE.length],
-          height: 108,
-          tilt: 0,
-          isDemo: false
-        };
-        pullRecord(rec, true);
-      });
-      drawerListEl.appendChild(row);
-    });
-    return;
-  }
-
-  // Crates overview: Liked crate + Playlists crates + Create Crate button
-  const likedCount = libraryState.likedCount || libraryState.liked.length;
-  const likedCover = libraryState.liked[0]?.coverUrl || "";
-  const playlists = Array.isArray(libraryState.playlists) ? libraryState.playlists : [];
-
-  let html =
-    `<div class="crate-toolbar">` +
-    `<span class="q-section-label">${1 + playlists.length} CRATES</span>` +
-    `<button type="button" class="crate-btn" id="btn-new-crate">+ NEW CRATE</button>` +
-    `</div>`;
-
-  if (showCreateCrateInput) {
-    html +=
-      `<form class="crate-create-form" id="form-new-crate">` +
-      `<input type="text" id="input-crate-name" placeholder="Playlist name..." maxlength="60" required />` +
-      `<button type="submit" class="crate-btn">CREATE</button>` +
-      `</form>`;
-  }
-
-  html += `<div class="crate-grid">`;
-  html +=
-    `<button type="button" class="crate-card" data-crate-type="liked">` +
-    `<div class="crate-art">${likedCover ? `<img src="${escapeHtml(likedCover)}" alt="" />` : `<span class="crate-art-glyph">♥</span>`}</div>` +
-    `<div class="crate-name">Liked Songs</div>` +
-    `<div class="crate-sub">${likedCount} TRACKS</div>` +
-    `</button>`;
-
-  playlists.forEach((pl, idx) => {
-    const sub = pl.kind === "user" ? `${pl.count} TRACKS` : "SAVED PLAYLIST";
-    html +=
-      `<button type="button" class="crate-card" data-crate-type="playlist" data-pl-idx="${idx}">` +
-      `<div class="crate-art">${pl.coverUrl ? `<img src="${escapeHtml(pl.coverUrl)}" alt="" />` : `<span class="crate-art-glyph">♫</span>`}</div>` +
-      `<div class="crate-name">${escapeHtml(pl.title)}</div>` +
-      `<div class="crate-sub">${sub}</div>` +
-      `</button>`;
-  });
-  html += `</div>`;
-  drawerListEl.innerHTML = html;
-
-  document.getElementById("btn-new-crate")?.addEventListener("click", () => {
-    showCreateCrateInput = !showCreateCrateInput;
-    renderLibraryDrawer();
-    if (showCreateCrateInput) document.getElementById("input-crate-name")?.focus();
-  });
-
-  document.getElementById("form-new-crate")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const inp = document.getElementById("input-crate-name");
-    const name = inp ? inp.value.trim() : "";
-    if (!name) return;
-    showCreateCrateInput = false;
-    postToHost({ type: "createPlaylist", name });
-  });
-
-  drawerListEl.querySelectorAll(".crate-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      const ctype = card.getAttribute("data-crate-type");
-      if (ctype === "liked") {
-        libraryViewState = {
-          mode: "tracks",
-          crateTitle: "Liked Songs",
-          crateTracks: libraryState.liked || []
-        };
-        renderLibraryDrawer();
-      } else if (ctype === "playlist") {
-        const pl = playlists[Number(card.getAttribute("data-pl-idx"))];
-        if (!pl) return;
-        libraryViewState = { mode: "tracks", crateTitle: pl.title, crateTracks: [] };
-        drawerTitleEl.textContent = `CRATE · ${pl.title.toUpperCase()}`;
-        drawerListEl.innerHTML = `<div class="panel-empty">Opening crate...</div>`;
-        postToHost({ type: "openPlaylist", id: pl.id });
-      }
-    });
-  });
-}
-
-function renderQueueDrawer() {
-  if (!drawerListEl) return;
-  const items = queueState.items || [];
-  const curIdx = typeof queueState.currentIndex === "number" ? queueState.currentIndex : -1;
-  drawerTitleEl.textContent = `QUEUE · ${items.length} TRACKS`;
-
-  const upcomingCount = curIdx >= 0 ? Math.max(0, items.length - curIdx - 1) : items.length;
-  const toolbar =
-    `<div class="crate-toolbar">` +
-    `<span class="q-section-label">${upcomingCount > 0 ? `${upcomingCount} UP NEXT · DRAG TO REORDER` : "NO UPCOMING TRACKS"}</span>` +
-    (upcomingCount > 0 ? `<button type="button" class="crate-btn" id="btn-queue-clear">CLEAR UP NEXT</button>` : ``) +
-    `</div>`;
-
-  if (items.length === 0) {
-    drawerListEl.innerHTML = toolbar + `<div class="panel-empty">Queue is empty</div>`;
-    return;
-  }
-
-  drawerListEl.innerHTML = toolbar;
-  document.getElementById("btn-queue-clear")?.addEventListener("click", () => {
-    postToHost({ type: "queueClear" });
-  });
-
-  let dragFromUpcoming = -1;
-
-  items.forEach((t, idx) => {
-    const isCurrent = idx === curIdx;
-    const isUpcoming = curIdx < 0 || idx > curIdx;
-    const upcomingIdx = curIdx >= 0 ? idx - (curIdx + 1) : idx;
-
-    const row = document.createElement("div");
-    row.className = "drawer-row q-item" + (isCurrent ? " current" : "");
-    row.draggable = isUpcoming && upcomingCount > 1;
-
-    row.innerHTML =
-      (isUpcoming ? `<span class="q-drag-handle" title="Drag to reorder">⋮⋮</span>` : `<span class="q-drag-handle">▶</span>`) +
-      `<img src="${escapeHtml(t.coverUrl || "assets/cover-0.webp")}" alt="" />` +
-      `<div class="drawer-meta"><div class="drawer-song">${escapeHtml(t.title)}</div><div class="drawer-artist">${escapeHtml(t.artist)}</div></div>` +
-      (isUpcoming && t.queueItemId ? `<button type="button" class="q-remove-btn" title="Remove from queue" aria-label="Remove">×</button>` : ``);
-
-    row.addEventListener("click", (e) => {
-      if (e.target.closest(".q-remove-btn")) return;
-      if (t.queueItemId) {
-        postToHost({ type: "queueJump", itemId: t.queueItemId });
-      }
-    });
-
-    row.querySelector(".q-remove-btn")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      postToHost({ type: "queueRemove", itemId: t.queueItemId });
-    });
-
-    if (row.draggable) {
-      row.addEventListener("dragstart", (e) => {
-        dragFromUpcoming = upcomingIdx;
-        row.classList.add("dragging");
-        if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
-      });
-      row.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        row.classList.add("drag-over");
-      });
-      row.addEventListener("dragleave", () => {
-        row.classList.remove("drag-over");
-      });
-      row.addEventListener("drop", (e) => {
-        e.preventDefault();
-        row.classList.remove("drag-over");
-        if (dragFromUpcoming >= 0 && upcomingIdx >= 0 && dragFromUpcoming !== upcomingIdx) {
-          postToHost({ type: "queueMove", from: dragFromUpcoming, to: upcomingIdx });
-        }
-        dragFromUpcoming = -1;
-      });
-      row.addEventListener("dragend", () => {
-        row.classList.remove("dragging", "drag-over");
-        dragFromUpcoming = -1;
-      });
-    }
-
-    drawerListEl.appendChild(row);
-  });
-}
-
-// Override openDrawer so Library opens Crates and Queue opens interactive Queue Manager
-openDrawer = function(mode) {
-  if (activeDrawer === mode) {
-    closeDrawer();
-    return;
-  }
-  activeDrawer = mode;
-  drawerPanelEl.classList.add("visible");
-  btnLibrary.classList.toggle("active", mode === "library");
-  btnQueue.classList.toggle("active", mode === "queue");
-
-  if (mode === "library") {
-    libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
-    showCreateCrateInput = false;
-    postToHost({ type: "getLibrary" });
-    renderLibraryDrawer();
-  } else if (mode === "queue") {
-    postToHost({ type: "getQueue" });
-    renderQueueDrawer();
-  }
-};
-
-if (window.chrome && window.chrome.webview) {
-  window.chrome.webview.addEventListener("message", (event) => {
-    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-    if (!msg || !msg.type) return;
-
-    if (msg.type === "library") {
-      libraryState.playlists = Array.isArray(msg.playlists) ? msg.playlists : [];
-      if (activeDrawer === "library" && libraryViewState.mode === "crates") {
-        renderLibraryDrawer();
-      } else if (activeDrawer === "library" && libraryViewState.mode === "tracks" && libraryViewState.crateTitle === "Liked Songs") {
-        libraryViewState.crateTracks = libraryState.liked || [];
-        renderLibraryDrawer();
-      }
-    } else if (msg.type === "playlistTracks") {
-      libraryViewState = {
-        mode: "tracks",
-        crateTitle: msg.title || "Playlist",
-        crateTracks: Array.isArray(msg.tracks) ? msg.tracks : []
-      };
-      if (activeDrawer === "library") {
-        renderLibraryDrawer();
-      }
-    } else if (msg.type === "queue") {
-      if (activeDrawer === "queue") {
-        renderQueueDrawer();
-      }
-    }
-  });
-}
-// === Left Wall Plaque: Deck Controls & Recent Spins ===
-(function initLeftPlaqueExtras() {
-  const shuffleBtn = document.getElementById("lwp-btn-shuffle");
-  const repeatBtn = document.getElementById("lwp-btn-repeat");
-
-  shuffleBtn?.addEventListener("click", () => {
-    const next = !queueState.shuffled;
-    postToHost({ type: "setShuffle", enabled: next });
-  });
-
-  repeatBtn?.addEventListener("click", () => {
-    postToHost({ type: "cycleRepeat" });
-  });
-
-  function renderLeftRecent(recentTracks) {
-    const listEl = document.getElementById("lwp-recent-list");
-    if (!listEl) return;
-    const items = Array.isArray(recentTracks) ? recentTracks.slice(0, 4) : [];
-    if (items.length === 0) {
-      listEl.innerHTML = `<div class="lwp-recent-empty">No spins yet</div>`;
-      return;
-    }
-    listEl.innerHTML = "";
-    items.forEach((t, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "lwp-recent-item";
-      btn.title = `${t.title} — ${t.artist}`;
-      btn.innerHTML =
-        `<span class="lwp-recent-num">0${idx + 1}</span>` +
-        `<span class="lwp-recent-title">${escapeHtml(t.title)}</span>`;
-      btn.addEventListener("click", () => {
-        const rec = {
-          ...t,
-          shelfIndex: 0,
-          featuredIndex: 0,
-          colour: t.colour || PALETTE[idx % PALETTE.length],
-          height: 108,
-          tilt: 0,
-          isDemo: false
-        };
-        pullRecord(rec, true);
-      });
-      listEl.appendChild(btn);
-    });
-  }
-
-  if (window.chrome && window.chrome.webview) {
-    window.chrome.webview.addEventListener("message", (event) => {
-      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-      if (!msg || !msg.type) return;
-      if (msg.type === "library" && Array.isArray(msg.recent)) {
-        renderLeftRecent(msg.recent);
-      } else if (msg.type === "queue") {
-        if (shuffleBtn) shuffleBtn.classList.toggle("active", Boolean(msg.shuffled));
-        if (repeatBtn) {
-          const mode = (msg.repeat || "off").toLowerCase();
-          repeatBtn.classList.toggle("active", mode !== "off");
-          repeatBtn.textContent = mode === "one" ? "REPEAT 1" : mode === "all" ? "REPEAT ALL" : "REPEAT";
-        }
-      }
-    });
-  }
-})();
-// === Instant Thumbnails, Progressive HD Upgrade & Smooth Image Fade-In ===
-document.addEventListener("load", (e) => {
-  const img = e.target;
-  if (img && img.tagName === "IMG") {
-    img.classList.add("loaded");
-  }
-}, true);
-
-// Mark already-cached images as loaded immediately
-document.querySelectorAll("img").forEach((img) => {
-  if (img.complete) img.classList.add("loaded");
-});
-
-const prefetchedUrls = new Set();
-function prefetchImageUrl(url) {
-  if (!url || prefetchedUrls.has(url)) return;
-  prefetchedUrls.add(url);
-  const img = new Image();
-  img.decoding = "async";
-  img.src = url;
-}
-
-// Render shelf cards using lightweight ThumbUrl first (~80ms), then prefetch neighbors
-const _perfPrevRenderCoverRow = renderCoverRow;
-renderCoverRow = function() {
-  _perfPrevRenderCoverRow();
-  coverTrackEl.querySelectorAll(".cover-item").forEach((card, idx) => {
-    const img = card.querySelector("img");
-    const rec = featuredRecords[idx];
-    if (!img || !rec) return;
-    const fastSrc = rec.thumbUrl || rec.coverUrl;
-    if (fastSrc && img.getAttribute("src") !== fastSrc) {
-      img.classList.remove("loaded");
-      img.src = fastSrc;
-    }
-    if (img.complete && img.naturalWidth > 0) img.classList.add("loaded");
-  });
-
-  // Silently warm the browser cache for adjacent shelf covers
-  for (let i = Math.max(0, focusedIndex - 3); i < Math.min(featuredRecords.length, focusedIndex + 8); i++) {
-    const r = featuredRecords[i];
-    if (r) {
-      prefetchImageUrl(r.thumbUrl || r.coverUrl);
-      if (Math.abs(i - focusedIndex) <= 1) prefetchImageUrl(r.coverUrl);
-    }
-  }
-};
-
-// Upgrade the pulled active sleeve progressively: instant ThumbUrl -> crisp HD CoverUrl
-const _perfPrevPullRecord = pullRecord;
-pullRecord = function(rec, autoPlay) {
-  _perfPrevPullRecord(rec, autoPlay);
-  if (!rec) return;
-  const fastSrc = rec.thumbUrl || rec.coverUrl;
-  const hdSrc = rec.coverUrl || fastSrc;
-  if (sleeveArtEl && fastSrc) {
-    sleeveArtEl.src = fastSrc;
-    if (sleeveArtEl.complete) sleeveArtEl.classList.add("loaded");
-    if (hdSrc && hdSrc !== fastSrc) {
-      const hdLoader = new Image();
-      hdLoader.decoding = "async";
-      hdLoader.onload = () => {
-        if (pulledRecord && pulledRecord.id === rec.id) {
-          sleeveArtEl.src = hdSrc;
-          sleeveArtEl.classList.add("loaded");
-        }
-      };
-      hdLoader.src = hdSrc;
-    }
-  }
-  if (playerArtEl && fastSrc) {
-    playerArtEl.src = fastSrc;
-    if (playerArtEl.complete) playerArtEl.classList.add("loaded");
-  }
-};
-// === Dynamic Taste-Driven Shelf & Live Recent Spins ===
+// === Dynamic Taste-Driven Shelf, Live Recent Spins & Deck Controls ===
 let hasManualSearchOrMood = false;
 let liveRecentHistory = [];
 
-function recordLiveSpin(track) {
-  if (!track || !track.id || !track.title) return;
-  liveRecentHistory = [track, ...liveRecentHistory.filter((t) => t.id !== track.id)].slice(0, 8);
+function renderLeftRecentList(tracks) {
   const listEl = document.getElementById("lwp-recent-list");
   if (!listEl) return;
+  const items = Array.isArray(tracks) ? tracks.slice(0, 4) : [];
+  if (items.length === 0) {
+    listEl.innerHTML = `<div class="lwp-recent-empty">No spins yet</div>`;
+    return;
+  }
   listEl.innerHTML = "";
-  liveRecentHistory.slice(0, 4).forEach((t, idx) => {
+  items.forEach((t, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "lwp-recent-item";
@@ -1675,12 +1291,26 @@ function recordLiveSpin(track) {
   });
 }
 
-// Track manual searches and mood clicks so automatic taste updates don't interrupt active browsing
+function recordLiveSpin(track) {
+  if (!track || !track.id || !track.title) return;
+  liveRecentHistory = [track, ...liveRecentHistory.filter((t) => t.id !== track.id)].slice(0, 8);
+  renderLeftRecentList(liveRecentHistory);
+}
+
+document.getElementById("lwp-btn-shuffle")?.addEventListener("click", () => {
+  postToHost({ type: "setShuffle", enabled: !queueState.shuffled });
+});
+
+document.getElementById("lwp-btn-repeat")?.addEventListener("click", () => {
+  postToHost({ type: "cycleRepeat" });
+});
+
 searchInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && searchInput.value.trim()) {
     hasManualSearchOrMood = true;
   }
 });
+
 document.getElementById("lwp-moods")?.addEventListener("click", (e) => {
   if (e.target && e.target.closest(".lwp-mood")) {
     hasManualSearchOrMood = true;
@@ -1692,25 +1322,40 @@ if (window.chrome && window.chrome.webview) {
     const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
     if (!msg || !msg.type) return;
 
-    if (msg.type === "initialShelf" && Array.isArray(msg.tracks) && msg.tracks.length > 0) {
+    if (msg.type === "searchResults") {
+      const count = Array.isArray(msg.tracks) ? deduplicateTracks(msg.tracks).length : 0;
+      updateMoodCountDisplay(count);
+    } else if (msg.type === "initialShelf" && Array.isArray(msg.tracks) && msg.tracks.length > 0) {
       if (!hasManualSearchOrMood) {
+        focusedIndex = 0;
         buildCollection(msg.tracks);
         if (msg.query) showStatus(msg.query.toUpperCase(), false);
       }
-    } else if (msg.type === "library" && Array.isArray(msg.recent)) {
-      if (msg.recent.length > 0) {
-        liveRecentHistory = msg.recent.slice(0, 8);
-        recordLiveSpin(liveRecentHistory[0]);
+    } else if (msg.type === "library") {
+      const recent = Array.isArray(msg.recent) ? msg.recent : [];
+      if (recent.length > 0) {
+        liveRecentHistory = recent.slice(0, 8);
+        renderLeftRecentList(liveRecentHistory);
+        if (!hasManualSearchOrMood && shelfRecords.length === 0) {
+          buildCollection(recent);
+        }
       }
-      // If shelf is still empty or unsearched, evolve it with user's latest listening history
-      if (!hasManualSearchOrMood && shelfRecords.length === 0 && msg.recent.length > 0) {
-        buildCollection(msg.recent);
-      }
-    } else if ((msg.type === "state" || msg.type === "nowPlaying") && msg.track && msg.track.id) {
+    } else if (msg.type === "nowPlaying" && msg.track && msg.track.id) {
       recordLiveSpin(msg.track);
+    } else if (msg.type === "queue") {
+      const shuffleBtn = document.getElementById("lwp-btn-shuffle");
+      const repeatBtn = document.getElementById("lwp-btn-repeat");
+      if (shuffleBtn) shuffleBtn.classList.toggle("active", Boolean(msg.shuffled));
+      if (repeatBtn) {
+        const mode = (msg.repeat || "off").toLowerCase();
+        repeatBtn.classList.toggle("active", mode !== "off");
+        repeatBtn.textContent = mode === "one" ? "REPEAT 1" : mode === "all" ? "REPEAT ALL" : "REPEAT";
+      }
     }
   });
 
-  // Request personalized dynamic shelf immediately on startup
   postToHost({ type: "getInitialShelf" });
+  postToHost({ type: "getLibrary" });
 }
+
+initMoodChips();

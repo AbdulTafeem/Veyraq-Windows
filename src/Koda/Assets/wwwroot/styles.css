@@ -2144,31 +2144,24 @@ body.has-active-track #wall-ambient-wash {
   font-size: 8px;
   color: rgba(23, 24, 28, 0.45);
 }
+
 /* === Fast Smooth Image & Carousel Polish === */
 .cover-item img,
 .sleeve-front img,
 .pc-art img,
 .drawer-row img {
-  opacity: 0;
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cover-item img.loaded,
-.sleeve-front img.loaded,
-.pc-art img.loaded,
-.drawer-row img.loaded {
-  opacity: 1;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #cover-track {
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .spine {
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.25s ease,
-    background-color 0.4s ease !important;
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s ease,
+    background-color 0.35s ease !important;
 }
 
 .spine:hover {
