@@ -444,6 +444,23 @@ public sealed class VeyraqWebBridge : IDisposable
                     break;
                 }
 
+                                case "setShuffle":
+                {
+                    bool enabled = root.TryGetProperty("enabled", out var en) && en.GetBoolean();
+                    if (_playback.Queue.IsShuffled != enabled)
+                    {
+                        _playback.Queue.ToggleShuffle();
+                    }
+                    BroadcastQueue();
+                    break;
+                }
+
+                case "cycleRepeat":
+                {
+                    _playback.Queue.CycleRepeatMode();
+                    BroadcastQueue();
+                    break;
+                }
                 case "queueClear":
                 {
                     playback.ClearUpcoming();
@@ -813,6 +830,8 @@ public sealed class VeyraqWebBridge : IDisposable
         PostMessage(new
         {
             type = "queue",
+            shuffled = _playback.Queue.IsShuffled,
+            repeat = _playback.Queue.RepeatMode.ToString().ToLowerInvariant(),
             currentIndex = queue.CurrentIndex,
             count = queue.Items.Count,
             items = queue.Items.Select((QueueItem i) => ToTrackDto(i.Song, queueItemId: i.Id.ToString())).ToArray(),

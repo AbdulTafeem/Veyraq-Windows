@@ -1598,13 +1598,12 @@ pullRecord = function(rec, triggerEnginePlay) {
     if (!rec) return;
 
     clearTimeout(hideTipTimer);
+    const zoom = parseFloat(hostEl.style.zoom || "1") || 1;
     const hostRect = hostEl.getBoundingClientRect();
     const btnRect = btn.getBoundingClientRect();
-    const scaleX = hostRect.width > 0 ? (hostEl.offsetWidth / hostRect.width) : 1;
-    const scaleY = hostRect.height > 0 ? (hostEl.offsetHeight / hostRect.height) : 1;
 
-    const centerX = ((btnRect.left + btnRect.width / 2) - hostRect.left) * scaleX;
-    const topY = ((btnRect.top - hostRect.top) * scaleY) - 8;
+    const centerX = ((btnRect.left - hostRect.left) / zoom) + (btn.offsetWidth / 2);
+    const topY = ((btnRect.top - hostRect.top) / zoom) - 10;
     const clampedX = Math.max(360, Math.min(1220, centerX));
 
     tipEl.style.left = `${clampedX.toFixed(1)}px`;
