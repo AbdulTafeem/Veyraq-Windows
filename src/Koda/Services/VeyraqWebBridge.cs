@@ -330,6 +330,7 @@ public sealed class VeyraqWebBridge : IDisposable
                         {
                             type = "albumDetails",
                             albumId,
+                            trackId,
                             available = tracks.Length > 0,
                             title = page.Album.Title,
                             artist = page.Album.ArtistLine,
@@ -484,17 +485,23 @@ public sealed class VeyraqWebBridge : IDisposable
     {
         try
         {
-            var cleanTitle = System.Text.RegularExpressions.Regex.Replace(
-                song.Title,
-                @"\s*[\(\[](?:from|feat\.?|ft\.?|official|lyrical|full\s+song|video|audio)[^\)\]]*[\)\]]\s*$",
-                string.Empty,
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+            var realDuration = song.Duration is > 0 ? song.Duration : (PlaybackService.Instance.DurationSeconds > 0 ? PlaybackService.Instance.DurationSeconds : null);
+            var primarySong = realDuration != song.Duration ? song with { Duration = realDuration } : song;
+            var lyrics = await LyricsService.For(primarySong);
 
-            var lookupSong = string.IsNullOrEmpty(cleanTitle) || cleanTitle == song.Title
-                ? song
-                : song with { Title = cleanTitle };
+            if (lyrics is null)
+            {
+                var cleanTitle = System.Text.RegularExpressions.Regex.Replace(
+                    song.Title,
+                    @"\s*[\(\[](?:from|feat\.?|ft\.?|official|lyrical|full\s+song|video|audio)[^\)\]]*[\)\]]\s*$",
+                    string.Empty,
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
 
-            var lyrics = await LyricsService.For(lookupSong);
+                if (!string.IsNullOrEmpty(cleanTitle) && cleanTitle != song.Title)
+                {
+                    lyrics = await LyricsService.For(primarySong with { Title = cleanTitle });
+                }
+            }
             if (PlaybackService.Instance.CurrentSong?.Id != song.Id)
             {
                 return;

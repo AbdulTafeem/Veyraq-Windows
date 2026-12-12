@@ -19,6 +19,15 @@ public record Artwork(Uri Url, int Width = 0, int Height = 0)
     public Uri Resized(int pixels)
     {
         var s = Url.ToString();
+                if (s.Contains("i.ytimg.com/vi/"))
+        {
+            if (pixels >= 720)
+            {
+                var hd = Regex.Replace(s, @"/(default|mqdefault|hqdefault|sddefault)\.(jpg|webp)(\?.*)?$", "/maxresdefault.jpg");
+                return Uri.TryCreate(hd, UriKind.Absolute, out var hdUri) ? hdUri : Url;
+            }
+            return Url;
+        }
         if (!(s.Contains("googleusercontent.com") || s.Contains("ggpht.com"))) return Url;
         var separator = s.LastIndexOf('=');
         if (separator < 0) return Url;

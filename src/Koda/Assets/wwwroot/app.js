@@ -994,10 +994,18 @@ if (window.chrome && window.chrome.webview) {
     const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
     if (!msg || !msg.type) return;
     if (msg.type === "albumDetails") {
-      const key = (msg.albumId || msg.trackId || "").trim();
-      if (key) albumDetailsCache.set(key, msg);
-      const curKey = pulledRecord ? ((pulledRecord.albumId || pulledRecord.id || "").trim()) : "";
-      if (isSleeveFlipped && curKey && curKey === key) renderSleeveBack(msg);
+      const aid = (msg.albumId || "").trim();
+      const tid = (msg.trackId || "").trim();
+      if (aid) albumDetailsCache.set(aid, msg);
+      if (tid) albumDetailsCache.set(tid, msg);
+      if (pulledRecord && tid && pulledRecord.id === tid && aid) {
+        pulledRecord.albumId = aid;
+      }
+      const matchesAlbum = aid && pulledRecord && (pulledRecord.albumId || "").trim() === aid;
+      const matchesTrack = tid && pulledRecord && (pulledRecord.id || "").trim() === tid;
+      if (isSleeveFlipped && (matchesAlbum || matchesTrack)) {
+        renderSleeveBack(msg);
+      }
     } else if (msg.type === "nowPlaying" && msg.track) {
       currentPlayingTrackId = msg.track.id || "";
       if (isSleeveFlipped && pulledRecord && pulledRecord.albumId && albumDetailsCache.has(pulledRecord.albumId)) {
@@ -1083,3 +1091,9 @@ putRecordBack = function() {
 };
 
 applyTonearmPose();
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (img && img.tagName === "IMG" && img.src && img.src.includes("i.ytimg.com/vi/") && img.src.endsWith("/maxresdefault.jpg")) {
+    img.src = img.src.replace("/maxresdefault.jpg", "/hqdefault.jpg");
+  }
+}, true);
