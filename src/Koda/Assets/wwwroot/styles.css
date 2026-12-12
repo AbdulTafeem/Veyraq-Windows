@@ -3086,3 +3086,28 @@ body.audio-playing .deck-led {
   font-family: "JetBrains Mono", Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
+/* Minimal Luxury Player Card & Right-Wall Lyrics Surface Polish */
+#player-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(23, 24, 28, 0.10);
+  border-left: 2.5px solid var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 14px 28px -14px rgba(23, 24, 28, 0.14);
+}
+
+.rwl-header {
+  border-bottom: 1px solid rgba(23, 24, 28, 0.08);
+}
+
+.lyric-line {
+  color: rgba(23, 24, 28, 0.40);
+}
+
+.lyric-line.past {
+  color: rgba(23, 24, 28, 0.28);
+}
+
+.lyric-line.active {
+  color: rgba(23, 24, 28, 0.96);
+}
