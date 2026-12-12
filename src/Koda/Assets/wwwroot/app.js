@@ -258,7 +258,7 @@ function renderCoverRow() {
     img.draggable = false;
 
     const applySpineTone = () => {
-      const realHex = extractCoverDominantHex(img, rec.colour);
+      const realHex = (typeof extractCoverDominantHex === "function") ? extractCoverDominantHex(img, rec.colour) : rec.colour;
       rec.colour = realHex;
       card.style.backgroundColor = realHex;
       if (spineButtons[rec.shelfIndex]) {
@@ -668,10 +668,16 @@ function applyVisualPlayState(play, loading = false) {
   document.getElementById("icon-pause").style.display = isPlaying ? "block" : "none";
 }
 
+let lastSpaceToggleAt = 0;
 function togglePlayback() {
-  if (!pulledRecord && !isPlaying && !hasLoadedTrack && !currentPlayingTrackId) return;
-  const activeId = pulledRecord ? pulledRecord.id : "";
-  if ((activeId && (!pulledRecord || !pulledRecord.isDemo)) || isPlaying) {
+  const now = performance.now();
+  if (now - lastSpaceToggleAt < 140) return;
+  lastSpaceToggleAt = now;
+
+  const activeId = pulledRecord ? pulledRecord.id : currentPlayingTrackId;
+  if (!pulledRecord && !isPlaying && !hasLoadedTrack && !activeId) return;
+
+  if (activeId && (!pulledRecord || !pulledRecord.isDemo)) {
     postToHost({ type: isPlaying ? "pause" : "resume" });
   } else {
     applyVisualPlayState(!isPlaying, false);
@@ -721,7 +727,11 @@ if (window.chrome && window.chrome.webview) {
         const existing = shelfRecords.find(r => r.id === t.id);
         if (existing) {
           existing.liked = t.liked;
-          if (!pulledRecord || pulledRecord.id !== t.id) {
+          if (pulledRecord && pulledRecord.id === t.id) {
+            pulledRecord.shelfIndex = existing.shelfIndex;
+            pulledRecord.liked = t.liked;
+            spineButtons.forEach((b, i) => b.classList.toggle("pulled", i === existing.shelfIndex));
+          } else {
             pullRecord(existing, false);
           }
         } else {
@@ -922,7 +932,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "/") { e.preventDefault(); searchInput.focus(); }
   else if (e.key === "Escape") { if (activeDrawer) closeDrawer(); else putRecordBack(); }
   else if (e.key.toLowerCase() === "l") { btnLyrics.click(); }
-  else if (e.code === "Space" || e.key === " ") {
+  else if (e.code === "Space" && !e.repeat) {
     if (activeTag === "BUTTON") document.activeElement.blur();
     if (pulledRecord || isPlaying || hasLoadedTrack || currentPlayingTrackId) {
       e.preventDefault();
