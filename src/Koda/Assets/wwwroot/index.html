@@ -250,6 +250,65 @@
         </div>
       </aside>
 
+      <!-- Engraved Console ABOUT Overlay -->
+      <div id="about-page-overlay" role="dialog" aria-modal="true" aria-labelledby="ap-title">
+        <div class="ap-sheet">
+          <div class="ap-header">
+            <div>
+              <div class="ap-kicker">LISTENING ROOM EDITION · MADE BY TAFEEM</div>
+              <h2 class="ap-title" id="ap-title">Veyraq Music</h2>
+            </div>
+            <button type="button" id="about-page-close" class="ap-close-btn" aria-label="Close About">CLOSE</button>
+          </div>
+
+          <div class="ap-body">
+            <section class="ap-section">
+              <div class="ap-sec-label">01 · HOW IT WAS BUILT</div>
+              <p class="ap-text">
+                Veyraq Music is engineered as a native Windows desktop listening room combining a <strong>C# / .NET 10 &amp; WinUI 3</strong> audio core with a hardware-accelerated <strong>WebView2</strong> tactile spatial interface.
+              </p>
+              <ul class="ap-list">
+                <li><strong>Audio Engine:</strong> Custom multi-voice playback pipeline with equal-power crossfading, gapless standby preloading, loudness normalization, and system media transport integration.</li>
+                <li><strong>Tactile Room UI:</strong> Fixed-proportion 1600×893 architectural stage featuring interactive vinyl physics, live synced LRC lyrics projection, and a borderless waveform scrubber.</li>
+                <li><strong>Local-First Storage:</strong> Listening history, liked tracks, custom playlists, and per-track lyric offsets stay stored locally on your PC.</li>
+              </ul>
+            </section>
+
+            <section class="ap-section">
+              <div class="ap-sec-label">02 · TERMS &amp; CONDITIONS</div>
+              <ul class="ap-list">
+                <li><strong>Personal Use:</strong> Veyraq Music is built for personal, non-commercial desktop music listening and library organization.</li>
+                <li><strong>Third-Party Streams &amp; Metadata:</strong> Audio streams, artwork, and synced lyrics are fetched dynamically from third-party providers; all rights belong to their respective artists and labels.</li>
+                <li><strong>Privacy &amp; Data:</strong> No personal telemetry or account passwords are collected or transmitted to external servers by Veyraq.</li>
+                <li><strong>Software Warranty:</strong> Provided “as is” without warranties of any kind; streaming availability depends on upstream network and service access.</li>
+              </ul>
+            </section>
+
+            <section class="ap-section ap-update-box">
+              <div class="ap-update-top">
+                <div>
+                  <div class="ap-sec-label">03 · IN-APP UPDATES (GITHUB RELEASES)</div>
+                  <div class="ap-ver-row">
+                    <span>Installed: <strong id="ap-version">v0.3.0</strong></span>
+                    <span class="ap-dot">•</span>
+                    <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
+                  </div>
+                  <div id="ap-update-feedback" class="ap-feedback">Connected to GitHub Releases channel (ready for release publishing).</div>
+                </div>
+                <div class="ap-update-actions">
+                  <button type="button" id="ap-check-update-btn" class="ap-btn-primary">Check for Updates</button>
+                  <a id="ap-release-link" href="https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest" target="_blank" rel="noopener noreferrer" class="ap-btn-secondary" hidden>GitHub Release ↗</a>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="ap-footer">
+            <span>CRAFTED WITH PRECISION · MADE BY <strong>TAFEEM</strong></span>
+            <span>PRESS ESC TO RETURN TO ROOM</span>
+          </div>
+        </div>
+      </div>
       <div id="shelf-shadow"></div>
       <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
     </div>

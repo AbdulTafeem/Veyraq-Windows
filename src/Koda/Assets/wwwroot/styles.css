@@ -3322,3 +3322,204 @@ body,
 }
 #pc-thumb { display: none !important; }
 #player-card { bottom: 92px !important; }
+
+/* Engraved Console ABOUT Overlay Complete Sheet Styles */
+#about-page-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 95 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(23, 24, 28, 0.28) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+#about-page-overlay.open {
+  display: flex !important;
+}
+
+.ap-sheet {
+  width: 720px;
+  max-height: 760px;
+  background: rgba(248, 248, 250, 0.96);
+  border: 1px solid rgba(23, 24, 28, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 32px 80px -16px rgba(23, 24, 28, 0.32);
+  padding: 28px 32px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #17181c;
+}
+
+.ap-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.1);
+  padding-bottom: 14px;
+}
+
+.ap-kicker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(23, 24, 28, 0.56);
+}
+
+.ap-title {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #17181c;
+}
+
+.ap-close-btn {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 24, 28, 0.16);
+  background: #ffffff;
+  color: #17181c;
+  cursor: pointer;
+}
+
+.ap-close-btn:hover {
+  background: #17181c;
+  color: #ffffff;
+}
+
+.ap-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ap-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ap-sec-label {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(23, 24, 28, 0.52);
+}
+
+.ap-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(23, 24, 28, 0.86);
+}
+
+.ap-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(23, 24, 28, 0.82);
+}
+
+.ap-update-box {
+  background: rgba(23, 24, 28, 0.04);
+  border: 1px solid rgba(23, 24, 28, 0.09);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.ap-update-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ap-ver-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+.ap-badge {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.09);
+  color: #17181c;
+}
+
+.ap-feedback {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: rgba(23, 24, 28, 0.65);
+}
+
+.ap-update-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ap-btn-primary {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #17181c;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.ap-btn-primary:hover {
+  background: #000000;
+}
+
+.ap-btn-secondary {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 24, 28, 0.18);
+  background: #ffffff;
+  color: #17181c;
+  text-decoration: none;
+}
+
+.ap-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(23, 24, 28, 0.1);
+  padding-top: 12px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: rgba(23, 24, 28, 0.55);
+}

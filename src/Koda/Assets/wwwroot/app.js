@@ -1859,10 +1859,22 @@ document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", (event) => {
       const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-      if (!msg || msg.type !== "updateStatus") return;
-      if (verEl && msg.version) verEl.textContent = String(msg.version);
-      if (statusEl && msg.status) statusEl.textContent = String(msg.status).toUpperCase();
-      if (feedbackEl && msg.message) feedbackEl.textContent = String(msg.message);
+      if (!msg || (msg.type !== "updateInfo" && msg.type !== "updateStatus")) return;
+      const cur = String(msg.current || msg.version || "0.3.0").replace(/^v/i, "");
+      const lat = String(msg.latest || cur).replace(/^v/i, "");
+      const hasUpdate = lat !== cur;
+      if (verEl) verEl.textContent = `v${cur}`;
+      if (statusEl) statusEl.textContent = hasUpdate ? `UPDATE AVAILABLE · v${lat}` : "UP TO DATE";
+      if (feedbackEl) {
+        feedbackEl.textContent = hasUpdate
+          ? `New GitHub release v${lat} is available to download.`
+          : `You are running the latest build (v${cur}).`;
+      }
+      const linkEl = document.getElementById("ap-release-link");
+      if (linkEl && msg.url) {
+        linkEl.href = String(msg.url);
+        linkEl.hidden = false;
+      }
     });
   }
 })();
@@ -2054,4 +2066,19 @@ window.chrome?.webview?.addEventListener("message",(e)=>{const m=typeof e.data==
       }
     });
   }
+})();
+// === About Overlay Backdrop & Escape Close ===
+(function initAboutOverlayClose() {
+  const overlay = document.getElementById("about-page-overlay");
+  const closeBtn = document.getElementById("about-page-close");
+  if (!overlay) return;
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeBtn?.click();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && overlay.classList.contains("open")) {
+      e.preventDefault();
+      closeBtn?.click();
+    }
+  });
 })();
