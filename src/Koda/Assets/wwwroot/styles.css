@@ -3171,3 +3171,19 @@ body,
   width: 1600px !important;
   height: 893px !important;
 }
+/* Blend Far-Right Edge Seamlessly Without Sharp Vertical Strip */
+#room-bg {
+  object-fit: fill !important;
+}
+
+#canvas::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 64px;
+  background: linear-gradient(to right, rgba(214, 214, 219, 0), rgba(214, 214, 219, 0.55));
+  pointer-events: none;
+  z-index: 6;
+}
