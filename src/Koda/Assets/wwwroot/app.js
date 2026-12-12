@@ -1934,7 +1934,10 @@ function syncFlipButtonVisibility() {
     if (!msg || (msg.type !== "updateInfo" && msg.type !== "updateStatus")) return;
     const cur = String(msg.current || msg.version || "0.3.0").replace(/^v/i, "");
     const lat = String(msg.latest || cur).replace(/^v/i, "");
-    const hasUpdate = lat !== cur;
+    const parseVer = (v) => String(v).split(/[-+]/)[0].split(".").map((n) => parseInt(n, 10) || 0);
+    const [la, lb, lc] = parseVer(lat);
+    const [ca, cb, cc] = parseVer(cur);
+    const hasUpdate = la > ca || (la === ca && (lb > cb || (lb === cb && lc > cc)));
     if (verEl) verEl.textContent = `v${cur}`;
     if (statusEl) statusEl.textContent = hasUpdate ? `UPDATE AVAILABLE · v${lat}` : "UP TO DATE";
     if (feedbackEl) {
@@ -1948,3 +1951,7 @@ function syncFlipButtonVisibility() {
     }
   });
 })();
+// === Global Production Runtime Guard ===
+window.addEventListener("unhandledrejection", (event) => {
+  event.preventDefault();
+});

@@ -24,8 +24,8 @@ public sealed class VeyraqWebBridge : IDisposable
     public const int MaxIncomingBytes = 8192;
     public const int MaxQueryLength = 120;
     public const int MaxIdLength = 64;
-    private const string LatestReleaseUrl = "https://api.github.com/repos/AbdulTafeem/Veyraq-Releases/releases/latest";
-    private const string DefaultReleasePageUrl = "https://github.com/AbdulTafeem/Veyraq-Releases/releases/latest";
+    private const string LatestReleaseUrl = "https://api.github.com/repos/AbdulTafeem/Veyraq-Windows/releases/latest";
+    private const string DefaultReleasePageUrl = "https://github.com/AbdulTafeem/Veyraq-Windows/releases/latest";
 
     private static readonly HashSet<string> AllowedTypes = new(StringComparer.Ordinal)
     {
@@ -574,7 +574,16 @@ public sealed class VeyraqWebBridge : IDisposable
                 if (root.TryGetProperty("tag_name", out var tagProp) && tagProp.ValueKind == JsonValueKind.String)
                 {
                     var tag = (tagProp.GetString() ?? string.Empty).Trim().TrimStart('v', 'V');
-                    if (!string.IsNullOrWhiteSpace(tag))
+                    var cleanTag = tag.Split('-', '+')[0];
+                    var cleanCur = current.Split('-', '+')[0];
+                    if (Version.TryParse(cleanTag, out var latestVer) && Version.TryParse(cleanCur, out var curVer))
+                    {
+                        if (latestVer > curVer)
+                        {
+                            latest = tag;
+                        }
+                    }
+                    else if (!string.IsNullOrWhiteSpace(tag))
                     {
                         latest = tag;
                     }

@@ -58,6 +58,16 @@ public sealed partial class VeyraqWallPage : Page
             settings.AreDevToolsEnabled = false;
 #endif
 
+            core.NewWindowRequested += (_, args) =>
+            {
+                args.Handled = true;
+                if (Uri.TryCreate(args.Uri, UriKind.Absolute, out var externalUri) &&
+                    (externalUri.Scheme == Uri.UriSchemeHttp || externalUri.Scheme == Uri.UriSchemeHttps))
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(externalUri.AbsoluteUri) { UseShellExecute = true });
+                }
+            };
+
             _bridge = new VeyraqWebBridge(core, DispatcherQueue.GetForCurrentThread());
             WallWebView.NavigationCompleted += (_, _) => _bridge?.SendInitialState();
 
