@@ -67,6 +67,9 @@ public sealed class PlaybackService
     /// <summary>Since when the player has been waiting on the network while the listener wants sound.</summary>
     private DateTimeOffset? _stalledSince;
     private DispatcherQueueTimer? _sleepTimer;
+    private DispatcherQueueTimer? _queueSaveTimer;
+    private DateTimeOffset _lastOutputCheck = DateTimeOffset.MinValue;
+    private bool _cachedHasOutput = true;
     private DateTimeOffset? _sleepAt;
     private int? _sleepMinutes;
     private bool _sleepAtEnd;

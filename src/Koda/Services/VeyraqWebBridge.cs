@@ -80,6 +80,8 @@ public sealed class VeyraqWebBridge : IDisposable
     private readonly Dictionary<string, TrackDto[]> _searchCache = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _searchCts;
     private string? _lastLyricsSongId;
+    private int _transportSeq;
+    private (bool IsPlaying, bool IsLoading, int Volume)? _lastSentPlayState;
     private bool _disposed;
 
     public VeyraqWebBridge(CoreWebView2 webView, DispatcherQueue dispatch)
@@ -247,12 +249,24 @@ public sealed class VeyraqWebBridge : IDisposable
                 }
 
                 case "pause":
-                    playback.Pause();
+                {
+                    var seq = Interlocked.Increment(ref _transportSeq);
+                    if (seq == Volatile.Read(ref _transportSeq))
+                    {
+                        playback.Pause();
+                    }
                     break;
+                }
 
                 case "resume":
-                    playback.Play();
+                {
+                    var seq = Interlocked.Increment(ref _transportSeq);
+                    if (seq == Volatile.Read(ref _transportSeq))
+                    {
+                        playback.Play();
+                    }
                     break;
+                }
 
                 case "next":
                     await playback.NextAsync();
@@ -904,11 +918,18 @@ public sealed class VeyraqWebBridge : IDisposable
     private void OnPlayStateChanged()
     {
         var playback = PlaybackService.Instance;
+        var state = (playback.IsPlaying, playback.IsLoading, (int)Math.Round(App.Volume));
+        if (_lastSentPlayState == state)
+        {
+            return;
+        }
+
+        _lastSentPlayState = state;
         PostMessage(new
         {
             type = "playbackState",
-            isPlaying = playback.IsPlaying,
-            isLoading = playback.IsLoading,
+            isPlaying = state.Item1,
+            isLoading = state.Item2,
             volume = App.Volume,
         });
     }

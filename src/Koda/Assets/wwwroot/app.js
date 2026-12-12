@@ -157,7 +157,10 @@ const canvasEl = document.getElementById("canvas");
 function layoutScene() {
   const vw = viewportEl.clientWidth || window.innerWidth;
   const vh = viewportEl.clientHeight || window.innerHeight;
-  const scale = Math.max(vw / 1600, vh / 893);
+  const scaleX = vw / 1600;
+  const scaleY = vh / 893;
+  // Full-bleed cover on widescreen/fullscreen (prevents right hairline); full contain on half/narrow windows (prevents left/right crop)
+  const scale = scaleX >= scaleY * 0.92 ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
   const leftPx = Math.round((vw - 1600 * scale) / 2);
   const topPx = Math.round((vh - 893 * scale) / 2);
   canvasEl.style.zoom = String(scale);
@@ -671,18 +674,40 @@ function applyVisualPlayState(play, loading = false) {
 }
 
 let lastSpaceToggleAt = 0;
-function togglePlayback() {
-  const now = performance.now();
-  if (now - lastSpaceToggleAt < 140) return;
-  lastSpaceToggleAt = now;
+let lastExplicitPauseAt = 0;
+let pendingDesiredPlay = null;
+let toggleFlushTimer = null;
 
+function togglePlayback() {
   const activeId = pulledRecord ? pulledRecord.id : currentPlayingTrackId;
   if (!pulledRecord && !isPlaying && !hasLoadedTrack && !activeId) return;
 
-  if (activeId && (!pulledRecord || !pulledRecord.isDemo)) {
-    postToHost({ type: isPlaying ? "pause" : "resume" });
+  const nextPlay = pendingDesiredPlay !== null ? !pendingDesiredPlay : !isPlaying;
+  pendingDesiredPlay = nextPlay;
+  if (!nextPlay) lastExplicitPauseAt = performance.now();
+  applyVisualPlayState(nextPlay, false);
+
+  if (!activeId || (pulledRecord && pulledRecord.isDemo)) {
+    pendingDesiredPlay = null;
+    return;
+  }
+
+  const now = performance.now();
+  const elapsed = now - lastSpaceToggleAt;
+  clearTimeout(toggleFlushTimer);
+
+  const flush = () => {
+    const desired = pendingDesiredPlay;
+    pendingDesiredPlay = null;
+    if (desired === null) return;
+    lastSpaceToggleAt = performance.now();
+    postToHost({ type: desired ? "resume" : "pause" });
+  };
+
+  if (elapsed >= 160) {
+    flush();
   } else {
-    applyVisualPlayState(!isPlaying, false);
+    toggleFlushTimer = setTimeout(flush, 160 - elapsed);
   }
 }
 
@@ -1847,7 +1872,8 @@ document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
       lastProgressPos = pos;
       lastProgressAt = now;
 
-      if (advancing && !isPlaying && typeof applyVisualPlayState === "function") {
+      const recentlyPaused = (now - lastExplicitPauseAt) < 1500 || pendingDesiredPlay === false;
+      if (advancing && !isPlaying && !recentlyPaused && typeof applyVisualPlayState === "function") {
         applyVisualPlayState(true, false);
       }
     } else if (msg.type === "nowPlaying" && !msg.track) {
