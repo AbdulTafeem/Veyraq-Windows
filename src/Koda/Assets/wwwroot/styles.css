@@ -1299,10 +1299,7 @@ body.cinema-mode #left-wall-plaque {
   pointer-events: none !important;
 }
 /* === 3D Architectural Perspective & Minimal Editorial Typography Upgrade === */
-#canvas {
-  perspective: 1400px;
-  transform-style: preserve-3d;
-}
+
 
 /* Align Left Wall Plaque with the left angled plaster wall */
 #left-wall-plaque {
@@ -1311,7 +1308,7 @@ body.cinema-mode #left-wall-plaque {
   width: 152px !important;
   padding: 8px 6px !important;
   gap: 10px !important;
-  transform: perspective(900px) rotateY(17deg) skewY(-1.2deg);
+  transform: perspective(1000px) rotateY(14deg) skewY(-1deg); z-index: 42;
   transform-origin: left center;
   opacity: 0.72 !important;
 }
@@ -1345,11 +1342,11 @@ body.cinema-mode #left-wall-plaque {
   width: 268px !important;
   height: 376px !important;
   transform-origin: right center;
-  transform: perspective(1000px) rotateY(-15deg) skewY(1deg) translateY(10px) !important;
+  transform: perspective(1000px) rotateY(-13deg) skewY(1deg) translateY(10px) !important; z-index: 42 !important;
 }
 
 #right-wall-lyrics.visible {
-  transform: perspective(1000px) rotateY(-15deg) skewY(1deg) translateY(0) !important;
+  transform: perspective(1000px) rotateY(-13deg) skewY(1deg) translateY(0) !important; z-index: 42 !important;
 }
 
 .rwl-label {
