@@ -1666,3 +1666,21 @@ body.cinema-mode #left-wall-plaque {
 #btn-flip-sleeve { position: absolute; top: 368px; left: 50%; margin-left: -160px; height: 20px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(23,24,28,0.16); background: rgba(255,255,255,0.82); color: #17181c; font-family: "JetBrains Mono", Consolas, monospace; font-size: 8px; font-weight: 600; letter-spacing: 0.08em; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; z-index: 12; }
 #btn-flip-sleeve.visible { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { #sleeve-flip-card { transition: none !important; } }
+/* === Step 2: Tonearm Real Progress, Seek Glide & Pause Lift === */
+#arm-rod-wrap {
+  transform-origin: top center;
+  transform: rotate(var(--arm-angle, -8deg)) translateY(var(--arm-lift, 0px)) scale(var(--arm-scale, 1)) !important;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  will-change: transform;
+}
+
+#tonearm.paused #arm-rod-wrap {
+  --arm-lift: -3px;
+  --arm-scale: 1.035;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arm-rod-wrap {
+    transition: none !important;
+  }
+}

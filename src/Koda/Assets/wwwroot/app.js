@@ -996,3 +996,80 @@ if (window.chrome && window.chrome.webview) {
     }
   });
 }
+// === Step 2: Tonearm Follows Real Bridge Progress ===
+const ARM_REST_DEG = -8;
+const ARM_OUTER_GROOVE_DEG = 19;
+const ARM_TRAVEL_DEG = 22; // 19deg at 0% -> 41deg at 100%
+let isBufferingState = false;
+let hasActivePlaybackSession = false;
+let armProgressRatio = 0;
+
+function applyTonearmPose() {
+  const armWrap = document.getElementById("arm-rod-wrap");
+  if (!armWrap) return;
+
+  if (!pulledRecord || !hasActivePlaybackSession) {
+    tonearmEl.classList.remove("engaged", "paused");
+    armWrap.style.setProperty("--arm-angle", `${ARM_REST_DEG}deg`);
+    return;
+  }
+
+  const clamped = Math.max(0, Math.min(1, armProgressRatio));
+  const angle = ARM_OUTER_GROOVE_DEG + clamped * ARM_TRAVEL_DEG;
+  tonearmEl.classList.add("engaged");
+  tonearmEl.classList.toggle("paused", !isPlaying && !isBufferingState);
+  armWrap.style.setProperty("--arm-angle", `${angle.toFixed(2)}deg`);
+}
+
+function updateTonearmFromProgress(pos, dur) {
+  if (isBufferingState) return; // Buffering must never move the arm backwards
+  if (dur > 0) {
+    armProgressRatio = Math.max(0, Math.min(1, pos / dur));
+  }
+  applyTonearmPose();
+}
+
+// Wrap applyVisualPlayState so vinyl spins ONLY while engine reports playing (and not buffering)
+const _prevApplyVisualPlayState = applyVisualPlayState;
+applyVisualPlayState = function(play, loading = false) {
+  isBufferingState = Boolean(loading);
+  if (play) hasActivePlaybackSession = true;
+  _prevApplyVisualPlayState(play, loading);
+  const actuallySpinning = Boolean(play) && !Boolean(loading);
+  vinylDiscEl.classList.toggle("playing", actuallySpinning);
+  applyTonearmPose();
+};
+
+// Hook bridge progress, nowPlaying, and putRecordBack for exact tonearm kinematics
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (!msg || !msg.type) return;
+
+    if (msg.type === "progress") {
+      const pos = Number(msg.position) || 0;
+      const dur = Number(msg.duration) || currentDuration || 0;
+      updateTonearmFromProgress(pos, dur);
+    } else if (msg.type === "nowPlaying") {
+      if (!msg.track) {
+        hasActivePlaybackSession = false;
+        armProgressRatio = 0;
+        applyVisualPlayState(false, false);
+      } else {
+        hasActivePlaybackSession = true;
+        armProgressRatio = 0;
+        applyTonearmPose();
+      }
+    }
+  });
+}
+
+const _prevPutRecordBack = putRecordBack;
+putRecordBack = function() {
+  hasActivePlaybackSession = false;
+  armProgressRatio = 0;
+  applyTonearmPose();
+  _prevPutRecordBack();
+};
+
+applyTonearmPose();
