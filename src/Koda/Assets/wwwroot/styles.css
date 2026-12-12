@@ -3139,3 +3139,9 @@ body,
 #room-color-wash {
   opacity: 0 !important;
 }
+/* Seamless Room Backdrop Across Viewport Edges Without Awkward Side Gap */
+html,
+body,
+#viewport {
+  background: #ececef !important;
+}
