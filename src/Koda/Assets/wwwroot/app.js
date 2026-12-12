@@ -1556,3 +1556,21 @@ openDrawer = function(mode) {
   }
 };
 initMoodChips();
+// === Smooth Horizontal Shelf Scroll & Auto-Center Pulled Spine ===
+if (shelfLedgeEl) {
+  shelfLedgeEl.addEventListener("wheel", (e) => {
+    const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (Math.abs(delta) > 2) {
+      e.preventDefault();
+      shelfLedgeEl.scrollLeft += delta;
+    }
+  }, { passive: false });
+}
+
+const _origPullForScroll = pullRecord;
+pullRecord = function(rec, triggerEnginePlay) {
+  _origPullForScroll(rec, triggerEnginePlay);
+  if (rec && typeof rec.shelfIndex === "number" && spineButtons[rec.shelfIndex]) {
+    spineButtons[rec.shelfIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }
+};

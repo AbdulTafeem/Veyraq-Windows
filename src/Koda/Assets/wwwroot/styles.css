@@ -2167,3 +2167,41 @@ body.has-active-track #wall-ambient-wash {
 .spine:hover {
   transform: translateY(-10px) !important;
 }
+/* === Shelf Containment, Spine Alignment & Plaque Balance === */
+#shelf-ledge {
+  width: 720px !important;
+  max-width: 720px !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  scrollbar-width: none !important;
+  align-items: flex-end !important;
+  padding-right: 12px !important;
+  mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+}
+
+#shelf-ledge::-webkit-scrollbar {
+  display: none;
+}
+
+#shelf-ledge .spine {
+  flex: 0 0 17.4px !important;
+  align-self: flex-end !important;
+  transform-origin: bottom center !important;
+}
+
+#shelf-ledge .spine.pulled {
+  transform: translateY(-14px) !important;
+}
+
+#pc-album,
+#pc-track {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 155px !important;
+}
+
+#lwp-mood-count:empty {
+  display: none !important;
+}
