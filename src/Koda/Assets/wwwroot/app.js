@@ -542,6 +542,8 @@ function putRecordBack() {
   clearTimers();
 
   const rec = pulledRecord;
+  if (typeof setSleeveFlipped === "function") setSleeveFlipped(false);
+  const flipBtn = document.getElementById("btn-flip-sleeve"); if (flipBtn) flipBtn.classList.remove("visible");
   vinylDiscEl.classList.remove("out", "playing");
   tonearmEl.classList.remove("visible", "engaged");
   titleBlockEl.classList.remove("visible");
@@ -947,11 +949,13 @@ function setSleeveFlipped(flipped) {
   }
   if (isSleeveFlipped && pulledRecord) {
     const aid = (pulledRecord.albumId || "").trim();
-    if (!aid) { renderSleeveBack({ available: false }); return; }
-    if (albumDetailsCache.has(aid)) renderSleeveBack(albumDetailsCache.get(aid));
+    const tid = (pulledRecord.id || "").trim();
+    const cacheKey = aid || tid;
+    if (!cacheKey || pulledRecord.isDemo) { renderSleeveBack({ available: false }); return; }
+    if (albumDetailsCache.has(cacheKey)) renderSleeveBack(albumDetailsCache.get(cacheKey));
     else {
       if (sleeveBackEl) sleeveBackEl.innerHTML = `<div class="sb-empty">Loading sleeve notes...</div>`;
-      postToHost({ type: "getAlbumDetails", albumId: aid });
+      postToHost({ type: "getAlbumDetails", albumId: aid, trackId: tid });
     }
   }
 }
@@ -986,8 +990,10 @@ if (window.chrome && window.chrome.webview) {
     const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
     if (!msg || !msg.type) return;
     if (msg.type === "albumDetails") {
-      if (msg.albumId) albumDetailsCache.set(msg.albumId, msg);
-      if (isSleeveFlipped && pulledRecord && (pulledRecord.albumId || "") === msg.albumId) renderSleeveBack(msg);
+      const key = (msg.albumId || msg.trackId || "").trim();
+      if (key) albumDetailsCache.set(key, msg);
+      const curKey = pulledRecord ? ((pulledRecord.albumId || pulledRecord.id || "").trim()) : "";
+      if (isSleeveFlipped && curKey && curKey === key) renderSleeveBack(msg);
     } else if (msg.type === "nowPlaying" && msg.track) {
       currentPlayingTrackId = msg.track.id || "";
       if (isSleeveFlipped && pulledRecord && pulledRecord.albumId && albumDetailsCache.has(pulledRecord.albumId)) {
@@ -998,7 +1004,7 @@ if (window.chrome && window.chrome.webview) {
 }
 // === Step 2: Tonearm Follows Real Bridge Progress ===
 const ARM_REST_DEG = -8;
-const ARM_OUTER_GROOVE_DEG = 19;
+const ARM_OUTER_GROOVE_DEG = 24;
 const ARM_TRAVEL_DEG = 22; // 19deg at 0% -> 41deg at 100%
 let isBufferingState = false;
 let hasActivePlaybackSession = false;
@@ -1033,7 +1039,7 @@ function updateTonearmFromProgress(pos, dur) {
 const _prevApplyVisualPlayState = applyVisualPlayState;
 applyVisualPlayState = function(play, loading = false) {
   isBufferingState = Boolean(loading);
-  if (play) hasActivePlaybackSession = true;
+  if (play || loading) hasActivePlaybackSession = true;
   _prevApplyVisualPlayState(play, loading);
   const actuallySpinning = Boolean(play) && !Boolean(loading);
   vinylDiscEl.classList.toggle("playing", actuallySpinning);

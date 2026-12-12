@@ -272,12 +272,21 @@ public sealed class VeyraqWebBridge : IDisposable
 
                 case "getAlbumDetails":
                 {
-                    if (!TryGetBoundedString(root, "albumId", MaxIdLength, out var albumId) || string.IsNullOrWhiteSpace(albumId))
+                    TryGetBoundedString(root, "albumId", MaxIdLength, out var rawAlbumId);
+                    TryGetBoundedString(root, "trackId", MaxIdLength, out var rawTrackId);
+                    var albumId = (rawAlbumId ?? string.Empty).Trim();
+                    var trackId = (rawTrackId ?? string.Empty).Trim();
+
+                    if (string.IsNullOrEmpty(albumId) && !string.IsNullOrEmpty(trackId) && _knownSongs.TryGetValue(trackId, out var knownSong))
                     {
-                        PostMessage(new { type = "albumDetails", albumId = string.Empty, available = false });
+                        albumId = (knownSong.Album?.Id ?? string.Empty).Trim();
+                    }
+
+                    if (string.IsNullOrEmpty(albumId))
+                    {
+                        PostMessage(new { type = "albumDetails", albumId = string.Empty, trackId, available = false });
                         return;
                     }
-                    albumId = albumId.Trim();
                     if (_albumCache.TryGetValue(albumId, out var cached))
                     {
                         PostMessage(cached);
@@ -311,7 +320,7 @@ public sealed class VeyraqWebBridge : IDisposable
                     }
                     catch
                     {
-                        PostMessage(new { type = "albumDetails", albumId, available = false });
+                        PostMessage(new { type = "albumDetails", albumId, trackId, available = false });
                     }
                     break;
                 }
