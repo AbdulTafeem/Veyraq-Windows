@@ -22,20 +22,20 @@
         <span class="deck-led"></span>
       </div>
 
-      <!-- Left Architectural Wall Minimal Acoustic Spec Plaque (above the lounge chair) -->
-      <aside id="left-wall-plaque" aria-label="Acoustic room telemetry">
+      <!-- Left Architectural Wall Engine Telemetry Plaque -->
+      <aside id="left-wall-plaque" aria-label="Engine status and library counts">
         <div class="lwp-kicker">
           <span class="lwp-dot"></span>
-          <span>STUDIO 01 · 33⅓ RPM</span>
+          <span id="lwp-state">PAUSED</span>
         </div>
         <div class="lwp-rule"></div>
         <div class="lwp-meter" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
         <div class="lwp-specs">
-          <div class="lwp-row"><span>OUTPUT</span><span id="lwp-state">STANDBY</span></div>
-          <div class="lwp-row"><span>DRIVE</span><span>DIRECT · QUARTZ</span></div>
-          <div class="lwp-row"><span>ARCHIVE</span><span id="lwp-count">44 PRESSINGS</span></div>
+          <div class="lwp-row"><span>QUEUE</span><span id="lwp-queue-count">0</span></div>
+          <div class="lwp-row"><span>LIKED</span><span id="lwp-liked-count">0</span></div>
+          <div class="lwp-row"><span>SHELF</span><span id="lwp-shelf-count">0</span></div>
         </div>
         <div class="lwp-rule"></div>
         <div class="lwp-moods" aria-label="Curated room moods">
@@ -174,7 +174,7 @@
           </div>
         </div>
 
-        <div id="shelf-hint">Click any cover above or pull a record from the shelf · Double-click wall for Cinema Mode</div>
+        <div id="shelf-hint">Click any cover above or pull a record from the shelf</div>
       </div>
 
       <!-- Architectural Right Wall Projection Lyrics -->

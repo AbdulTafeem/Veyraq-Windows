@@ -1,10 +1,8 @@
-using System.Net.Http;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Graphics.Imaging;
-using Windows.Storage.Streams;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -13,6 +11,8 @@ using Koda.Core;
 using Koda.Playback;
 using Microsoft.UI.Dispatching;
 using Microsoft.Web.WebView2.Core;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
 
 namespace Koda.Services;
 
@@ -38,7 +38,8 @@ public sealed class VeyraqWebBridge : IDisposable
         "like",
         "getQueue",
         "getLibrary",
-        "getLyrics", "setLyricsOffset",
+        "getLyrics",
+        "setLyricsOffset",
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -288,6 +289,54 @@ public sealed class VeyraqWebBridge : IDisposable
         }
     }
 
+    public static IReadOnlyList<Song> DeduplicateSongs(IEnumerable<Song> songs, int limit = 44)
+    {
+        var seenTrackIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenAlbumTitleKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<Song>(Math.Min(limit, 44));
+
+        foreach (var song in songs)
+        {
+            if (song is null)
+            {
+                continue;
+            }
+
+            var trackId = (song.Id ?? string.Empty).Trim();
+            var albumId = (song.Album?.Id ?? string.Empty).Trim();
+            var title = (song.Title ?? string.Empty).Trim();
+            var albumTitleKey = $"{albumId}|{title}";
+
+            if (!string.IsNullOrEmpty(trackId))
+            {
+                if (!seenTrackIds.Add(trackId))
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrEmpty(albumId) && !string.IsNullOrEmpty(title) && !seenAlbumTitleKeys.Add(albumTitleKey))
+                {
+                    continue;
+                }
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(title) || !seenAlbumTitleKeys.Add(albumTitleKey))
+                {
+                    continue;
+                }
+            }
+
+            result.Add(song);
+            if (result.Count >= limit)
+            {
+                break;
+            }
+        }
+
+        return result;
+    }
+
     public async Task ExecuteSearchAsync(string query)
     {
         _searchCts?.Cancel();
@@ -303,23 +352,23 @@ public sealed class VeyraqWebBridge : IDisposable
                 return;
             }
 
-            var combined = results.TopSongs
-                .Concat(results.Songs).Concat(results.Videos)
-                .GroupBy(s => s.Id, StringComparer.Ordinal)
-                .Select(g => g.First())
-                .Take(44)
-                .ToArray();
+            var combined = DeduplicateSongs(
+                results.TopSongs.Concat(results.Songs).Concat(results.Videos),
+                44);
 
             foreach (var s in combined)
             {
-                _knownSongs[s.Id] = s;
+                if (!string.IsNullOrWhiteSpace(s.Id))
+                {
+                    _knownSongs[s.Id] = s;
+                }
             }
 
             PostMessage(new
             {
                 type = "searchResults",
                 query,
-                tracks = combined.Select(ToTrackDto).ToArray(),
+                tracks = combined.Select(s => ToTrackDto(s)).ToArray(),
             });
         }
         catch (OperationCanceledException)
@@ -336,7 +385,6 @@ public sealed class VeyraqWebBridge : IDisposable
     {
         try
         {
-            // Clean "(From ...)" / "[Official ...]" suffixes so LyricsService matches the exact recording & artist
             var cleanTitle = System.Text.RegularExpressions.Regex.Replace(
                 song.Title,
                 @"\s*[\(\[](?:from|feat\.?|ft\.?|official|lyrical|full\s+song|video|audio)[^\)\]]*[\)\]]\s*$",
@@ -475,12 +523,14 @@ public sealed class VeyraqWebBridge : IDisposable
         {
             type = "queue",
             currentIndex = queue.CurrentIndex,
-            items = queue.Items.Select(i => ToTrackDto(i.Song)).ToArray(),
+            count = queue.Items.Count,
+            items = queue.Items.Select((QueueItem i) => ToTrackDto(i.Song)).ToArray(),
         });
     }
 
     private void OnLibraryChanged()
     {
+        var totalLiked = App.Library.Liked.Length;
         var liked = App.Library.Liked.Take(44).ToArray();
         var recent = App.Library.Recent.Take(44).ToArray();
         foreach (var s in liked.Concat(recent))
@@ -491,12 +541,13 @@ public sealed class VeyraqWebBridge : IDisposable
         PostMessage(new
         {
             type = "library",
-            liked = liked.Select(ToTrackDto).ToArray(),
-            recent = recent.Select(ToTrackDto).ToArray(),
+            likedCount = totalLiked,
+            liked = liked.Select(s => ToTrackDto(s)).ToArray(),
+            recent = recent.Select(s => ToTrackDto(s)).ToArray(),
         });
     }
 
-        private static readonly HttpClient ArtHttp = new();
+    private static readonly HttpClient ArtHttp = new();
     private static readonly Dictionary<string, (string Accent, string Ambient)> PaletteCache = new(StringComparer.Ordinal);
 
     private static async Task<(string Accent, string Ambient)> ExtractPaletteAsync(string url)
@@ -570,17 +621,27 @@ public sealed class VeyraqWebBridge : IDisposable
         return ("#2d3240", "#ebe9f2");
     }
 
-    private static object ToTrackDto(Song song) => new
-    {
-        id = song.Id,
-        title = song.Title,
-        artist = song.ArtistLine,
-        album = song.Album?.Title ?? song.Title,
-        year = song.Year ?? DateTime.Now.Year,
-        duration = song.Duration ?? 0,
-        coverUrl = song.Artwork?.Resized(2160).ToString() ?? string.Empty,
-        liked = App.Library.IsLiked(song),
-    };
+    private sealed record TrackDto(
+        string Id,
+        string Title,
+        string Artist,
+        string AlbumId,
+        string Album,
+        int Year,
+        double Duration,
+        string CoverUrl,
+        bool Liked);
+
+    private static TrackDto ToTrackDto(Song song) => new(
+        song.Id,
+        song.Title,
+        song.ArtistLine,
+        song.Album?.Id ?? string.Empty,
+        song.Album?.Title ?? song.Title,
+        song.Year ?? 0,
+        song.Duration ?? 0,
+        song.Artwork?.Resized(2160).ToString() ?? string.Empty,
+        App.Library.IsLiked(song));
 
     private void SendError(string code, string message) => PostMessage(new
     {

@@ -91,6 +91,35 @@ function formatTime(sec) {
   return `${m}:${rem}`;
 }
 
+function deduplicateTracks(rawTracks) {
+  const seenTrackIds = new Set();
+  const seenAlbumTitle = new Set();
+  const unique = [];
+
+  for (const t of rawTracks || []) {
+    if (!t) continue;
+    const id = String(t.id || "").trim().toLowerCase();
+    const albumId = String(t.albumId || "").trim().toLowerCase();
+    const title = String(t.title || "").trim().toLowerCase();
+    const albumTitleKey = `${albumId}|${title}`;
+
+    if (id) {
+      if (seenTrackIds.has(id)) continue;
+      if (albumId && title && seenAlbumTitle.has(albumTitleKey)) continue;
+      seenTrackIds.add(id);
+      if (albumId && title) seenAlbumTitle.add(albumTitleKey);
+    } else {
+      if (!title || seenAlbumTitle.has(albumTitleKey)) continue;
+      seenAlbumTitle.add(albumTitleKey);
+    }
+
+    unique.push(t);
+    if (unique.length >= 44) break;
+  }
+
+  return unique;
+}
+
 let shelfRecords = [];
 let featuredRecords = [];
 let focusedIndex = 0;
@@ -101,8 +130,8 @@ let spineButtons = [];
 let lyricsData = { trackId: "", isSynced: false, offset: 0, lines: [] };
 let activeLyricIdx = -1;
 let lyricsOpen = true;
-let libraryState = { liked: [], recent: [] };
-let queueState = { items: [], currentIndex: null };
+let libraryState = { likedCount: 0, liked: [], recent: [] };
+let queueState = { count: 0, items: [], currentIndex: null };
 let activeDrawer = null;
 
 const statusBannerEl = document.getElementById("status-banner");
@@ -153,22 +182,29 @@ const drawerTitleEl = document.getElementById("drawer-title");
 const drawerListEl = document.getElementById("drawer-list");
 
 function buildCollection(rawTracks) {
-  const base = rawTracks && rawTracks.length > 0 ? rawTracks : DEMO_TRACKS;
-  const expanded = [];
-  for (let i = 0; i < 44; i++) {
-    const src = base[i % base.length];
+  const hasReal = Array.isArray(rawTracks) && rawTracks.length > 0;
+  const base = hasReal ? deduplicateTracks(rawTracks) : DEMO_TRACKS;
+  const items = [];
+  for (let i = 0; i < base.length; i++) {
+    const src = base[i];
     const colour = src.colour || PALETTE[i % PALETTE.length];
-    expanded.push({
+    items.push({
       ...src,
       shelfIndex: i,
-      featuredIndex: i < 12 ? i : (i % Math.min(12, base.length)),
+      featuredIndex: i < 12 ? i : -1,
       colour,
       height: 101 + ((i * 7 + 3) % 11),
       tilt: (((i * 19) % 17) - 8) * 0.1
     });
   }
-  shelfRecords = expanded;
-  featuredRecords = expanded.slice(0, Math.min(12, base.length));
+  shelfRecords = items;
+  featuredRecords = items.slice(0, Math.min(12, items.length));
+
+  const shelfCountEl = document.getElementById("lwp-shelf-count");
+  if (shelfCountEl) {
+    shelfCountEl.textContent = hasReal ? String(items.length) : "0";
+  }
+
   renderCoverRow();
   renderShelfSpines();
 }
@@ -415,12 +451,12 @@ function renderDrawerTracks(tracks, currentIdx = -1) {
 function pullRecord(rec, triggerEnginePlay) {
   clearTimers();
   if (triggerEnginePlay) {
-    applyVisualPlayState(false);
+    applyVisualPlayState(false, false);
   }
 
   spineButtons.forEach((b, i) => b.classList.toggle("pulled", i === rec.shelfIndex));
   pulledRecord = rec;
-  if (typeof rec.featuredIndex === "number") setFocusCover(rec.featuredIndex);
+  if (typeof rec.featuredIndex === "number" && rec.featuredIndex >= 0) setFocusCover(rec.featuredIndex);
 
   btnWall.classList.remove("active");
   btnWall.setAttribute("aria-selected", "false");
@@ -446,8 +482,9 @@ function pullRecord(rec, triggerEnginePlay) {
   document.getElementById("tb-artist").textContent = rec.artist;
   document.getElementById("rwl-track-info").textContent = `${ed.headline} — ${rec.artist}`;
   document.getElementById("tb-title").textContent = ed.headline;
-  document.getElementById("tb-meta").textContent =
-    `${ed.subtitlePrefix || rec.album || "LP"} · ${rec.year || "LP"} · ${formatTime(rec.duration)}`;
+  const metaParts = [ed.subtitlePrefix || rec.album, rec.year ? String(rec.year) : "", rec.duration ? formatTime(rec.duration) : ""].filter(Boolean);
+  document.getElementById("tb-meta").textContent = metaParts.join(" · ");
+
   const labelImg = document.getElementById("vinyl-label-img");
   if (labelImg) labelImg.src = coverSrc;
 
@@ -552,13 +589,19 @@ function putRecordBack() {
   }, reduced ? 1 : 160));
 }
 
-function applyVisualPlayState(play) {
-  document.body.classList.toggle("audio-playing", Boolean(play));
-  const st = document.getElementById("lwp-state"); if (st) st.textContent = play ? "ACTIVE" : "STANDBY";
+function applyVisualPlayState(play, loading = false) {
   isPlaying = Boolean(play);
-  vinylDiscEl.classList.toggle("playing", isPlaying);
+  const sounding = isPlaying && !loading;
+  document.body.classList.toggle("audio-playing", sounding);
+
+  const st = document.getElementById("lwp-state");
+  if (st) {
+    st.textContent = loading ? "BUFFERING" : (isPlaying ? "PLAYING" : "PAUSED");
+  }
+
+  vinylDiscEl.classList.toggle("playing", sounding);
   tonearmEl.classList.toggle("engaged", isPlaying);
-  playerCardEl.classList.toggle("playing", isPlaying);
+  playerCardEl.classList.toggle("playing", sounding);
   document.getElementById("icon-play").style.display = isPlaying ? "none" : "block";
   document.getElementById("icon-pause").style.display = isPlaying ? "block" : "none";
 }
@@ -569,7 +612,7 @@ function togglePlayback() {
   if ((activeId && (!pulledRecord || !pulledRecord.isDemo)) || isPlaying) {
     postToHost({ type: isPlaying ? "pause" : "resume" });
   } else {
-    applyVisualPlayState(!isPlaying);
+    applyVisualPlayState(!isPlaying, false);
   }
 }
 
@@ -584,6 +627,9 @@ searchInput.addEventListener("keydown", (e) => {
     postToHost({ type: "search", query: q });
   }
 });
+
+let lastTickPos = 0;
+let lastTickStamp = performance.now();
 
 if (window.chrome && window.chrome.webview) {
   window.chrome.webview.addEventListener("message", (event) => {
@@ -634,7 +680,8 @@ if (window.chrome && window.chrome.webview) {
       }
 
       case "playbackState": {
-        if (msg.isLoading) {
+        const loading = Boolean(msg.isLoading);
+        if (loading) {
           showStatus("BUFFERING AUDIO...", true);
         } else {
           hideStatus();
@@ -642,13 +689,15 @@ if (window.chrome && window.chrome.webview) {
         if (typeof msg.volume === "number") {
           document.getElementById("pc-vol").value = String(Math.round(msg.volume));
         }
-        applyVisualPlayState(msg.isPlaying);
+        applyVisualPlayState(msg.isPlaying, loading);
         break;
       }
 
       case "progress": {
         const pos = Number(msg.position) || 0;
         const dur = Number(msg.duration) || currentDuration || 0;
+        lastTickPos = pos;
+        lastTickStamp = performance.now();
         currentDuration = dur;
         document.getElementById("pc-pos").textContent = formatTime(pos);
         document.getElementById("pc-dur").textContent = formatTime(dur);
@@ -671,9 +720,14 @@ if (window.chrome && window.chrome.webview) {
 
       case "library": {
         libraryState = {
+          likedCount: typeof msg.likedCount === "number" ? msg.likedCount : (Array.isArray(msg.liked) ? msg.liked.length : 0),
           liked: Array.isArray(msg.liked) ? msg.liked : [],
           recent: Array.isArray(msg.recent) ? msg.recent : []
         };
+        const likedCountEl = document.getElementById("lwp-liked-count");
+        if (likedCountEl) {
+          likedCountEl.textContent = String(libraryState.likedCount);
+        }
         if (activeDrawer === "library") {
           renderDrawerTracks([...libraryState.liked, ...libraryState.recent]);
         }
@@ -681,10 +735,16 @@ if (window.chrome && window.chrome.webview) {
       }
 
       case "queue": {
+        const items = Array.isArray(msg.items) ? msg.items : [];
         queueState = {
-          items: Array.isArray(msg.items) ? msg.items : [],
+          count: typeof msg.count === "number" ? msg.count : items.length,
+          items,
           currentIndex: typeof msg.currentIndex === "number" ? msg.currentIndex : -1
         };
+        const queueCountEl = document.getElementById("lwp-queue-count");
+        if (queueCountEl) {
+          queueCountEl.textContent = String(queueState.count);
+        }
         if (activeDrawer === "queue") {
           renderDrawerTracks(queueState.items, queueState.currentIndex);
         }
@@ -693,7 +753,7 @@ if (window.chrome && window.chrome.webview) {
 
       case "error": {
         showStatus(`ERROR: ${(msg.message || "UNAVAILABLE").toUpperCase()}`);
-        applyVisualPlayState(false);
+        applyVisualPlayState(false, false);
         break;
       }
     }
@@ -759,6 +819,37 @@ document.getElementById("bell-btn").addEventListener("click", () => {
   }
 });
 
+document.querySelectorAll(".lwp-mood").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const q = btn.getAttribute("data-query");
+    if (!q) return;
+    closeDrawer();
+    searchInput.value = q;
+    showStatus(`SEARCHING "${q.toUpperCase()}"...`, true);
+    if (pulledRecord) putRecordBack();
+    postToHost({ type: "search", query: q });
+  });
+});
+
+document.getElementById("btn-lyric-earlier")?.addEventListener("click", () => {
+  const next = Number(((lyricsData.offset || 0) - 0.5).toFixed(2));
+  lyricsData.offset = next;
+  showStatus(`LYRICS SYNC ${next >= 0 ? "+" : ""}${next}S`);
+  postToHost({ type: "setLyricsOffset", offset: next });
+});
+
+document.getElementById("btn-lyric-later")?.addEventListener("click", () => {
+  const next = Number(((lyricsData.offset || 0) + 0.5).toFixed(2));
+  lyricsData.offset = next;
+  showStatus(`LYRICS SYNC ${next >= 0 ? "+" : ""}${next}S`);
+  postToHost({ type: "setLyricsOffset", offset: next });
+});
+
+document.getElementById("wall").addEventListener("dblclick", (e) => {
+  if (e.target.closest("button, input, .cover-item, #active-sleeve, #vinyl-disc, #player-card, #drawer-panel")) return;
+  document.body.classList.toggle("cinema-mode");
+});
+
 window.addEventListener("keydown", (e) => {
   if (document.activeElement && document.activeElement.tagName === "INPUT") return;
   if (e.key === "/") { e.preventDefault(); searchInput.focus(); }
@@ -774,88 +865,6 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-function updateWindowActivity() {
-  const paused = document.hidden || !document.hasFocus();
-  document.body.classList.toggle("window-paused", paused);
-}
-document.addEventListener("visibilitychange", updateWindowActivity);
-window.addEventListener("blur", updateWindowActivity);
-window.addEventListener("focus", updateWindowActivity);
-
-buildCollection(DEMO_TRACKS);
-const themeBtn = document.getElementById("theme-btn");
-if (themeBtn) {
-  themeBtn.addEventListener("click", () => {
-    const evening = document.body.classList.toggle("evening-mode");
-    document.getElementById("icon-moon").style.display = evening ? "none" : "block";
-    document.getElementById("icon-sun").style.display = evening ? "block" : "none";
-  });
-}
-
-document.getElementById("wall").addEventListener("dblclick", (e) => {
-  if (e.target.closest("button, input, .cover-item, #active-sleeve, #vinyl-disc, #player-card, #drawer-panel")) return;
-  document.body.classList.toggle("cinema-mode");
-});
-document.querySelectorAll(".lwp-mood").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const q = btn.getAttribute("data-query");
-    if (!q) return;
-    closeDrawer();
-    searchInput.value = q;
-    showStatus(`CURATING ${btn.textContent}...`, true);
-    if (pulledRecord) putRecordBack();
-    postToHost({ type: "search", query: q });
-  });
-});
-const activeStage3d = document.getElementById("active-stage");
-document.getElementById("wall").addEventListener("pointermove", (e) => {
-  if (!pulledRecord || document.body.classList.contains("window-paused")) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const rect = e.currentTarget.getBoundingClientRect();
-  const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-  const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-  activeStage3d.style.transform = `rotateY(${(nx * 2.6).toFixed(2)}deg) rotateX(${(-ny * 2.0).toFixed(2)}deg)`;
-});
-document.getElementById("wall").addEventListener("pointerleave", () => {
-  activeStage3d.style.transform = "rotateY(0deg) rotateX(0deg)";
-});
-document.getElementById("btn-lyric-earlier")?.addEventListener("click", () => {
-  const next = Number(((lyricsData.offset || 0) - 0.5).toFixed(2));
-  lyricsData.offset = next;
-  showStatus(`LYRICS SYNC ${next >= 0 ? "+" : ""}${next}S`);
-  postToHost({ type: "setLyricsOffset", offset: next });
-});
-
-document.getElementById("btn-lyric-later")?.addEventListener("click", () => {
-  const next = Number(((lyricsData.offset || 0) + 0.5).toFixed(2));
-  lyricsData.offset = next;
-  showStatus(`LYRICS SYNC ${next >= 0 ? "+" : ""}${next}S`);
-  postToHost({ type: "setLyricsOffset", offset: next });
-});
-// === 120fps Smooth Progress Interpolation, Lerped 3D Parallax & Shelf Neighbor Wave ===
-let lastTickPos = 0;
-let lastTickStamp = performance.now();
-let targetTiltX = 0;
-let targetTiltY = 0;
-let currentTiltX = 0;
-let currentTiltY = 0;
-
-// Hook into progress updates for sub-frame interpolation
-const origBarFill = document.getElementById("pc-bar-fill");
-const origPosLabel = document.getElementById("pc-pos");
-
-window.addEventListener("message", () => {});
-if (window.chrome && window.chrome.webview) {
-  window.chrome.webview.addEventListener("message", (event) => {
-    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-    if (msg && msg.type === "progress") {
-      lastTickPos = Number(msg.position) || 0;
-      lastTickStamp = performance.now();
-    }
-  });
-}
-
-// Neighbor spine tactile wave on hover
 shelfLedgeEl.addEventListener("pointerover", (e) => {
   const btn = e.target.closest(".spine");
   if (!btn) return;
@@ -871,11 +880,15 @@ shelfLedgeEl.addEventListener("pointerleave", () => {
   spineButtons.forEach((b) => b.classList.remove("neighbor-1", "neighbor-2"));
 });
 
-// Override direct pointermove tilt with smooth spring lerp
+let targetTiltX = 0;
+let targetTiltY = 0;
+let currentTiltX = 0;
+let currentTiltY = 0;
+
 const wallElRef = document.getElementById("wall");
 const stage3dRef = document.getElementById("active-stage");
 wallElRef.addEventListener("pointermove", (e) => {
-  if (!pulledRecord || document.body.classList.contains("window-paused")) {
+  if (!pulledRecord || document.body.classList.contains("window-paused") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     targetTiltX = 0;
     targetTiltY = 0;
     return;
@@ -891,9 +904,11 @@ wallElRef.addEventListener("pointerleave", () => {
   targetTiltY = 0;
 });
 
+const origBarFill = document.getElementById("pc-bar-fill");
+const origPosLabel = document.getElementById("pc-pos");
+
 function smoothProgressRaf(now) {
   if (!document.body.classList.contains("window-paused")) {
-    // Smooth 120fps playback progress bar & lyrics look-ahead
     if (isPlaying && currentDuration > 0) {
       const elapsed = (now - lastTickStamp) / 1000;
       const interpPos = Math.min(currentDuration, lastTickPos + Math.max(0, elapsed));
@@ -903,7 +918,6 @@ function smoothProgressRaf(now) {
       updateActiveLyric(interpPos);
     }
 
-    // Smooth spring-lerped 3D parallax
     currentTiltX += (targetTiltX - currentTiltX) * 0.12;
     currentTiltY += (targetTiltY - currentTiltY) * 0.12;
     if (stage3dRef && (Math.abs(currentTiltX) > 0.01 || Math.abs(currentTiltY) > 0.01)) {
@@ -913,3 +927,13 @@ function smoothProgressRaf(now) {
   requestAnimationFrame(smoothProgressRaf);
 }
 requestAnimationFrame(smoothProgressRaf);
+
+function updateWindowActivity() {
+  const paused = document.hidden || !document.hasFocus();
+  document.body.classList.toggle("window-paused", paused);
+}
+document.addEventListener("visibilitychange", updateWindowActivity);
+window.addEventListener("blur", updateWindowActivity);
+window.addEventListener("focus", updateWindowActivity);
+
+buildCollection(DEMO_TRACKS);
