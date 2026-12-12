@@ -1,0 +1,4495 @@
+:root {
+  --ink: #17181c;
+  --ink-soft: rgba(23, 24, 28, 0.5);
+  --accent: #17181c;
+  --accent-rgb: 23, 24, 28;
+  --ambient-rgb: 245, 244, 248;
+  --ease-main: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: rgb(var(--ambient-rgb));
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  transition: background-color 1.1s var(--ease-main);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: rgb(var(--ambient-rgb));
+  transition: background-color 1.1s var(--ease-main);
+}
+
+#canvas {
+  position: absolute;
+  width: 1600px;
+  height: 893px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+#room-bg {
+  position: absolute;
+  inset: 0;
+  width: 1600px;
+  height: 893px;
+  object-fit: cover;
+  background: #f5f4f8;
+  pointer-events: none;
+}
+
+/* Dynamic room lighting wash synced to album art (like Koda Android dynamic background) */
+#room-color-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    radial-gradient(circle at 46% 36%, rgba(var(--accent-rgb), 0.34) 0%, rgba(var(--ambient-rgb), 0.24) 52%, rgba(var(--ambient-rgb), 0.42) 100%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-main), background 1.1s var(--ease-main);
+}
+
+body.has-active-track #room-color-wash {
+  opacity: 1;
+}
+
+#wall {
+  position: absolute;
+  left: 240px;
+  top: 62px;
+  width: 1025px;
+  height: 578px;
+  overflow: hidden;
+  z-index: 10;
+}
+
+#wall-ambient-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 42%, rgba(var(--accent-rgb), 0.26) 0%, rgba(var(--ambient-rgb), 0.14) 65%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-main), background 0.9s var(--ease-main);
+  z-index: 1;
+}
+
+body.has-active-track #wall-ambient-wash {
+  opacity: 1;
+}
+
+.wall-header {
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 25;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(23, 24, 28, 0.16);
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: var(--ink-soft);
+  line-height: 1.2;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.search-pill input {
+  appearance: none;
+  border: 1px solid rgba(23, 24, 28, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  padding: 6px 14px;
+  width: 176px;
+  font-family: "Manrope", sans-serif;
+  font-size: 11px;
+  color: var(--ink);
+  transition: border-color 0.2s var(--ease-main), background 0.2s var(--ease-main);
+}
+
+.search-pill input:focus {
+  border-color: var(--ink);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.clock-block {
+  text-align: center;
+  line-height: 1.2;
+}
+
+.clock-time {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.clock-date {
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+
+.hud-rule {
+  width: 1px;
+  height: 20px;
+  background: rgba(23, 24, 28, 0.16);
+}
+
+.bell-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+}
+
+.view-toggle { position: absolute; top: 26px; left: 43%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+.toggle-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: background 0.25s var(--ease-main), color 0.25s var(--ease-main);
+}
+
+.toggle-btn.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+#status-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.88);
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-main);
+  z-index: 55;
+  white-space: nowrap;
+}
+
+#status-banner.visible {
+  opacity: 1;
+}
+
+#cover-row-stage {
+  position: absolute;
+  top: 142px;
+  left: 0;
+  right: 0;
+  height: 250px;
+  overflow: hidden;
+  cursor: grab;
+  transition: opacity 0.45s var(--ease-main), transform 0.45s var(--ease-main);
+  z-index: 50;
+}
+
+#cover-row-stage:active {
+  cursor: grabbing;
+}
+
+#cover-row-stage.hidden-out {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+#cover-track {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  height: 156px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: transform 0.6s var(--ease-main);
+}
+
+#cover-track.dragging {
+  transition: none;
+}
+
+.cover-item {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 14px 26px -14px rgba(56, 38, 92, 0.48);
+  transition: transform 0.45s var(--ease-main), margin 0.45s var(--ease-main), box-shadow 0.3s var(--ease-main);
+}
+
+.cover-item:hover {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 18px 32px -10px rgba(23, 24, 28, 0.55);
+}
+
+.cover-item.focused:hover {
+  transform: scale(1.33);
+}
+
+.cover-item img,
+#active-sleeve img,
+#pc-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: high-quality;
+}
+
+.cover-item.focused {
+  transform: scale(1.3);
+  margin: 0 22px;
+}
+
+#focus-caption {
+  position: absolute;
+  top: 194px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.cap-artist { font-weight: 600; color: var(--ink); }
+.cap-title { color: var(--ink); }
+.cap-year { color: var(--ink-soft); }
+
+#shelf-hint {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  transition: opacity 0.3s var(--ease-main);
+  pointer-events: none;
+  z-index: 20;
+}
+
+#shelf-hint.hidden {
+  opacity: 0;
+}
+
+#active-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+}
+
+#vinyl-disc {
+  position: absolute;
+  top: 112px;
+  left: 50%;
+  margin-left: -148px;
+  width: 236px;
+  height: 236px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, transparent 0 38px, rgba(255,255,255,0.05) 39px, transparent 40px),
+    repeating-radial-gradient(circle at center, #111215 0px, #111215 2px, #1c1e24 3px, #111215 4px);
+  box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.44);
+  opacity: 0;
+  transform: translateX(0px);
+  transition: transform 0.8s var(--ease-main), opacity 0.35s var(--ease-main);
+  pointer-events: none;
+  cursor: pointer;
+}
+
+#vinyl-disc.out {
+  opacity: 1;
+  transform: translateX(128px);
+  pointer-events: auto;
+}
+
+#vinyl-spin-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: spinDisc 1.8s linear infinite;
+  animation-play-state: paused;
+}
+
+#vinyl-disc.playing #vinyl-spin-layer {
+  animation-play-state: running;
+}
+
+body.window-paused #vinyl-spin-layer,
+body.window-paused #player-card.playing .eq-bar {
+  animation-play-state: paused !important;
+}
+
+.vinyl-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.14) 30deg,
+    transparent 65deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.12) 210deg,
+    transparent 245deg
+  );
+}
+
+#vinyl-label {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+  transition: background-color 0.6s var(--ease-main);
+}
+
+.spindle-hole {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f4f4f6;
+}
+
+@keyframes spinDisc {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+#active-sleeve {
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  margin-left: -160px;
+  width: 260px;
+  height: 260px;
+  border-radius: 5px;
+  box-shadow:
+    0 28px 54px -14px rgba(var(--accent-rgb), 0.42),
+    0 14px 28px -10px rgba(23, 24, 28, 0.35);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition: box-shadow 0.7s var(--ease-main);
+}
+
+#active-sleeve.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#tonearm {
+  position: absolute;
+  top: 114px;
+  left: 50%;
+  margin-left: 236px;
+  width: 44px;
+  height: 150px;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-main);
+}
+
+#tonearm.visible {
+  opacity: 1;
+}
+
+.arm-pivot {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+#arm-rod-wrap {
+  position: absolute;
+  top: 11px;
+  right: 16px;
+  width: 2px;
+  height: 112px;
+  transform-origin: top center;
+  transform: rotate(-8deg);
+  transition: transform 0.9s var(--ease-main);
+}
+
+#tonearm.engaged #arm-rod-wrap {
+  transform: rotate(27deg);
+}
+
+.arm-rod {
+  width: 2px;
+  height: 112px;
+  background: var(--ink);
+}
+
+.arm-headshell {
+  position: absolute;
+  bottom: -7px;
+  left: -3px;
+  width: 8px;
+  height: 14px;
+  background: var(--ink);
+  border-radius: 1.5px;
+  transform: rotate(18deg);
+}
+
+/* Architectural Wall-Projected Lyrics (no card box, no clipping, direct plaster wall projection) */
+#right-wall-lyrics {
+  position: absolute;
+  left: 1292px;
+  top: 76px;
+  width: 274px;
+  height: 382px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 35;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.55s var(--ease-spring), transform 0.55s var(--ease-spring);
+  pointer-events: none;
+}
+
+#right-wall-lyrics.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.rwl-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.1);
+}
+
+.rwl-label {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  flex-shrink: 0;
+  transition: color 0.6s var(--ease-main);
+}
+
+.rwl-track-sub {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#lyrics-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 12px 84px 2px;
+  scroll-behavior: auto;
+  contain: layout style;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+}
+
+#lyrics-scroll::-webkit-scrollbar {
+  width: 0px;
+}
+
+.lyric-line {
+  --line-opacity: 0.30;
+  --line-scale: 0.96;
+  --line-y: 0px;
+  --stagger: 0ms;
+  width: 100%;
+  font-size: 15.5px;
+  font-weight: 760;
+  line-height: 1.36;
+  letter-spacing: -0.022em;
+  color: rgba(23, 24, 28, 0.30);
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  transform-origin: left center;
+  transform: translate3d(0, var(--line-y), 0) scale(var(--line-scale));
+  opacity: var(--line-opacity);
+  cursor: pointer;
+  user-select: none;
+  will-change: transform, opacity;
+  transition:
+    transform 0.72s cubic-bezier(0.19, 1.12, 0.32, 1) var(--stagger),
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger),
+    color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lyric-line.past {
+  --line-opacity: 0.22;
+  --line-scale: 0.952;
+  color: rgba(23, 24, 28, 0.22);
+}
+
+#lyrics-scroll.user-browsing .lyric-line,
+.lyric-line:hover {
+  --line-opacity: 0.90 !important;
+  --line-scale: 1 !important;
+  --line-y: 0px !important;
+  color: rgba(23, 24, 28, 0.90);
+  transition-delay: 0ms !important;
+}
+
+.lyric-line:active {
+  transform: translate3d(0, 0, 0) scale(0.955) !important;
+  transition-duration: 0.12s !important;
+}
+
+.lyric-line.active {
+  --line-opacity: 1;
+  --line-scale: 1.045;
+  font-weight: 850;
+  letter-spacing: -0.028em;
+  color: rgba(23, 24, 28, 0.34);
+}
+
+/* Word-by-word Apple Music Pro-Motion lift & illumination */
+.lw {
+  display: inline-block;
+  transform: translate3d(0, 0, 0) scale(1);
+  color: inherit;
+  transition:
+    transform 0.46s cubic-bezier(0.19, 1.18, 0.32, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.36s ease;
+  will-change: transform, color;
+}
+
+.lyric-line.past .lw {
+  color: rgba(23, 24, 28, 0.22);
+}
+
+.lyric-line.active .lw.sung {
+  color: var(--ink);
+  transform: translate3d(0, -1.35px, 0) scale(1.018);
+  text-shadow: 0 6px 18px rgba(23, 24, 28, 0.09);
+}
+
+.lyric-line.active .lw.singing {
+  color: var(--ink);
+  transform: translate3d(0, -2.1px, 0) scale(1.032);
+  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.13);
+}
+
+/* Apple Music Instrumental Interlude Breathing Dots */
+.lyric-interlude {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.5px;
+  height: 18px;
+  padding: 2px 0;
+  opacity: 0.35;
+  transform: scale(0.92);
+  transform-origin: left center;
+  transition: opacity 0.55s cubic-bezier(0.19, 1.12, 0.32, 1), transform 0.65s cubic-bezier(0.19, 1.12, 0.32, 1);
+}
+
+.lyric-interlude.active {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.lyric-interlude span {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: appleDotBreath 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.lyric-interlude span:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.lyric-interlude span:nth-child(3) {
+  animation-delay: 0.44s;
+}
+
+@keyframes appleDotBreath {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.76);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(0, -2.8px, 0) scale(1.16);
+    opacity: 1;
+  }
+}
+
+#drawer-panel {
+  position: absolute;
+  top: 84px;
+  left: 28px;
+  width: 290px;
+  height: 360px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(23, 24, 28, 0.12);
+  box-shadow: 0 18px 38px -12px rgba(23, 24, 28, 0.24);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.3s var(--ease-main), transform 0.3s var(--ease-main);
+  pointer-events: none;
+  z-index: 52;
+}
+
+#drawer-panel.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.08);
+  margin-bottom: 6px;
+}
+
+.panel-close {
+  appearance: none;
+  border: 1px solid rgba(23, 24, 28, 0.18);
+  background: transparent;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+#drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+#drawer-list::-webkit-scrollbar {
+  width: 3px;
+}
+
+#drawer-list::-webkit-scrollbar-thumb {
+  background: rgba(23, 24, 28, 0.2);
+  border-radius: 999px;
+}
+
+.panel-empty {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  color: var(--ink-soft);
+  margin: auto 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.drawer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.2s var(--ease-main);
+}
+
+.drawer-row:hover {
+  background: rgba(23, 24, 28, 0.06);
+}
+
+.drawer-row.current {
+  background: rgba(23, 24, 28, 0.1);
+}
+
+.drawer-row img {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.drawer-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.drawer-song {
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer-artist {
+  font-size: 9.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#title-block {
+  position: absolute;
+  bottom: 94px;
+  left: 28px;
+  max-width: 55%;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--accent-rgb), 0.18);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.45s var(--ease-main), transform 0.45s var(--ease-main), border-color 0.6s var(--ease-main);
+}
+
+#title-block.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tb-artist {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.tb-title {
+  font-size: 32px;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tb-meta {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  color: var(--ink-soft);
+}
+
+#player-card {
+  position: absolute;
+  bottom: 94px;
+  right: 28px;
+  width: 294px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
+  border-left: 3px solid var(--accent);
+  box-shadow: 0 14px 30px -10px rgba(var(--accent-rgb), 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.45s var(--ease-main), transform 0.45s var(--ease-main), border-color 0.6s var(--ease-main);
+  pointer-events: none;
+}
+
+#player-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.pc-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#pc-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.pc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-album, .pc-track {
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-album { font-weight: 700; }
+.pc-track { color: var(--ink-soft); }
+
+.eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.eq-bar {
+  width: 2px;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+#player-card.playing .eq-bar:nth-child(1) { animation: eq 0.5s ease-in-out infinite alternate; }
+#player-card.playing .eq-bar:nth-child(2) { animation: eq 0.38s ease-in-out 0.1s infinite alternate; }
+#player-card.playing .eq-bar:nth-child(3) { animation: eq 0.6s ease-in-out 0.2s infinite alternate; }
+#player-card.playing .eq-bar:nth-child(4) { animation: eq 0.44s ease-in-out 0.05s infinite alternate; }
+
+@keyframes eq {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+
+.pc-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ctrl-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ctrl-btn:hover {
+  background: rgba(23, 24, 28, 0.08);
+}
+
+.ctrl-btn.liked svg {
+  fill: #e11d48;
+  stroke: #e11d48;
+}
+
+.pc-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-time {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  color: var(--ink-soft);
+  min-width: 26px;
+}
+
+.pc-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.14);
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+}
+
+.pc-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s linear;
+}
+
+#pc-vol {
+  width: 44px;
+  height: 3px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+#shelf-shadow {
+  position: absolute;
+  left: 416px;
+  top: 665px;
+  width: 814px;
+  height: 8px;
+  background: radial-gradient(ellipse at center, rgba(23, 24, 28, 0.34) 0%, transparent 74%);
+  filter: blur(3px);
+  pointer-events: none;
+  z-index: 28;
+}
+
+#shelf-ledge {
+  position: absolute;
+  left: 420px;
+  top: 556px;
+  width: 806px;
+  height: 113px;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9px;
+  z-index: 30;
+}
+
+.spine {
+  position: relative;
+  width: 17.4px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 2px 2px 0 0;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 0.35s var(--ease-main), filter 0.35s var(--ease-main);
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.32),
+    inset -1.5px 0 0 rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 5px;
+}
+
+.spine:hover,
+.spine:focus-visible {
+  transform: translateY(-12px) rotate(0deg) !important;
+  z-index: 40;
+}
+
+.spine.pulled {
+  transform: translateY(-34px) rotate(0deg) !important;
+  filter: brightness(0.76);
+  z-index: 35;
+}
+
+.spine-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-height: 82px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.spine-title {
+  font-size: 6.6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spine-artist {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 5.2px;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spine-glyph {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.spine-glyph::after {
+  content: "";
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.spine-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--ink);
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-main), transform 0.2s var(--ease-main);
+  z-index: 60;
+  text-align: center;
+}
+
+.spine:hover .spine-tooltip,
+.spine:focus-visible .spine-tooltip {
+  opacity: 1;
+  transform: translate(-50%, -100%) translateY(0);
+}
+
+.tt-title { font-size: 10px; font-weight: 600; }
+.tt-artist { font-size: 9px; opacity: 0.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  #right-wall-lyrics, #title-block, #player-card, #drawer-panel {
+    border: 2px solid CanvasText;
+    background: Canvas;
+  }
+}
+
+
+/* Physical turntable subtle LED indicator on the right console */
+#turntable-deck-fx {
+  position: absolute;
+  left: 1326px;
+  top: 520px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.deck-led {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(23, 24, 28, 0.25);
+  transition: background-color 0.4s var(--ease-main), box-shadow 0.4s var(--ease-main);
+}
+
+body.audio-playing .deck-led {
+  background: #22c55e;
+  box-shadow: 0 0 8px 2px rgba(34, 197, 94, 0.75);
+}
+
+/* Vinyl run-out groove & cover art label */
+.vinyl-runout {
+  position: absolute;
+  inset: 72px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  pointer-events: none;
+}
+
+#vinyl-label {
+  overflow: hidden;
+}
+
+#vinyl-label-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.88;
+  filter: contrast(1.06);
+}
+
+.spindle-hole {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 2px rgba(23, 24, 28, 0.65);
+}
+
+/* Double-click Cinema / Focus Mode */
+body.cinema-mode .wall-header,
+body.cinema-mode .view-toggle,
+body.cinema-mode #player-card,
+body.cinema-mode #shelf-hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* Left Architectural Wall Minimal Braun-style Acoustic Plaque */
+#left-wall-plaque {
+  position: absolute;
+  left: 34px;
+  top: 96px;
+  width: 162px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  z-index: 32;
+  opacity: 0.78;
+  transition: opacity 0.35s var(--ease-main);
+}
+
+#left-wall-plaque:hover {
+  opacity: 1;
+}
+
+.lwp-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.lwp-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background-color 0.5s var(--ease-main);
+}
+
+.lwp-rule {
+  width: 100%;
+  height: 1px;
+  background: rgba(23, 24, 28, 0.11);
+}
+
+.lwp-meter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 18px;
+  padding: 0 2px;
+}
+
+.lwp-meter span {
+  width: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: rgba(23, 24, 28, 0.28);
+  transition: background-color 0.4s var(--ease-main);
+}
+
+body.audio-playing .lwp-meter span {
+  background: var(--accent);
+}
+
+body.audio-playing .lwp-meter span:nth-child(1) { animation: lwpBar 0.62s ease-in-out infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(2) { animation: lwpBar 0.44s ease-in-out 0.1s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(3) { animation: lwpBar 0.76s ease-in-out 0.2s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(4) { animation: lwpBar 0.50s ease-in-out 0.05s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(5) { animation: lwpBar 0.68s ease-in-out 0.15s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(6) { animation: lwpBar 0.48s ease-in-out 0.25s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(7) { animation: lwpBar 0.72s ease-in-out 0.08s infinite alternate; }
+body.audio-playing .lwp-meter span:nth-child(8) { animation: lwpBar 0.55s ease-in-out 0.18s infinite alternate; }
+
+@keyframes lwpBar {
+  from { height: 3px; }
+  to { height: 17px; }
+}
+
+.lwp-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lwp-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.lwp-row span:last-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.lwp-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lwp-mood {
+  appearance: none;
+  border: 1px solid rgba(23, 24, 28, 0.16);
+  background: transparent;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-main), color 0.2s var(--ease-main), border-color 0.2s var(--ease-main);
+}
+
+.lwp-mood:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+body.cinema-mode #left-wall-plaque {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* === 3D Architectural Perspective & Minimal Editorial Typography Upgrade === */
+
+
+/* Align Left Wall Plaque with the left angled plaster wall */
+#left-wall-plaque {
+  left: 38px !important;
+  top: 108px !important;
+  width: 152px !important;
+  padding: 8px 6px !important;
+  gap: 10px !important;
+  transform: perspective(1000px) rotateY(14deg) skewY(-1deg); z-index: 42;
+  transform-origin: left center;
+  opacity: 0.72 !important;
+}
+
+#left-wall-plaque:hover {
+  opacity: 0.98 !important;
+}
+
+.lwp-kicker {
+  font-size: 7.5px !important;
+  letter-spacing: 0.16em !important;
+  font-weight: 700 !important;
+}
+
+.lwp-row {
+  font-size: 7px !important;
+  letter-spacing: 0.11em !important;
+}
+
+.lwp-mood {
+  font-size: 7px !important;
+  letter-spacing: 0.1em !important;
+  padding: 3px 7px !important;
+  border-color: rgba(23, 24, 28, 0.14) !important;
+}
+
+/* Align Right Wall Lyrics with the right angled wall above the turntable */
+#right-wall-lyrics {
+  left: 1296px !important;
+  top: 82px !important;
+  width: 268px !important;
+  height: 376px !important;
+  transform-origin: right center;
+  transform: perspective(1000px) rotateY(-13deg) skewY(1deg) translateY(10px) !important; z-index: 42 !important;
+}
+
+#right-wall-lyrics.visible {
+  transform: perspective(1000px) rotateY(-13deg) skewY(1deg) translateY(0) !important; z-index: 42 !important;
+}
+
+.rwl-label {
+  font-size: 8px !important;
+  letter-spacing: 0.16em !important;
+}
+
+.rwl-track-sub {
+  font-size: 9.5px !important;
+  letter-spacing: 0.01em !important;
+}
+
+.lyric-line {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.42 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.lyric-line.active {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Tactile 3D Vinyl Sleeve & Floating Depth */
+#active-stage {
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#active-sleeve {
+  border-radius: 6px !important;
+  box-shadow:
+    -1px 0 0 rgba(255, 255, 255, 0.65),
+    2px 0 0 rgba(23, 24, 28, 0.16),
+    0 34px 64px -16px rgba(var(--accent-rgb), 0.48),
+    0 18px 34px -12px rgba(23, 24, 28, 0.38) !important;
+}
+
+#active-sleeve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(0, 0, 0, 0.14) 100%);
+  pointer-events: none;
+}
+
+#vinyl-disc {
+  box-shadow:
+    0 24px 44px -12px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Borderless Minimal Editorial Title Typography (projected directly on wall, no heavy card box) */
+#title-block {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  padding: 0 !important;
+  bottom: 100px !important;
+  left: 34px !important;
+  max-width: 52% !important;
+}
+
+.tb-artist {
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  color: var(--ink-soft) !important;
+  margin-bottom: 5px !important;
+}
+
+.tb-title {
+  font-size: 36px !important;
+  font-weight: 800 !important;
+  line-height: 0.94 !important;
+  letter-spacing: -0.04em !important;
+  margin-bottom: 7px !important;
+}
+
+.tb-meta {
+  font-size: 8.5px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+/* Sleeker Frosted Glass Mini Player Pill */
+#player-card {
+  bottom: 98px !important;
+  right: 32px !important;
+  width: 282px !important;
+  padding: 8px 11px !important;
+  border-radius: 13px !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-left: 2.5px solid var(--accent) !important;
+  box-shadow: 0 18px 36px -14px rgba(23, 24, 28, 0.2) !important;
+}
+
+.pc-album {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.pc-track {
+  font-size: 9.5px !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Remove cluttered bottom helper text */
+#shelf-hint {
+  display: none !important;
+}
+
+/* Subtle 3D Shelf Spine Depth */
+.spine {
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.36),
+    inset -1.5px 0 0 rgba(0, 0, 0, 0.26),
+    2px 0 4px rgba(0, 0, 0, 0.12) !important;
+}
+.rwl-nudge {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+  opacity: 0.45;
+  transition: opacity 0.2s var(--ease-main);
+}
+
+#right-wall-lyrics:hover .rwl-nudge {
+  opacity: 1;
+}
+
+.rwl-nudge button {
+  appearance: none;
+  border: 1px solid rgba(23, 24, 28, 0.18);
+  background: rgba(255, 255, 255, 0.45);
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.rwl-nudge button:hover {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+#left-wall-plaque {
+  opacity: 0.88 !important;
+}
+/* === 4K Material Craft, 180g Vinyl Micro-Grooves & 120fps GPU Motion === */
+
+/* 180g Pressed Vinyl Micro-Grooves & Anisotropic Light Reflection */
+#vinyl-disc {
+  background:
+    radial-gradient(circle at center, transparent 0 38px, rgba(255, 255, 255, 0.09) 38.5px, transparent 39.5px),
+    radial-gradient(circle at center, transparent 0 43px, rgba(0, 0, 0, 0.7) 43.5px, transparent 44.5px),
+    repeating-radial-gradient(
+      circle at center,
+      #0e0f12 0px,
+      #14161b 0.7px,
+      #0b0c0e 1.4px,
+      #191b22 2.1px
+    ) !important;
+  box-shadow:
+    0 26px 48px -12px rgba(0, 0, 0, 0.56),
+    0 6px 14px -4px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.vinyl-sheen {
+  background: conic-gradient(
+    from 18deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.19) 24deg,
+    rgba(var(--accent-rgb), 0.14) 36deg,
+    transparent 62deg,
+    transparent 178deg,
+    rgba(255, 255, 255, 0.16) 204deg,
+    rgba(var(--accent-rgb), 0.12) 216deg,
+    transparent 242deg
+  ) !important;
+  mix-blend-mode: screen;
+}
+
+/* Tactile Gatefold Cardboard Sleeve with Left Spine Crease & Paper Highlight */
+#active-sleeve::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.3));
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Precision Machined Anodized Aluminum Tonearm */
+.arm-pivot {
+  background: radial-gradient(circle at 35% 35%, #4a4d57 0%, #1a1c22 65%, #0d0e11 100%) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+.arm-pivot::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.arm-rod {
+  width: 2.5px !important;
+  background: linear-gradient(to right, #d4d6dc, #2b2e36 55%, #7c808d) !important;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.arm-headshell {
+  width: 9px !important;
+  height: 15px !important;
+  background: linear-gradient(145deg, #2d3038, #121317) !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+#arm-rod-wrap {
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Smooth 120fps Progress Bar (driven by rAF interpolation instead of discrete 1s jumps) */
+.pc-bar-fill {
+  transition: none !important;
+  will-change: width;
+}
+
+/* Tactile Neighbor Wave on Vinyl Shelf Spines */
+.spine {
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s var(--ease-main) !important;
+}
+
+.spine.neighbor-1 {
+  transform: translateY(-5px) rotate(0deg) !important;
+  z-index: 38;
+}
+
+.spine.neighbor-2 {
+  transform: translateY(-2px) rotate(0deg) !important;
+  z-index: 36;
+}
+
+/* Pure GPU-Composited Lyrics Flow (zero layout reflow on active line change) */
+.lyric-line {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  transform-origin: left center;
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transition:
+    transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform, color;
+}
+
+.lyric-line.active {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: var(--ink) !important;
+  transform: translate3d(3px, 0, 0) scale(1.08) !important;
+}
+
+/* Crisp 4K Cover Carousel Spring */
+#cover-track {
+  transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.cover-item {
+  transition:
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+#active-sleeve { perspective: 1100px; overflow: visible !important; background: transparent !important; }
+#sleeve-flip-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+#active-sleeve.flipped #sleeve-flip-card { transform: rotateY(180deg); }
+.sleeve-face { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sleeve-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sleeve-back { transform: rotateY(180deg); background: linear-gradient(165deg, #f6f4ee 0%, #eae6dc 100%); color: #17181c; padding: 15px 14px 13px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(23,24,28,0.14); cursor: default; }
+.sb-header { border-bottom: 1px solid rgba(23,24,28,0.12); padding-bottom: 7px; margin-bottom: 6px; }
+.sb-title { font-size: 12px; font-weight: 800; color: #17181c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-sub { font-family: "JetBrains Mono", Consolas, monospace; font-size: 8.5px; color: rgba(23,24,28,0.62); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-tracklist { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.sb-track { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: transparent; border: none; border-radius: 4px; padding: 4px 5px; font-size: 9.5px; color: #17181c; cursor: pointer; }
+.sb-track:hover { background: rgba(23,24,28,0.07); }
+.sb-track.active { background: rgba(var(--accent-rgb), 0.14); font-weight: 700; color: var(--accent); }
+.sb-num { font-family: "JetBrains Mono", Consolas, monospace; font-size: 8px; opacity: 0.55; flex-shrink: 0; }
+.sb-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-dur { font-family: "JetBrains Mono", Consolas, monospace; font-size: 8px; opacity: 0.6; flex-shrink: 0; }
+.sb-credits { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(23,24,28,0.1); font-size: 7.5px; line-height: 1.3; color: rgba(23,24,28,0.58); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sb-empty { margin: auto; text-align: center; font-family: "JetBrains Mono", Consolas, monospace; font-size: 9px; color: rgba(23,24,28,0.55); }
+#btn-flip-sleeve { position: absolute; top: 368px; left: 50%; margin-left: -160px; height: 20px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(23,24,28,0.16); background: rgba(255,255,255,0.82); color: #17181c; font-family: "JetBrains Mono", Consolas, monospace; font-size: 8px; font-weight: 600; letter-spacing: 0.08em; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; z-index: 12; }
+#btn-flip-sleeve.visible { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { #sleeve-flip-card { transition: none !important; } }
+/* === Step 2: Tonearm Real Progress, Seek Glide & Pause Lift === */
+#arm-rod-wrap {
+  transform-origin: top center;
+  transform: rotate(var(--arm-angle, -8deg)) translateY(var(--arm-lift, 0px)) scale(var(--arm-scale, 1)) !important;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  will-change: transform;
+}
+
+#tonearm.paused #arm-rod-wrap {
+  transform: rotate(-12deg) translateY(-3px) scale(1.03) !important;
+  filter: drop-shadow(3px 6px 6px rgba(0, 0, 0, 0.26));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arm-rod-wrap {
+    transition: none !important;
+  }
+}
+/* === Crisp Native-DPI Text & Zero-Clip Lyrics Fix === */
+html, body {
+  -webkit-font-smoothing: subpixel-antialiased !important;
+}
+
+#canvas {
+  transform: none !important;
+  left: 0 !important;
+  top: 0 !important;
+  transform-origin: top left !important;
+}
+
+#right-wall-lyrics {
+  left: 1294px !important;
+  width: 272px !important;
+  padding: 6px 14px 6px 10px !important;
+  transform: rotateY(-10deg) skewY(1deg) translateY(10px) !important;
+}
+
+#right-wall-lyrics.visible {
+  transform: rotateY(-10deg) skewY(1deg) translateY(0) !important;
+}
+
+.lyric-line {
+  width: 90% !important;
+  max-width: 90% !important;
+  padding-right: 6px !important;
+  transform-origin: left center !important;
+  transform: translate3d(0, 0, 0) scale(0.97) !important;
+}
+
+.lyric-line.active {
+  transform: translate3d(2px, 0, 0) scale(1.05) !important;
+}
+
+#active-stage {
+  transform-style: flat !important;
+}
+/* === Calibrated Tonearm Pivot & Groove Geometry === */
+#tonearm {
+  top: 106px !important;
+  margin-left: 204px !important;
+}
+/* === Step 3: Mood Chips & Live Mood Result Count === */
+.lwp-mood.active {
+  background: var(--ink) !important;
+  color: #ffffff !important;
+  border-color: var(--ink) !important;
+}
+
+.lwp-mood-status {
+  margin-top: 6px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  min-height: 11px;
+}
+/* === Step 4: Library Crates & Queue Manager === */
+#drawer-panel {
+  width: 316px !important;
+  height: 392px !important;
+  z-index: 48 !important;
+}
+
+.crate-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0 8px;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.1);
+  margin-bottom: 6px;
+}
+
+.crate-btn {
+  appearance: none;
+  border: 1px solid rgba(23, 24, 28, 0.16);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.crate-btn:hover {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.crate-create-form {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.crate-create-form input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(23, 24, 28, 0.2);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  color: var(--ink);
+  outline: none;
+}
+
+.crate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.crate-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(23, 24, 28, 0.12);
+  border-radius: 8px;
+  padding: 7px;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.crate-card:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.crate-art {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #242731, #13151b);
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.crate-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.crate-art-glyph {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.crate-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crate-sub {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.q-section-label {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  padding: 4px 4px 3px;
+}
+
+.drawer-row.q-item {
+  position: relative;
+  user-select: none;
+}
+
+.drawer-row.q-item.dragging {
+  opacity: 0.45;
+}
+
+.drawer-row.q-item.drag-over {
+  border-top: 2px solid var(--accent);
+}
+
+.q-drag-handle {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  color: var(--ink-soft);
+  cursor: grab;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.q-remove-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.q-remove-btn:hover {
+  background: rgba(220, 38, 38, 0.14);
+  color: #b91c1c;
+}
+/* === Razor-Sharp Native Text Across Every Panel (Zero 3D Texture Rasterization) === */
+html, body, #canvas, button, input {
+  -webkit-font-smoothing: subpixel-antialiased !important;
+  text-rendering: geometricPrecision !important;
+}
+
+/* 1. Left Wall Plaque: remove blurry rotateY/skewY 3D rasterization & sharpen micro-labels */
+#left-wall-plaque {
+  transform: none !important;
+  backface-visibility: visible !important;
+  color: #17181c !important;
+}
+
+.lwp-status,
+.lwp-stat-label,
+.lwp-stat-val,
+.lwp-mood,
+.lwp-mood-status {
+  color: #17181c !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-shadow: none !important;
+}
+
+.lwp-stat-label {
+  font-size: 9px !important;
+  opacity: 0.78 !important;
+}
+
+.lwp-stat-val {
+  font-size: 9.5px !important;
+}
+
+.lwp-mood {
+  font-size: 8.5px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(23, 24, 28, 0.22) !important;
+}
+
+.lwp-mood.active {
+  background: #17181c !important;
+  color: #ffffff !important;
+}
+
+.lwp-mood-status {
+  font-size: 8.5px !important;
+  opacity: 0.85 !important;
+}
+
+/* 2. Right Wall Lyrics: remove rotateY/skewY bitmap blur so Hindi & English lyrics render at 100% native DPI */
+#right-wall-lyrics {
+  transform: translateY(10px) !important;
+  backface-visibility: visible !important;
+}
+
+#right-wall-lyrics.visible {
+  transform: none !important;
+}
+
+.rwl-label {
+  font-size: 9px !important;
+  font-weight: 700 !important;
+}
+
+.rwl-track-sub {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.78) !important;
+}
+
+.lyric-line {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.46) !important;
+  transform: none !important;
+  transition: color 0.25s ease, opacity 0.25s ease !important;
+}
+
+.lyric-line.past {
+  color: rgba(23, 24, 28, 0.34) !important;
+}
+
+.lyric-line.active {
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+  color: #111216 !important;
+  transform: none !important;
+}
+
+/* 3. Library & Queue Drawer: crisp opaque-glass background without backdrop-filter subpixel blur */
+#drawer-panel {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(23, 24, 28, 0.16) !important;
+  transform: none !important;
+}
+
+#drawer-title,
+.crate-btn,
+.crate-name,
+.crate-sub,
+.q-section-label,
+.drawer-song,
+.drawer-artist {
+  color: #17181c !important;
+  -webkit-font-smoothing: subpixel-antialiased !important;
+}
+
+.crate-btn:hover {
+  color: #ffffff !important;
+}
+
+.crate-sub,
+.q-section-label,
+.drawer-artist {
+  opacity: 0.72 !important;
+}
+
+/* 4. Top Clock, Nav Pills, Player Card & Shelf Spines */
+.clock-time {
+  font-weight: 700 !important;
+  color: #17181c !important;
+}
+
+.clock-date {
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.74) !important;
+}
+
+.brand-sub {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.72) !important;
+}
+
+#player-card {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.pc-artist,
+.pc-time {
+  color: rgba(23, 24, 28, 0.74) !important;
+  font-weight: 600 !important;
+}
+
+.spine {
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+}
+/* === Vibrant Album Room Wash === */
+body.has-active-track #room-color-wash {
+  opacity: 1 !important;
+  mix-blend-mode: multiply !important;
+  background:
+    radial-gradient(circle at 46% 36%, rgba(var(--accent-rgb), 0.42) 0%, rgba(var(--ambient-rgb), 0.28) 52%, rgba(var(--ambient-rgb), 0.48) 100%) !important;
+}
+
+body.has-active-track #wall-ambient-wash {
+  opacity: 1 !important;
+  background:
+    radial-gradient(ellipse 68% 62% at 48% 36%, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--ambient-rgb), 0.14) 58%, transparent 100%) !important;
+  transition: background 1.1s var(--ease-main), opacity 1.1s var(--ease-main);
+}
+/* === Left Wall Architectural Upgrade (Minimalist Gallery Plaque) === */
+#left-wall-plaque {
+  top: 98px !important;
+  width: 172px !important;
+}
+
+.lwp-section-tag {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(23, 24, 28, 0.56);
+  margin: 2px 0 6px;
+}
+
+.lwp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+.lwp-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lwp-recent-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  color: #17181c;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  width: 100%;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.lwp-recent-item:hover {
+  opacity: 0.65;
+  transform: translateX(2px);
+}
+
+.lwp-recent-num {
+  font-size: 7.5px;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.lwp-recent-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lwp-recent-empty {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  color: rgba(23, 24, 28, 0.45);
+}
+
+/* === Fast Smooth Image & Carousel Polish === */
+.cover-item img,
+.sleeve-front img,
+.pc-art img,
+.drawer-row img {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#cover-track {
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.spine {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s ease,
+    background-color 0.35s ease !important;
+}
+
+.spine:hover {
+  transform: translateY(-10px) !important;
+}
+/* === Shelf Containment, Spine Alignment & Plaque Balance === */
+#shelf-ledge {
+  width: 720px !important;
+  max-width: 720px !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  scrollbar-width: none !important;
+  align-items: flex-end !important;
+  padding-right: 12px !important;
+  mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+}
+
+#shelf-ledge::-webkit-scrollbar {
+  display: none;
+}
+
+#shelf-ledge .spine {
+  flex: 0 0 17.4px !important;
+  align-self: flex-end !important;
+  transform-origin: bottom center !important;
+}
+
+#shelf-ledge .spine.pulled {
+  transform: translateY(-14px) !important;
+}
+
+#pc-album,
+#pc-track {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 155px !important;
+}
+
+#lwp-mood-count:empty {
+  display: none !important;
+}
+/* === Left Wall Plaque: Exact Architectural Pillar Alignment & Uniform Spacing === */
+#left-wall-plaque {
+  top: 96px !important;
+  left: 34px !important;
+  width: 136px !important;
+  max-width: 136px !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+#left-wall-plaque .lwp-kicker {
+  margin: 0 0 8px 0 !important;
+}
+
+#left-wall-plaque .lwp-rule {
+  width: 100% !important;
+  margin: 10px 0 !important;
+  height: 1px !important;
+  background: rgba(23, 24, 28, 0.14) !important;
+}
+
+#left-wall-plaque .lwp-meter {
+  width: 100% !important;
+  margin: 0 0 10px 0 !important;
+  justify-content: space-between !important;
+}
+
+#left-wall-plaque .lwp-specs {
+  width: 100% !important;
+  margin: 0 !important;
+  gap: 4px !important;
+}
+
+#left-wall-plaque .lwp-section-tag {
+  margin: 0 0 7px 0 !important;
+  line-height: 1 !important;
+}
+
+#left-wall-plaque .lwp-moods {
+  width: 100% !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#left-wall-plaque .lwp-mood {
+  padding: 3.5px 7px !important;
+  font-size: 7.5px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-mood-status {
+  margin: 6px 0 0 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  line-height: 1.2 !important;
+}
+
+#left-wall-plaque .lwp-mood-status:empty {
+  display: none !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-actions {
+  width: 100% !important;
+  display: flex !important;
+  gap: 5px !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-recent {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-recent-item {
+  width: 100% !important;
+  padding: 1px 0 !important;
+}
+/* === Unclipped Floating Spine Tooltip (Hover + Tap/Focus) === */
+#spine-floating-tip {
+  position: absolute;
+  top: 540px;
+  left: 500px;
+  transform: translate(-50%, -100%) translateY(4px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #17181c;
+  color: #f6f3ec;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 9999 !important;
+  white-space: nowrap;
+  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#spine-floating-tip.visible {
+  opacity: 1;
+  transform: translate(-50%, -100%) translateY(0);
+}
+
+#spine-floating-tip .sft-title {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+#spine-floating-tip .sft-artist {
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 9.5px;
+  font-weight: 500;
+  opacity: 0.74;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+/* === Clean White Room on Startup / Idle; Ambient Tint Only When Playing/Pulled === */
+:root {
+  --ambient-rgb: 247, 246, 244;
+  --accent-rgb: 23, 24, 28;
+}
+
+body:not(.has-active-track) {
+  --ambient-rgb: 247, 246, 244 !important;
+}
+/* === Audited Shelf Books, Cover Bleed Fix & Tonearm Geometry === */
+#cover-row-stage.hidden-out {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#shelf-ledge {
+  top: 538px !important;
+  height: 131px !important;
+  padding-top: 18px !important;
+  padding-bottom: 0 !important;
+  width: 720px !important;
+  max-width: 720px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 1px !important;
+  mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+}
+
+#shelf-ledge .spine {
+  flex: 0 0 17.4px !important;
+  margin: 0 !important;
+  align-self: flex-end !important;
+  vertical-align: bottom !important;
+  transform-origin: bottom center !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease !important;
+}
+
+#shelf-ledge .spine:hover,
+#shelf-ledge .spine:focus-visible {
+  transform: translateY(-10px) rotate(0deg) !important;
+  z-index: 40 !important;
+}
+
+#shelf-ledge .spine.pulled {
+  transform: translateY(-16px) rotate(0deg) !important;
+  filter: brightness(0.82) !important;
+  z-index: 35 !important;
+}
+
+#tonearm {
+  top: 108px !important;
+  margin-left: 144px !important;
+  width: 44px !important;
+  height: 176px !important;
+  z-index: 48 !important;
+}
+
+#arm-rod-wrap {
+  top: 11px !important;
+  right: 16px !important;
+  width: 2px !important;
+  height: 152px !important;
+  transform-origin: top center !important;
+  transform: rotate(var(--arm-angle, -14deg)) !important;
+}
+
+.arm-rod {
+  width: 2px !important;
+  height: 152px !important;
+}
+#left-wall-plaque .lwp-recent-item {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#left-wall-plaque .lwp-recent-title {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#shelf-ledge {
+  overflow-y: hidden !important;
+}
+/* === Veyraq Minimal Editorial Polish === */
+#btn-flip-sleeve {
+  top: 368px !important;
+  left: 50% !important;
+  margin-left: -160px !important;
+  height: 20px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(23, 24, 28, 0.16) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #17181c !important;
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 7.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  box-shadow: 0 6px 16px rgba(23, 24, 28, 0.1) !important;
+}
+
+#player-card {
+  border-radius: 12px !important;
+  border: 1px solid rgba(23, 24, 28, 0.12) !important;
+  border-left: 2.5px solid var(--accent) !important;
+  box-shadow: 0 14px 28px -12px rgba(23, 24, 28, 0.16) !important;
+}
+
+#left-wall-plaque .lwp-recent-item {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#left-wall-plaque .lwp-recent-title {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#shelf-ledge {
+  overflow-y: hidden !important;
+}
+/* === Veyraq Minimal Top Strip Polish === */
+#room-bg {
+  object-position: center top;
+}
+
+#room-color-wash {
+  background:
+    radial-gradient(circle at 46% 36%, rgba(var(--accent-rgb), 0.28) 0%, rgba(var(--ambient-rgb), 0.18) 54%, rgba(var(--ambient-rgb), 0.34) 100%) !important;
+}
+
+body.has-active-track #room-color-wash {
+  opacity: 0.72 !important;
+}
+/* === Veyraq Minimal About & Update Panel === */
+#about-panel {
+  position: absolute;
+  top: 84px;
+  right: 28px;
+  width: 264px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(23, 24, 28, 0.14);
+  box-shadow: 0 18px 36px -14px rgba(23, 24, 28, 0.22);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.28s var(--ease-main), transform 0.28s var(--ease-main);
+  pointer-events: none;
+  z-index: 54;
+}
+
+#about-panel.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.about-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.about-brand {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.about-maker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.about-rule {
+  height: 1px;
+  background: rgba(23, 24, 28, 0.1);
+  margin: 2px 0;
+}
+
+.about-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.about-meta-row span:last-child {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.about-update-btn {
+  margin-top: 4px;
+  width: 100%;
+  padding: 6px 10px;
+}
+/* === Veyraq 3D Console Plaque & Green Deck LED === */
+#turntable-deck-fx {
+  left: 1326px !important;
+  top: 520px !important;
+  width: 18px !important;
+  height: 18px !important;
+  z-index: 42 !important;
+}
+
+.deck-led {
+  width: 5px !important;
+  height: 5px !important;
+  background: rgba(23, 24, 28, 0.24) !important;
+}
+
+body.audio-playing .deck-led {
+  background: #22c55e !important;
+  box-shadow: 0 0 10px 3px rgba(34, 197, 94, 0.85) !important;
+}
+
+#console-3d-plaque {
+  appearance: none;
+  position: absolute;
+  left: 1352px;
+  top: 598px;
+  width: 128px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(23, 24, 28, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+  transform: perspective(900px) rotateY(-12deg) skewY(1.2deg);
+  transform-origin: left center;
+  box-shadow:
+    0 10px 22px -10px rgba(23, 24, 28, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition: transform 0.25s var(--ease-spring), background-color 0.25s var(--ease-main), border-color 0.25s var(--ease-main);
+  z-index: 41;
+}
+
+#console-3d-plaque:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(23, 24, 28, 0.26);
+  transform: perspective(900px) rotateY(-12deg) skewY(1.2deg) translateY(-2px);
+}
+
+.c3d-kicker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.c3d-maker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+/* === Veyraq 3D About Plaque & About Page === */
+#turntable-deck-fx {
+  left: 1326px !important;
+  top: 520px !important;
+  width: 18px !important;
+  height: 18px !important;
+  z-index: 44 !important;
+}
+
+.deck-led {
+  width: 5px !important;
+  height: 5px !important;
+  background: rgba(23, 24, 28, 0.24) !important;
+}
+
+body.audio-playing .deck-led {
+  background: #22c55e !important;
+  box-shadow: 0 0 10px 3px rgba(34, 197, 94, 0.9) !important;
+}
+
+#console-3d-plaque {
+  appearance: none;
+  position: absolute;
+  left: 1350px;
+  top: 594px;
+  width: 132px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 24, 28, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+  transform: perspective(900px) rotateY(-12deg) skewY(1.2deg);
+  transform-origin: left center;
+  box-shadow:
+    0 12px 24px -10px rgba(23, 24, 28, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: transform 0.25s var(--ease-spring), background-color 0.25s var(--ease-main), border-color 0.25s var(--ease-main);
+  z-index: 43;
+}
+
+#console-3d-plaque:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(23, 24, 28, 0.28);
+  transform: perspective(900px) rotateY(-12deg) skewY(1.2deg) translateY(-2px);
+}
+
+.c3d-tag {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.c3d-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.c3d-sub {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+#about-page-overlay {
+  position: absolute;
+  inset: 74px 28px 24px 28px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(247, 246, 244, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  z-index: 56;
+}
+
+#about-page-overlay.open {
+  display: flex;
+}
+
+.ap-card {
+  width: 540px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(23, 24, 28, 0.14);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 22px 48px -18px rgba(23, 24, 28, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ap-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ap-kicker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.ap-heading {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.ap-maker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-top: 3px;
+}
+
+.ap-rule {
+  height: 1px;
+  background: rgba(23, 24, 28, 0.1);
+}
+
+.ap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+
+.ap-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(23, 24, 28, 0.03);
+  border: 1px solid rgba(23, 24, 28, 0.07);
+}
+
+.ap-label {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.ap-val {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ap-notes {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(23, 24, 28, 0.78);
+}
+
+.ap-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ap-feedback {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+/* === Veyraq Fit 3D Plaque On Console Box === */
+#console-3d-plaque {
+  left: 1368px !important;
+  top: 604px !important;
+  width: 112px !important;
+  padding: 7px 9px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(23, 24, 28, 0.12) !important;
+  background: rgba(242, 241, 239, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  transform: perspective(1100px) rotateY(-14deg) skewY(1.4deg) !important;
+}
+
+#console-3d-plaque:hover {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(23, 24, 28, 0.24) !important;
+  transform: perspective(1100px) rotateY(-14deg) skewY(1.4deg) !important;
+}
+/* === Pure Minimal 3D Text On Console Box (No Box Border/Card) === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1372px !important;
+  top: 604px !important;
+  width: auto !important;
+  padding: 2px 4px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  cursor: pointer !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) !important;
+  transform-origin: left center !important;
+  transition: transform 0.22s var(--ease-spring), opacity 0.22s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 0.72 !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) translateY(-1px) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  color: rgba(23, 24, 28, 0.86) !important;
+  line-height: 1.1 !important;
+}
+
+#console-3d-plaque .c3d-by {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 7px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: rgba(23, 24, 28, 0.56) !important;
+  line-height: 1.1 !important;
+}
+/* === Single-Box 3D "ABOUT" Placement === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1316px !important;
+  top: 592px !important;
+  width: 62px !important;
+  padding: 2px 2px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  cursor: pointer !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) !important;
+  transform-origin: left center !important;
+  transition: transform 0.22s var(--ease-spring), opacity 0.22s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 0.72 !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) translateY(-1px) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  color: rgba(23, 24, 28, 0.88) !important;
+  line-height: 1.15 !important;
+}
+
+#console-3d-plaque .c3d-by {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 6.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  color: rgba(23, 24, 28, 0.58) !important;
+  line-height: 1.15 !important;
+}
+/* === Clean Minimal 3D "ABOUT" Text On Console Box === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1320px !important;
+  top: 598px !important;
+  width: auto !important;
+  padding: 2px 4px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) !important;
+  transform-origin: left center !important;
+  transition: transform 0.2s var(--ease-spring), opacity 0.2s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 0.68 !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) translateY(-1px) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.18em !important;
+  color: rgba(23, 24, 28, 0.86) !important;
+  line-height: 1 !important;
+}
+/* === Centered Larger 3D "ABOUT" On Console Box === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1334px !important;
+  top: 598px !important;
+  width: auto !important;
+  padding: 4px 8px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transform: perspective(780px) rotateY(-18deg) skewY(2deg) translateZ(10px) !important;
+  transform-origin: center center !important;
+  transition: transform 0.24s var(--ease-spring), opacity 0.22s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 0.78 !important;
+  transform: perspective(780px) rotateY(-18deg) skewY(2deg) translateZ(16px) translateY(-2px) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  display: block !important;
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.22em !important;
+  color: rgba(23, 24, 28, 0.9) !important;
+  text-shadow:
+    1px 1px 0 rgba(255, 255, 255, 0.85),
+    2px 3px 6px rgba(23, 24, 28, 0.24) !important;
+  line-height: 1 !important;
+}
+/* === Clean Engraved Minimal "ABOUT" On Console Door (No Drop Shadow) === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1322px !important;
+  top: 564px !important;
+  width: auto !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transform: perspective(1200px) rotateY(-12deg) skewY(1.1deg) !important;
+  transform-origin: top left !important;
+  transition: opacity 0.2s var(--ease-main), color 0.2s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: perspective(1200px) rotateY(-12deg) skewY(1.1deg) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  display: block !important;
+  font-family: "Manrope", "Segoe UI", sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.24em !important;
+  color: rgba(23, 24, 28, 0.44) !important;
+  text-shadow: none !important;
+  line-height: 1 !important;
+  transition: color 0.2s var(--ease-main) !important;
+}
+
+#console-3d-plaque:hover .c3d-main {
+  color: rgba(23, 24, 28, 0.88) !important;
+}
+/* Minimal Luxury Typography & Micro-Hierarchy Polish */
+.tb-artist {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(23, 24, 28, 0.56);
+}
+
+.tb-title {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  color: rgba(23, 24, 28, 0.95);
+}
+
+.tb-meta {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(23, 24, 28, 0.48);
+}
+
+.pc-album {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: rgba(23, 24, 28, 0.94);
+}
+
+.pc-track {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 500;
+  color: rgba(23, 24, 28, 0.62);
+}
+
+.pc-time,
+.clock-time {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+/* Minimal Luxury Player Card & Right-Wall Lyrics Surface Polish */
+#player-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(23, 24, 28, 0.10);
+  border-left: 2.5px solid var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 14px 28px -14px rgba(23, 24, 28, 0.14);
+}
+
+.rwl-header {
+  border-bottom: 1px solid rgba(23, 24, 28, 0.08);
+}
+
+.lyric-line {
+  color: rgba(23, 24, 28, 0.40);
+}
+
+.lyric-line.past {
+  color: rgba(23, 24, 28, 0.28);
+}
+
+.lyric-line.active {
+  color: rgba(23, 24, 28, 0.96);
+}
+/* Minimal Luxury Left Wall & Shelf Spine Craft */
+#left-wall-plaque .lwp-rule {
+  background: rgba(23, 24, 28, 0.09);
+}
+
+#left-wall-plaque .lwp-mood {
+  border-color: rgba(23, 24, 28, 0.14);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+#left-wall-plaque .lwp-recent-item:hover {
+  opacity: 0.72;
+}
+
+.spine:focus-visible {
+  outline: 1.5px solid rgba(23, 24, 28, 0.7);
+  outline-offset: 2px;
+}
+/* Keep Outer Viewport & Side Strip Clean Neutral Without Pink/Album Edge Tint */
+html,
+body,
+#viewport {
+  background: rgb(247, 246, 244) !important;
+}
+
+#room-color-wash {
+  opacity: 0 !important;
+}
+/* Seamless Room Backdrop Across Viewport Edges Without Awkward Side Gap */
+html,
+body,
+#viewport {
+  background: #ececef !important;
+}
+
+/* Restore Centered Room Scene & Eliminate Subpixel Right-Edge Line */
+html,
+body,
+#viewport {
+  background: #ececef !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+#canvas {
+  transform: none !important;
+  transform-origin: top left !important;
+  left: revert !important;
+  top: revert !important;
+  width: 1600px !important;
+  height: 893px !important;
+  overflow: visible !important;
+}
+
+#room-bg {
+  left: -2px !important;
+  top: -2px !important;
+  width: 1604px !important;
+  height: 897px !important;
+  object-fit: cover !important;
+  background: #ececef !important;
+}
+/* Reliable Seek Bar Hit Target & Z-Index Above Shelf */
+#player-card {
+  z-index: 48 !important;
+}
+
+#pc-bar {
+  height: 14px !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+}
+
+#pc-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.14);
+}
+
+#pc-bar-fill {
+  position: relative !important;
+  z-index: 1 !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+}
+/* Borderless Transparent Waveform Mini Player (Nothing / Braun Aesthetic) */
+#player-card {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-left: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 266px !important;
+  bottom: 98px !important;
+  right: 34px !important;
+  gap: 10px !important;
+}
+
+#player-card .pc-progress-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#player-card .pc-time {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #17181c !important;
+  min-width: 28px !important;
+}
+
+#player-card .pc-time:last-child {
+  text-align: right !important;
+}
+
+#player-card #pc-bar {
+  flex: 1 !important;
+  height: 22px !important;
+  background: transparent !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+}
+
+#player-card #pc-bar::before,
+#player-card #pc-bar-fill {
+  display: none !important;
+}
+
+.pc-waveform {
+  width: 100%;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5px;
+  pointer-events: none;
+}
+
+.wf-bar {
+  flex: 1;
+  max-width: 2px;
+  min-height: 4px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.24);
+  transition: background-color 0.14s ease, transform 0.2s ease;
+}
+
+.wf-bar.played {
+  background: #17181c;
+}
+
+#player-card #pc-bar:hover .wf-bar.played {
+  transform: scaleY(1.12);
+}
+
+#player-card .pc-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 0 8px !important;
+}
+
+#player-card .ctrl-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  color: #17181c !important;
+  background: transparent !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.18s ease !important;
+}
+
+#player-card .ctrl-btn:hover {
+  background: rgba(23, 24, 28, 0.08) !important;
+  transform: scale(1.06);
+}
+
+#player-card .ctrl-btn.active {
+  color: var(--accent) !important;
+}
+
+#player-card .ctrl-btn.pc-play-hero {
+  width: 38px !important;
+  height: 38px !important;
+  background: #17181c !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -6px rgba(23, 24, 28, 0.45) !important;
+}
+
+#player-card .ctrl-btn.pc-play-hero:hover {
+  background: #000000 !important;
+  transform: scale(1.07) !important;
+}
+#pc-thumb { display: none !important; }
+#player-card { bottom: 92px !important; }
+
+/* Engraved Console ABOUT Overlay Complete Sheet Styles */
+#about-page-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 95 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(23, 24, 28, 0.28) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+#about-page-overlay.open {
+  display: flex !important;
+}
+
+.ap-sheet {
+  width: 720px;
+  max-height: 760px;
+  background: rgba(248, 248, 250, 0.96);
+  border: 1px solid rgba(23, 24, 28, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 32px 80px -16px rgba(23, 24, 28, 0.32);
+  padding: 28px 32px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #17181c;
+}
+
+.ap-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.1);
+  padding-bottom: 14px;
+}
+
+.ap-kicker {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(23, 24, 28, 0.56);
+}
+
+.ap-title {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #17181c;
+}
+
+.ap-close-btn {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 24, 28, 0.16);
+  background: #ffffff;
+  color: #17181c;
+  cursor: pointer;
+}
+
+.ap-close-btn:hover {
+  background: #17181c;
+  color: #ffffff;
+}
+
+.ap-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ap-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ap-sec-label {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(23, 24, 28, 0.52);
+}
+
+.ap-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(23, 24, 28, 0.86);
+}
+
+.ap-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(23, 24, 28, 0.82);
+}
+
+.ap-update-box {
+  background: rgba(23, 24, 28, 0.04);
+  border: 1px solid rgba(23, 24, 28, 0.09);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.ap-update-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ap-ver-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+.ap-badge {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.09);
+  color: #17181c;
+}
+
+.ap-feedback {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: rgba(23, 24, 28, 0.65);
+}
+
+.ap-update-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ap-btn-primary {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #17181c;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.ap-btn-primary:hover {
+  background: #000000;
+}
+
+.ap-btn-secondary {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 24, 28, 0.18);
+  background: #ffffff;
+  color: #17181c;
+  text-decoration: none;
+}
+
+.ap-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(23, 24, 28, 0.1);
+  padding-top: 12px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: rgba(23, 24, 28, 0.55);
+}
+#console-3d-plaque {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 60 !important;
+}
+/* === Veyraq 60/120fps Tactile Spring Motion & Smoothness System === */
+:root {
+  --ease-spring-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 1. Smooth ABOUT Overlay & Sheet Entrance/Exit */
+#about-page-overlay {
+  display: flex !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition:
+    opacity 0.28s var(--ease-spring-ui),
+    visibility 0.28s linear,
+    backdrop-filter 0.28s var(--ease-spring-ui) !important;
+}
+
+#about-page-overlay.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+#about-page-overlay .ap-sheet {
+  opacity: 0;
+  transform: translateY(14px) scale(0.972);
+  will-change: transform, opacity;
+  transition:
+    transform 0.36s var(--ease-spring-ui),
+    opacity 0.28s var(--ease-spring-ui);
+}
+
+#about-page-overlay.open .ap-sheet {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 2. Tactile Vinyl & Turntable Micro-Physics */
+#vinyl-disc {
+  will-change: transform, opacity;
+  transition:
+    transform 0.85s var(--ease-spring-ui),
+    opacity 0.38s var(--ease-spring-ui),
+    box-shadow 0.45s var(--ease-spring-ui) !important;
+}
+
+#vinyl-disc.out:hover {
+  transform: translateX(134px);
+}
+
+#vinyl-spin-layer {
+  will-change: transform;
+}
+
+#arm-rod-wrap {
+  will-change: transform;
+  transition: transform 0.95s var(--ease-spring-ui) !important;
+}
+
+#active-sleeve {
+  will-change: transform, opacity, box-shadow;
+  transition:
+    transform 0.55s var(--ease-spring-ui),
+    opacity 0.4s var(--ease-spring-ui),
+    box-shadow 0.6s var(--ease-spring-ui) !important;
+}
+
+#active-sleeve:hover {
+  transform: translateY(-2px);
+}
+
+/* 3. Vinyl Shelf Spines Tactile Spring Lift */
+#shelf-ledge .spine,
+.spine {
+  will-change: transform;
+  transition:
+    transform 0.34s var(--ease-spring-ui),
+    box-shadow 0.34s var(--ease-spring-ui),
+    filter 0.28s var(--ease-spring-ui) !important;
+}
+
+#shelf-ledge .spine:hover,
+.spine:hover {
+  transform: translateY(-11px) rotate(-1.4deg) scale(1.03);
+  box-shadow: 0 14px 24px -8px rgba(23, 24, 28, 0.38);
+  z-index: 12;
+}
+
+#shelf-ledge .spine:active,
+.spine:active {
+  transform: translateY(-5px) scale(0.98);
+  transition-duration: 0.12s !important;
+}
+
+/* 4. Synced Lyrics Smooth Glide & Focus */
+#lyrics-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 12px 84px 2px;
+  scroll-behavior: auto;
+  contain: layout style;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+}
+
+#lyrics-scroll::-webkit-scrollbar {
+  width: 0px;
+}
+
+.lyric-line {
+  --line-opacity: 0.30;
+  --line-scale: 0.96;
+  --line-y: 0px;
+  --stagger: 0ms;
+  width: 100%;
+  font-size: 15.5px;
+  font-weight: 760;
+  line-height: 1.36;
+  letter-spacing: -0.022em;
+  color: rgba(23, 24, 28, 0.30);
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  transform-origin: left center;
+  transform: translate3d(0, var(--line-y), 0) scale(var(--line-scale));
+  opacity: var(--line-opacity);
+  cursor: pointer;
+  user-select: none;
+  will-change: transform, opacity;
+  transition:
+    transform 0.72s cubic-bezier(0.19, 1.12, 0.32, 1) var(--stagger),
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger),
+    color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lyric-line.past {
+  --line-opacity: 0.22;
+  --line-scale: 0.952;
+  color: rgba(23, 24, 28, 0.22);
+}
+
+#lyrics-scroll.user-browsing .lyric-line,
+.lyric-line:hover {
+  --line-opacity: 0.90 !important;
+  --line-scale: 1 !important;
+  --line-y: 0px !important;
+  color: rgba(23, 24, 28, 0.90);
+  transition-delay: 0ms !important;
+}
+
+.lyric-line:active {
+  transform: translate3d(0, 0, 0) scale(0.955) !important;
+  transition-duration: 0.12s !important;
+}
+
+.lyric-line.active {
+  --line-opacity: 1;
+  --line-scale: 1.045;
+  font-weight: 850;
+  letter-spacing: -0.028em;
+  color: rgba(23, 24, 28, 0.34);
+}
+
+/* Word-by-word Apple Music Pro-Motion lift & illumination */
+.lw {
+  display: inline-block;
+  transform: translate3d(0, 0, 0) scale(1);
+  color: inherit;
+  transition:
+    transform 0.46s cubic-bezier(0.19, 1.18, 0.32, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.36s ease;
+  will-change: transform, color;
+}
+
+.lyric-line.past .lw {
+  color: rgba(23, 24, 28, 0.22);
+}
+
+.lyric-line.active .lw.sung {
+  color: var(--ink);
+  transform: translate3d(0, -1.35px, 0) scale(1.018);
+  text-shadow: 0 6px 18px rgba(23, 24, 28, 0.09);
+}
+
+.lyric-line.active .lw.singing {
+  color: var(--ink);
+  transform: translate3d(0, -2.1px, 0) scale(1.032);
+  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.13);
+}
+
+/* Apple Music Instrumental Interlude Breathing Dots */
+.lyric-interlude {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.5px;
+  height: 18px;
+  padding: 2px 0;
+  opacity: 0.35;
+  transform: scale(0.92);
+  transform-origin: left center;
+  transition: opacity 0.55s cubic-bezier(0.19, 1.12, 0.32, 1), transform 0.65s cubic-bezier(0.19, 1.12, 0.32, 1);
+}
+
+.lyric-interlude.active {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.lyric-interlude span {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: appleDotBreath 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.lyric-interlude span:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.lyric-interlude span:nth-child(3) {
+  animation-delay: 0.44s;
+}
+
+@keyframes appleDotBreath {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.76);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(0, -2.8px, 0) scale(1.16);
+    opacity: 1;
+  }
+}
+
+/* 5. Responsive Tactile Button & Waveform Feedback */
+.toggle-btn,
+.pc-btn,
+.ap-close-btn,
+.ap-btn-primary,
+.ap-btn-secondary,
+#console-3d-plaque,
+#btn-flip,
+.rwl-nudge button,
+.lwp-btn {
+  transition:
+    transform 0.22s var(--ease-spring-ui),
+    background-color 0.22s var(--ease-spring-ui),
+    color 0.22s var(--ease-spring-ui),
+    border-color 0.22s var(--ease-spring-ui),
+    box-shadow 0.22s var(--ease-spring-ui),
+    opacity 0.22s var(--ease-spring-ui) !important;
+}
+
+.toggle-btn:active,
+.pc-btn:active,
+.ap-close-btn:active,
+.ap-btn-primary:active,
+#console-3d-plaque:active,
+#btn-flip:active,
+.rwl-nudge button:active,
+.lwp-btn:active {
+  transform: scale(0.93) !important;
+  transition-duration: 0.09s !important;
+}
+
+#console-3d-plaque:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(23, 24, 28, 0.24);
+}
+
+.wf-bar {
+  will-change: transform, background-color;
+  transition:
+    transform 0.26s var(--ease-spring-ui),
+    background-color 0.24s var(--ease-spring-ui),
+    opacity 0.24s var(--ease-spring-ui) !important;
+}
+
+#pc-bar:hover .wf-bar.played {
+  transform: scaleY(1.14);
+}
+
+/* 6. Status Banner & Drawer Smooth Slide */
+#status-banner {
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 0.28s var(--ease-spring-ui),
+    transform 0.32s var(--ease-spring-ui) !important;
+}
+
+#status-banner.show,
+#status-banner[style*="opacity: 1"] {
+  transform: translate(-50%, 0);
+}
+
+/* Respect Windows Reduced Motion Setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* === Swiss Archival Sound Zine ABOUT Styling === */
+#about-page-overlay .ap-sheet.ap-zine {
+  position: relative;
+  width: 560px;
+  max-height: 810px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.65), transparent 60%),
+    linear-gradient(180deg, #f5f3ee 0%, #ebe8e0 100%);
+  border: 1px solid rgba(23, 24, 28, 0.22);
+  border-radius: 4px;
+  box-shadow:
+    0 34px 80px -18px rgba(18, 19, 22, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  padding: 24px 28px 20px;
+  gap: 16px;
+  overflow: hidden;
+  color: #16171a;
+}
+
+.ap-zine-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.16);
+  padding-bottom: 10px;
+}
+
+.ap-zine-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(22, 23, 26, 0.6);
+}
+
+.ap-zine .ap-close-btn {
+  border-radius: 2px;
+  border: 1px solid rgba(22, 23, 26, 0.28);
+  background: transparent;
+  font-size: 9px;
+  padding: 5px 10px;
+}
+
+.ap-zine-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.ap-zine-title {
+  margin: 0;
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #141518;
+}
+
+.ap-zine-sub {
+  margin-top: 3px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(22, 23, 26, 0.58);
+}
+
+.ap-zine-visual-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 186px 1fr;
+  gap: 18px;
+  align-items: stretch;
+  text-align: left;
+}
+
+.ap-turntable-plate {
+  position: relative;
+  width: 186px;
+  height: 186px;
+  background: linear-gradient(145deg, #d7d5cf 0%, #c4c2bc 100%);
+  border: 1px solid rgba(22, 23, 26, 0.2);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.ap-platter-ring {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2b30 0%, #151619 64%, #0f1012 100%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+  display: grid;
+  place-items: center;
+  animation: spinDisc 9s linear infinite;
+}
+
+.ap-platter-grooves {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 12px rgba(255, 255, 255, 0.03),
+    inset 0 0 0 24px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 34px rgba(255, 255, 255, 0.04);
+}
+
+.ap-platter-spindle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e9e7e1;
+  border: 4px solid #151619;
+}
+
+.ap-zine-arm {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.ap-zine-pivot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f7f6f2, #9e9c96);
+  border: 1px solid rgba(22, 23, 26, 0.45);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+}
+
+.ap-zine-rod {
+  width: 72px;
+  height: 5px;
+  margin-left: -2px;
+  background: linear-gradient(180deg, #faf9f6 0%, #a5a39d 100%);
+  border-top: 1px solid rgba(22, 23, 26, 0.3);
+  border-bottom: 1px solid rgba(22, 23, 26, 0.35);
+}
+
+.ap-zine-head {
+  width: 14px;
+  height: 9px;
+  background: #17181c;
+  border-radius: 1px;
+}
+
+.ap-zine-specs {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-top: 1px solid rgba(22, 23, 26, 0.18);
+  border-bottom: 1px solid rgba(22, 23, 26, 0.18);
+  padding: 10px 0;
+}
+
+.ap-spec-tag {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: right;
+  color: #16171a;
+  margin-bottom: 6px;
+}
+
+.ap-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px dashed rgba(22, 23, 26, 0.14);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+}
+
+.ap-spec-row span {
+  color: rgba(22, 23, 26, 0.55);
+  letter-spacing: 0.1em;
+}
+
+.ap-spec-row strong {
+  color: #16171a;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ap-zine-columns {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  align-items: stretch;
+  z-index: 2;
+}
+
+.ap-zine-col .ap-text {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(22, 23, 26, 0.82);
+}
+
+.ap-cassette-card {
+  background: #f8f7f3;
+  border: 1px solid rgba(22, 23, 26, 0.22);
+  border-radius: 3px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.ap-cassette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #e05a2b;
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 2px;
+}
+
+.ap-cassette-code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.ap-cassette-head .ap-badge {
+  background: rgba(22, 23, 26, 0.86);
+  color: #ffffff;
+  border-radius: 2px;
+  font-size: 8px;
+  padding: 2px 6px;
+}
+
+.ap-cassette-title {
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #16171a;
+}
+
+.ap-cassette-sub {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: rgba(22, 23, 26, 0.56);
+}
+
+.ap-cassette-card .ap-feedback {
+  font-size: 10px;
+  line-height: 1.4;
+  margin-top: 0;
+}
+
+.ap-cassette-card .ap-update-actions {
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.ap-cassette-card .ap-btn-primary,
+.ap-cassette-card .ap-btn-secondary {
+  border-radius: 2px;
+  font-size: 8.5px;
+  padding: 7px 10px;
+}
+
+.ap-zine-watermark {
+  position: absolute;
+  left: 24px;
+  bottom: 34px;
+  font-family: "Manrope", sans-serif;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(22, 23, 26, 0.08);
+  pointer-events: none;
+  user-select: none;
+}
+
+.ap-zine .ap-footer {
+  border-top: 1px solid rgba(22, 23, 26, 0.16);
+  padding-top: 10px;
+  font-size: 8.5px;
+  z-index: 2;
+}
+/* === Museum-Grade Swiss Archival Zine Refinements === */
+#about-page-overlay .ap-sheet.ap-zine {
+  width: 580px;
+  max-height: 825px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.72), transparent 58%),
+    linear-gradient(180deg, #f5f3ed 0%, #eae6dd 100%);
+  border: 1px solid rgba(20, 21, 24, 0.24);
+  border-radius: 3px;
+  padding: 22px 26px 18px;
+  gap: 15px;
+}
+
+.ap-paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.038;
+  background-image: radial-gradient(#141518 0.75px, transparent 0.75px);
+  background-size: 6px 6px;
+}
+
+.ap-zine-title {
+  font-size: 19.5px;
+  letter-spacing: -0.025em;
+}
+
+.ap-zine-visual-row {
+  grid-template-columns: 192px 1fr;
+  gap: 20px;
+}
+
+.ap-turntable-plate {
+  width: 192px;
+  height: 192px;
+  background:
+    radial-gradient(circle at 28% 24%, #e2e0da 0%, #cbc9c2 58%, #bab8b0 100%);
+  border: 1px solid rgba(20, 21, 24, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 8px 20px -10px rgba(20, 21, 24, 0.28);
+  cursor: pointer;
+}
+
+.ap-deck-screw {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(20, 21, 24, 0.28);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.ap-deck-screw.tl { top: 7px; left: 7px; }
+.ap-deck-screw.tr { top: 7px; right: 7px; }
+.ap-deck-screw.bl { bottom: 7px; left: 7px; }
+.ap-deck-screw.br { bottom: 7px; right: 7px; }
+
+.ap-platter-ring {
+  width: 156px;
+  height: 156px;
+  background: radial-gradient(circle, #24252a 0%, #131417 68%, #0b0c0e 100%);
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.34),
+    0 0 0 2px rgba(255, 255, 255, 0.22);
+  animation: spinDisc 7.5s linear infinite;
+}
+
+.ap-turntable-plate.paused .ap-platter-ring {
+  animation-play-state: paused;
+}
+
+.ap-platter-sheen {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 35deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.14) 24deg,
+    transparent 52deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.11) 206deg,
+    transparent 236deg
+  );
+  pointer-events: none;
+}
+
+.ap-platter-grooves {
+  width: 122px;
+  height: 122px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 0 0 11px rgba(255, 255, 255, 0.03),
+    inset 0 0 0 22px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 33px rgba(255, 255, 255, 0.04);
+}
+
+.ap-platter-label {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e05a2b;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 5.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.ap-platter-label small {
+  font-size: 4.5px;
+  opacity: 0.85;
+}
+
+.ap-platter-spindle {
+  width: 9px;
+  height: 9px;
+  background: #f5f3ed;
+  border: 2px solid #141518;
+  z-index: 2;
+}
+
+/* Realistic corner-mounted overhead tonearm tracking onto grooves */
+.ap-zine-arm {
+  left: 14px;
+  top: 22px;
+  transform: rotate(34deg);
+  transform-origin: 11px 11px;
+  transition: transform 0.65s var(--ease-spring-ui);
+}
+
+.ap-turntable-plate.paused .ap-zine-arm {
+  transform: rotate(8deg);
+}
+
+.ap-zine-pivot {
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #b4b2ac 65%, #7c7a74 100%);
+  border: 1px solid rgba(20, 21, 24, 0.5);
+}
+
+.ap-zine-rod {
+  width: 64px;
+  height: 3.5px;
+  margin-left: -3px;
+  background: linear-gradient(180deg, #ffffff 0%, #9b9993 100%);
+}
+
+.ap-zine-head {
+  width: 15px;
+  height: 8px;
+  background: #141518;
+  border-radius: 1px;
+  transform: rotate(12deg);
+}
+
+.ap-zine-specs {
+  padding: 6px 0;
+}
+
+.ap-spec-row {
+  padding: 4.5px 0;
+  font-size: 9px;
+}
+
+.ap-zine-columns {
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 18px;
+}
+
+.ap-editorial-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ap-zine-issue-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.ap-zine-watermark {
+  position: static;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  color: rgba(20, 21, 24, 0.11);
+}
+
+.ap-zine-stamp {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.35;
+  text-align: right;
+  color: rgba(20, 21, 24, 0.48);
+}
+
+.ap-cassette-card {
+  padding: 12px 14px;
+  gap: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.ap-cassette-window {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #1b1c20;
+  border-radius: 2px;
+  border: 1px solid rgba(20, 21, 24, 0.35);
+}
+
+.ap-reel {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.72);
+  background: radial-gradient(circle, #f5f3ed 0 3px, #2b2d33 4px 100%);
+  animation: spinDisc 6s linear infinite;
+}
+
+.ap-tape-bridge {
+  flex: 1;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.ap-cassette-sub {
+  font-size: 7.8px;
+  white-space: nowrap;
+}
