@@ -1595,13 +1595,12 @@ pullRecord = function(rec, triggerEnginePlay) {
     if (!rec) return;
 
     clearTimeout(hideTipTimer);
-    const wallRect = wallEl.getBoundingClientRect();
-    const btnRect = btn.getBoundingClientRect();
-    const scale = wallRect.width > 0 ? (1025 / wallRect.width) : 1;
-    const centerX = ((btnRect.left + btnRect.width / 2) - wallRect.left) * scale;
+    const centerX = shelfLedgeEl.offsetLeft + (btn.offsetLeft - shelfLedgeEl.scrollLeft) + (btn.offsetWidth / 2);
+    const bottomFromWall = (wallEl.offsetHeight - (shelfLedgeEl.offsetTop + btn.offsetTop + btn.offsetHeight)) + btn.offsetHeight + 8;
     const clampedX = Math.max(120, Math.min(905, centerX));
 
     tipEl.style.left = `${clampedX.toFixed(1)}px`;
+    tipEl.style.bottom = `${bottomFromWall.toFixed(1)}px`;
     tipEl.innerHTML =
       `<div class="sft-title">${escapeHtml(rec.title)}</div>` +
       `<div class="sft-artist">${escapeHtml(rec.artist)}</div>`;
