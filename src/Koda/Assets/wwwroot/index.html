@@ -189,49 +189,6 @@
           </div>
         </div>
 
-        <section id="about-page-overlay" aria-label="About Veyraq Music">
-          <div class="ap-card">
-            <div class="ap-top">
-              <div>
-                <div class="ap-kicker">ABOUT THIS APP · VEYRAQ MUSIC</div>
-                <h2 class="ap-heading">Veyraq Listening Room</h2>
-                <div class="ap-maker">Made by Tafeem</div>
-              </div>
-              <button type="button" class="panel-close" id="about-page-close" aria-label="Close About page">BACK</button>
-            </div>
-
-            <div class="ap-rule"></div>
-
-            <div class="ap-grid">
-              <div class="ap-item">
-                <span class="ap-label">VERSION</span>
-                <span class="ap-val" id="ap-version">0.3.0</span>
-              </div>
-              <div class="ap-item">
-                <span class="ap-label">UPDATE STATUS</span>
-                <span class="ap-val" id="ap-update-status">UP TO DATE</span>
-              </div>
-              <div class="ap-item">
-                <span class="ap-label">NEXT SONG SYNC</span>
-                <span class="ap-val">TASTE &amp; ARTIST MATCH</span>
-              </div>
-              <div class="ap-item">
-                <span class="ap-label">AUDIO ENGINE</span>
-                <span class="ap-val">1.0X LOSSLESS / ADTS STREAM</span>
-              </div>
-            </div>
-
-            <div class="ap-notes">
-              Designed as a minimal 3D listening room with taste-synced next-track flow, synced lyrics projection, and clean release packaging without source leaks.
-            </div>
-
-            <div class="ap-actions">
-              <button type="button" class="crate-btn primary" id="ap-check-update-btn">CHECK FOR UPDATES</button>
-              <span class="ap-feedback" id="ap-update-feedback">Ready · Made by Tafeem</span>
-            </div>
-          </div>
-        </section>
-
         <div id="shelf-hint">Click any cover above or pull a record from the shelf</div>
       </div>
 
@@ -249,8 +206,10 @@
           <div class="panel-empty">Select a record to project lyrics</div>
         </div>
       </aside>
+      <div id="shelf-shadow"></div>
+      <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
 
-      <!-- Engraved Console ABOUT Overlay -->
+      <!-- Engraved Console ABOUT Overlay (Single Instance) -->
       <div id="about-page-overlay" role="dialog" aria-modal="true" aria-labelledby="ap-title">
         <div class="ap-sheet">
           <div class="ap-header">
@@ -309,8 +268,6 @@
           </div>
         </div>
       </div>
-      <div id="shelf-shadow"></div>
-      <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
     </div>
   </div>
 
