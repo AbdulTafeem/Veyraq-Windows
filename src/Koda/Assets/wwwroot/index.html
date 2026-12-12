@@ -208,12 +208,14 @@
       </aside>
       <div id="shelf-shadow"></div>
       <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
-      <!-- Engraved Console ABOUT Overlay (Swiss Archival Sound Edition) -->
+      <!-- Engraved Console ABOUT Overlay (Museum-Grade Swiss Archival Edition) -->
       <div id="about-page-overlay" role="dialog" aria-modal="true" aria-labelledby="ap-title">
         <div class="ap-sheet ap-zine">
+          <div class="ap-paper-grain" aria-hidden="true"></div>
+
           <div class="ap-zine-top">
             <div class="ap-zine-meta">
-              <span>OBJECT 001 · SOUND ARCHIVE</span>
+              <span>OBJECT 001 · SOUND ARCHIVE · CAT. VYQ-01</span>
               <span>DESIGNED &amp; ENGINEERED BY TAFEEM</span>
             </div>
             <button type="button" id="about-page-close" class="ap-close-btn" aria-label="Close About">ESC / CLOSE</button>
@@ -222,13 +224,22 @@
           <div class="ap-zine-hero">
             <div class="ap-zine-title-block">
               <h2 class="ap-zine-title" id="ap-title">“VEYRAQ MUSIC” / LISTENING ROOM</h2>
-              <div class="ap-zine-sub">ISSUE 001 / WINDOWS EDITION · MADE BY TAFEEM</div>
+              <div class="ap-zine-sub">ISSUE 001 · PART II — WINDOWS SPATIAL EDITION</div>
             </div>
 
             <div class="ap-zine-visual-row">
-              <div class="ap-turntable-plate" aria-hidden="true">
+              <div class="ap-turntable-plate" id="ap-zine-turntable" title="Click to toggle platter">
+                <span class="ap-deck-screw tl"></span>
+                <span class="ap-deck-screw tr"></span>
+                <span class="ap-deck-screw bl"></span>
+                <span class="ap-deck-screw br"></span>
                 <div class="ap-platter-ring">
+                  <div class="ap-platter-sheen"></div>
                   <div class="ap-platter-grooves"></div>
+                  <div class="ap-platter-label">
+                    <span>VEYRAQ</span>
+                    <small>33⅓</small>
+                  </div>
                   <div class="ap-platter-spindle"></div>
                 </div>
                 <div class="ap-zine-arm">
@@ -237,6 +248,70 @@
                   <div class="ap-zine-head"></div>
                 </div>
               </div>
+
+              <div class="ap-zine-specs">
+                <div class="ap-spec-tag">TAFEEM / AUDIO SYSTEM</div>
+                <div class="ap-spec-row"><span>CORE</span><strong>C# / .NET 10 · WINUI 3</strong></div>
+                <div class="ap-spec-row"><span>STAGE</span><strong>1600×893 SPATIAL ROOM</strong></div>
+                <div class="ap-spec-row"><span>ENGINE</span><strong>CROSSFADE · GAPLESS</strong></div>
+                <div class="ap-spec-row"><span>STORAGE</span><strong>100% LOCAL-FIRST</strong></div>
+                <div class="ap-spec-row"><span>AUTHOR</span><strong>MADE BY TAFEEM</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ap-zine-columns">
+            <div class="ap-zine-col ap-editorial-col">
+              <div>
+                <div class="ap-sec-label">01 · ARCHITECTURE &amp; CRAFT</div>
+                <p class="ap-text">
+                  Engineered as a tactile Windows listening room pairing a multi-voice equal-power crossfade audio core with a hardware-accelerated spatial stage, live vinyl physics, and synced LRC projection.
+                </p>
+              </div>
+              <div>
+                <div class="ap-sec-label">02 · TERMS &amp; PRIVACY</div>
+                <p class="ap-text">
+                  For personal, non-commercial listening. Streams, artwork, and lyrics belong to their respective artists and labels. Zero account passwords or telemetry leave your PC. Provided “as is”.
+                </p>
+              </div>
+              <div class="ap-zine-issue-row" aria-hidden="true">
+                <span class="ap-zine-watermark">01</span>
+                <span class="ap-zine-stamp">FIELD NOTES<br/>SOUND EDITION</span>
+              </div>
+            </div>
+
+            <div class="ap-zine-col ap-cassette-card">
+              <div class="ap-cassette-head">
+                <span class="ap-cassette-code" id="ap-version">v0.3.0</span>
+                <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
+              </div>
+
+              <div class="ap-cassette-window" aria-hidden="true">
+                <div class="ap-reel"></div>
+                <div class="ap-tape-bridge"><span>A · VEYRAQ</span></div>
+                <div class="ap-reel"></div>
+              </div>
+
+              <div>
+                <div class="ap-cassette-title">RELEASE CHANNEL</div>
+                <div class="ap-cassette-sub">ABDULTAFEEM / VEYRAQ-WINDOWS</div>
+              </div>
+
+              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.3.0) · Made by Tafeem.</div>
+
+              <div class="ap-update-actions">
+                <button type="button" id="ap-check-update-btn" class="ap-btn-primary">CHECK UPDATE</button>
+                <a id="ap-release-link" href="https://github.com/AbdulTafeem/Veyraq-Windows/releases/latest" target="_blank" rel="noopener noreferrer" class="ap-btn-secondary" hidden>RELEASE ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ap-footer">
+            <span>FIELD NOTES : SOUND EDITION · MADE BY <strong>TAFEEM</strong></span>
+            <span>VEYRAQ WINDOWS · ALL SYSTEMS NOMINAL</span>
+          </div>
+        </div>
+      </div>
 
               <div class="ap-zine-specs">
                 <div class="ap-spec-tag">TAFEEM / AUDIO SYSTEM</div>

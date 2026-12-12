@@ -1955,3 +1955,13 @@ function syncFlipButtonVisibility() {
 window.addEventListener("unhandledrejection", (event) => {
   event.preventDefault();
 });
+// === Interactive Zine Turntable Platter Toggle ===
+(function initZineTurntableToggle() {
+  const plate = document.getElementById("ap-zine-turntable");
+  if (!plate || plate.dataset.bound === "1") return;
+  plate.dataset.bound = "1";
+  plate.addEventListener("click", (e) => {
+    e.stopPropagation();
+    plate.classList.toggle("paused");
+  });
+})();
