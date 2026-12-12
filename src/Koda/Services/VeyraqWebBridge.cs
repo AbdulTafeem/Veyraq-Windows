@@ -159,6 +159,12 @@ public sealed class VeyraqWebBridge : IDisposable
 
             switch (type)
             {
+                case "getInitialShelf":
+                {
+                    await SendPersonalizedShelfAsync();
+                    break;
+                }
+
                 case "search":
                 {
                     if (!TryGetBoundedString(root, "query", MaxQueryLength, out var query) || string.IsNullOrWhiteSpace(query))
@@ -512,6 +518,76 @@ public sealed class VeyraqWebBridge : IDisposable
 
     private readonly Dictionary<string, TrackDto[]> _searchCache = new(StringComparer.OrdinalIgnoreCase);
 
+        public async Task SendPersonalizedShelfAsync()
+    {
+        try
+        {
+            var recent = App.Library.Recent.Take(16).ToList();
+            var liked = App.Library.Liked.Take(16).ToList();
+            var seedTracks = DeduplicateSongs(recent.Concat(liked), 20).ToList();
+
+            var topArtists = seedTracks
+                .Select(s => s.ArtistLine.Split(',')[0].Trim())
+                .Where(a => !string.IsNullOrWhiteSpace(a))
+                .GroupBy(a => a, StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Count())
+                .Select(g => g.Key)
+                .Take(2)
+                .ToList();
+
+            var discoveryQuery = topArtists.Count > 0
+                ? $"{string.Join(" ", topArtists)} mix"
+                : "top trending songs";
+
+            var liveSongs = new List<Song>();
+            try
+            {
+                var results = await EngineHost.Music.SearchAsync(discoveryQuery, SearchFilter.All, CancellationToken.None);
+                liveSongs.AddRange(results.TopSongs);
+                liveSongs.AddRange(results.Songs);
+            }
+            catch
+            {
+                try
+                {
+                    var home = await EngineHost.Music.HomeAsync();
+                    foreach (var shelf in home.Shelves)
+                    {
+                        foreach (var item in shelf.Items)
+                        {
+                            if (item is MusicItem.SongRecord sr) liveSongs.Add(sr.Value);
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            var merged = new List<Song>();
+            int maxLen = Math.Max(liveSongs.Count, seedTracks.Count);
+            for (int i = 0; i < maxLen; i++)
+            {
+                if (i < liveSongs.Count) merged.Add(liveSongs[i]);
+                if (i < seedTracks.Count) merged.Add(seedTracks[i]);
+            }
+
+            var finalSongs = DeduplicateSongs(merged, 40);
+            foreach (var s in finalSongs)
+            {
+                if (!string.IsNullOrWhiteSpace(s.Id)) _knownSongs[s.Id] = s;
+            }
+
+            PostMessage(new
+            {
+                type = "initialShelf",
+                query = topArtists.Count > 0 ? $"For You · {string.Join(" & ", topArtists)}" : "Trending Now",
+                tracks = finalSongs.Select(s => ToTrackDto(s)).ToArray(),
+            });
+        }
+        catch (Exception ex)
+        {
+            App.WriteError("VeyraqWebBridge.SendPersonalizedShelfAsync", ex);
+        }
+    }
     public async Task ExecuteSearchAsync(string query)
     {
         _searchCts?.Cancel();

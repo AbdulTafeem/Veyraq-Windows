@@ -4,20 +4,7 @@ const PALETTE = [
   "#e08a2e", "#5c4a3d", "#1f4e5f", "#d9a441", "#b23a48", "#6a3d9a"
 ];
 
-const DEMO_TRACKS = [
-  { id: "", title: "Cautionary Bloom", artist: "Odessa Vale", album: "Cautionary Bloom", year: 2017, duration: 214, coverUrl: "assets/cover-0.webp", colour: "#f2d312", isDemo: true },
-  { id: "", title: "Salt Arcade", artist: "The Paper Moths", album: "Salt Arcade", year: 2011, duration: 198, coverUrl: "assets/cover-1.webp", colour: "#d8ccb0", isDemo: true },
-  { id: "", title: "Mesa Hours", artist: "Lumen Kato", album: "Mesa Hours", year: 2019, duration: 242, coverUrl: "assets/cover-2.webp", colour: "#2c8c84", isDemo: true },
-  { id: "", title: "Slow Orbit", artist: "Wren Halloway", album: "Slow Orbit", year: 2021, duration: 185, coverUrl: "assets/cover-3.webp", colour: "#e7c2c3", isDemo: true },
-  { id: "", title: "Third Summer", artist: "Kid Meridian", album: "Third Summer", year: 2016, duration: 206, coverUrl: "assets/cover-4.webp", colour: "#ee4f4d", isDemo: true },
-  { id: "", title: "Profile in Grey", artist: "Imani Rhodes", album: "Profile in Grey", year: 2014, duration: 231, coverUrl: "assets/cover-5.webp", colour: "#18181a", isDemo: true },
-  { id: "", title: "Kaleido", artist: "Sable Arcade", album: "Kaleido", year: 2009, duration: 192, coverUrl: "assets/cover-6.webp", colour: "#d65f2a", isDemo: true },
-  { id: "", title: "Night Swim", artist: "Nova Tern", album: "Night Swim", year: 2022, duration: 224, coverUrl: "assets/cover-7.webp", colour: "#222a6c", isDemo: true },
-  { id: "", title: "Soft Machines", artist: "Halcyon Dept", album: "Soft Machines", year: 2018, duration: 210, coverUrl: "assets/cover-8.webp", colour: "#d61f5b", isDemo: true },
-  { id: "", title: "Field Recordings", artist: "Marlo Finch", album: "Field Recordings", year: 2013, duration: 179, coverUrl: "assets/cover-9.webp", colour: "#b6995c", isDemo: true },
-  { id: "", title: "Red Room", artist: "Ottoline", album: "Red Room", year: 2020, duration: 203, coverUrl: "assets/cover-10.webp", colour: "#c5141d", isDemo: true },
-  { id: "", title: "Static Bloom", artist: "Glass Canyon", album: "Static Bloom", year: 2015, duration: 218, coverUrl: "assets/cover-11.webp", colour: "#0d0d0f", isDemo: true }
-];
+const DEMO_TRACKS = [];
 
 function postToHost(payload) {
   if (window.chrome && window.chrome.webview) {
@@ -1654,3 +1641,76 @@ pullRecord = function(rec, autoPlay) {
     if (playerArtEl.complete) playerArtEl.classList.add("loaded");
   }
 };
+// === Dynamic Taste-Driven Shelf & Live Recent Spins ===
+let hasManualSearchOrMood = false;
+let liveRecentHistory = [];
+
+function recordLiveSpin(track) {
+  if (!track || !track.id || !track.title) return;
+  liveRecentHistory = [track, ...liveRecentHistory.filter((t) => t.id !== track.id)].slice(0, 8);
+  const listEl = document.getElementById("lwp-recent-list");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+  liveRecentHistory.slice(0, 4).forEach((t, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lwp-recent-item";
+    btn.title = `${t.title} — ${t.artist}`;
+    btn.innerHTML =
+      `<span class="lwp-recent-num">0${idx + 1}</span>` +
+      `<span class="lwp-recent-title">${escapeHtml(t.title)}</span>`;
+    btn.addEventListener("click", () => {
+      const rec = {
+        ...t,
+        shelfIndex: 0,
+        featuredIndex: 0,
+        colour: t.colour || PALETTE[idx % PALETTE.length],
+        height: 108,
+        tilt: 0,
+        isDemo: false
+      };
+      pullRecord(rec, true);
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+// Track manual searches and mood clicks so automatic taste updates don't interrupt active browsing
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && searchInput.value.trim()) {
+    hasManualSearchOrMood = true;
+  }
+});
+document.getElementById("lwp-moods")?.addEventListener("click", (e) => {
+  if (e.target && e.target.closest(".lwp-mood")) {
+    hasManualSearchOrMood = true;
+  }
+});
+
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (!msg || !msg.type) return;
+
+    if (msg.type === "initialShelf" && Array.isArray(msg.tracks) && msg.tracks.length > 0) {
+      if (!hasManualSearchOrMood) {
+        buildCollection(msg.tracks);
+        if (msg.query) showStatus(msg.query.toUpperCase(), false);
+      }
+    } else if (msg.type === "library" && Array.isArray(msg.recent)) {
+      if (msg.recent.length > 0) {
+        liveRecentHistory = msg.recent.slice(0, 8);
+        recordLiveSpin(liveRecentHistory[0]);
+      }
+      // If shelf is still empty or unsearched, evolve it with user's latest listening history
+      if (!hasManualSearchOrMood && shelfRecords.length === 0 && msg.recent.length > 0) {
+        buildCollection(msg.recent);
+      }
+    } else if ((msg.type === "state" || msg.type === "nowPlaying") && msg.track && msg.track.id) {
+      recordLiveSpin(msg.track);
+    }
+  });
+
+  // Request personalized dynamic shelf immediately on startup
+  postToHost({ type: "getInitialShelf" });
+}
