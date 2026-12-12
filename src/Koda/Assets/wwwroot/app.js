@@ -1598,9 +1598,11 @@ pullRecord = function(rec, triggerEnginePlay) {
     if (!rec) return;
 
     clearTimeout(hideTipTimer);
+    const wallH = wallEl.offsetHeight || 893;
     const centerX = shelfLedgeEl.offsetLeft + (btn.offsetLeft - shelfLedgeEl.scrollLeft) + (btn.offsetWidth / 2);
-    const bottomFromWall = (wallEl.offsetHeight - (shelfLedgeEl.offsetTop + btn.offsetTop + btn.offsetHeight)) + btn.offsetHeight + 8;
-    const clampedX = Math.max(120, Math.min(905, centerX));
+    const spineTopY = shelfLedgeEl.offsetTop + btn.offsetTop;
+    const bottomFromWall = (wallH - spineTopY) + 8;
+    const clampedX = Math.max(180, Math.min(860, centerX));
 
     tipEl.style.left = `${clampedX.toFixed(1)}px`;
     tipEl.style.bottom = `${bottomFromWall.toFixed(1)}px`;

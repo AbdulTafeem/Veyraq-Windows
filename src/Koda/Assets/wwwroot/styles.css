@@ -2296,19 +2296,19 @@ body.has-active-track #wall-ambient-wash {
 #spine-floating-tip {
   position: absolute;
   top: auto !important;
-  bottom: 136px;
-  left: 300px;
+  bottom: 344px;
+  left: 500px;
   transform: translateX(-50%) translateY(4px);
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 9px;
-  background: rgba(23, 24, 28, 0.92);
+  background: rgba(23, 24, 28, 0.94);
   color: #f6f3ec;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
   pointer-events: none;
   opacity: 0;
-  z-index: 60;
+  z-index: 999 !important;
   white-space: nowrap;
   transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
