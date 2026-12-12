@@ -1,0 +1,64 @@
+/* Minimal engraved "ABOUT" label centered on the middle sideboard door (1600x893 canvas) */
+#console-3d-plaque {
+  appearance: none;
+  position: absolute;
+  left: 1366px;
+  top: 602px;
+  width: auto;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%) perspective(900px) rotateY(-14deg) rotateZ(5.5deg) skewY(0deg);
+  transform-origin: center;
+  z-index: 45;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#console-3d-plaque .c3d-main {
+  display: block;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: rgba(23, 24, 28, 0.58);
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 -1px 0 rgba(0, 0, 0, 0.10),
+    0 2px 3px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  line-height: 1.1;
+  transition:
+    color 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    text-shadow 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    text-decoration-color 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#console-3d-plaque:hover .c3d-main,
+#console-3d-plaque:focus-visible .c3d-main {
+  color: rgba(23, 24, 28, 0.80);
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.98),
+    0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 3px 5px rgba(0, 0, 0, 0.11);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+#console-3d-plaque:active {
+  transform: translate(-50%, -50%) perspective(900px) rotateY(-14deg) rotateZ(5.5deg) skewY(0deg);
+}
+#console-3d-plaque:active .c3d-main {
+  color: rgba(23, 24, 28, 0.90);
+}
+#console-3d-plaque:focus-visible {
+  outline: 2px solid rgba(23, 24, 28, 0.75);
+  outline-offset: 3px;
+}
+body.calibrating #canvas { cursor: crosshair; }
+#cal-crosshair-v, #cal-crosshair-h, #cal-readout { display: none; position: absolute; pointer-events: none; z-index: 9998; }
+body.calibrating #cal-crosshair-v { display: block; top: 0; bottom: 0; width: 1px; background: rgba(23, 24, 28, 0.65); }
+body.calibrating #cal-crosshair-h { display: block; left: 0; right: 0; height: 1px; background: rgba(23, 24, 28, 0.65); }
+body.calibrating #cal-readout { display: block; top: 12px; right: 12px; padding: 5px 9px; border-radius: 6px; background: rgba(23, 24, 28, 0.9); color: #ffffff; font-family: "JetBrains Mono", Consolas, monospace; font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { #console-3d-plaque, #console-3d-plaque .c3d-main { transition-duration: 0.01ms !important; } }

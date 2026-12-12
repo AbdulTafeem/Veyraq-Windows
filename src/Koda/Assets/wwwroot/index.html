@@ -22,10 +22,15 @@
         <span class="deck-led"></span>
       </div>
 
-      <!-- Single-Box 3D Minimal "ABOUT" Trigger -->
-      <button type="button" id="console-3d-plaque" aria-label="About Veyraq Music · Made by Tafeem" title="About Veyraq Music">
+      <!-- Sideboard Middle-Door "ABOUT" Trigger -->
+      <button type="button" id="console-3d-plaque" aria-label="About Veyraq" title="About Veyraq">
         <span class="c3d-main">ABOUT</span>
       </button>
+
+      <!-- Temporary Calibration Crosshair & Coordinate Readout (?calibrate=1 or F9) -->
+      <div id="cal-crosshair-v" aria-hidden="true"></div>
+      <div id="cal-crosshair-h" aria-hidden="true"></div>
+      <div id="cal-readout" aria-live="polite"></div>
 
       <!-- Left Architectural Wall Engine Telemetry Plaque -->
       <aside id="left-wall-plaque" aria-label="Engine status and library counts">
@@ -262,3 +267,7 @@
   <script src="app.js"></script>
 </body>
 </html>
+<link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="about-label.css" />
+</head>
