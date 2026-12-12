@@ -1515,3 +1515,67 @@ if (window.chrome && window.chrome.webview) {
     }
   });
 }
+// === Left Wall Plaque: Deck Controls & Recent Spins ===
+(function initLeftPlaqueExtras() {
+  const shuffleBtn = document.getElementById("lwp-btn-shuffle");
+  const repeatBtn = document.getElementById("lwp-btn-repeat");
+
+  shuffleBtn?.addEventListener("click", () => {
+    const next = !queueState.shuffled;
+    postToHost({ type: "setShuffle", enabled: next });
+  });
+
+  repeatBtn?.addEventListener("click", () => {
+    postToHost({ type: "cycleRepeat" });
+  });
+
+  function renderLeftRecent(recentTracks) {
+    const listEl = document.getElementById("lwp-recent-list");
+    if (!listEl) return;
+    const items = Array.isArray(recentTracks) ? recentTracks.slice(0, 4) : [];
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="lwp-recent-empty">No spins yet</div>`;
+      return;
+    }
+    listEl.innerHTML = "";
+    items.forEach((t, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lwp-recent-item";
+      btn.title = `${t.title} — ${t.artist}`;
+      btn.innerHTML =
+        `<span class="lwp-recent-num">0${idx + 1}</span>` +
+        `<span class="lwp-recent-title">${escapeHtml(t.title)}</span>`;
+      btn.addEventListener("click", () => {
+        const rec = {
+          ...t,
+          shelfIndex: 0,
+          featuredIndex: 0,
+          colour: t.colour || PALETTE[idx % PALETTE.length],
+          height: 108,
+          tilt: 0,
+          isDemo: false
+        };
+        pullRecord(rec, true);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", (event) => {
+      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      if (!msg || !msg.type) return;
+      if (msg.type === "library" && Array.isArray(msg.recent)) {
+        renderLeftRecent(msg.recent);
+      } else if (msg.type === "queue") {
+        if (shuffleBtn) shuffleBtn.classList.toggle("active", Boolean(msg.shuffled));
+        if (repeatBtn) {
+          const mode = (msg.repeat || "off").toLowerCase();
+          repeatBtn.classList.toggle("active", mode !== "off");
+          repeatBtn.textContent = mode === "one" ? "REPEAT 1" : mode === "all" ? "REPEAT ALL" : "REPEAT";
+        }
+      }
+    });
+  }
+})();
