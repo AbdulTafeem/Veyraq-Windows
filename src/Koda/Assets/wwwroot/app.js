@@ -1580,15 +1580,15 @@ pullRecord = function(rec, triggerEnginePlay) {
 };
 // === Unclipped Floating Spine Tooltip (Hover + Tap) ===
 (function initFloatingSpineTooltip() {
-  const wallEl = document.getElementById("wall");
-  if (!wallEl || !shelfLedgeEl) return;
+  const hostEl = document.getElementById("canvas") || document.body;
+  if (!hostEl || !shelfLedgeEl) return;
 
-  let tipEl = document.getElementById("spine-floating-tip");
-  if (!tipEl) {
-    tipEl = document.createElement("div");
-    tipEl.id = "spine-floating-tip";
-    wallEl.appendChild(tipEl);
-  }
+  const existing = document.getElementById("spine-floating-tip");
+  if (existing) existing.remove();
+
+  const tipEl = document.createElement("div");
+  tipEl.id = "spine-floating-tip";
+  hostEl.appendChild(tipEl);
 
   let hideTipTimer = null;
 
@@ -1598,14 +1598,17 @@ pullRecord = function(rec, triggerEnginePlay) {
     if (!rec) return;
 
     clearTimeout(hideTipTimer);
-    const wallH = wallEl.offsetHeight || 893;
-    const centerX = shelfLedgeEl.offsetLeft + (btn.offsetLeft - shelfLedgeEl.scrollLeft) + (btn.offsetWidth / 2);
-    const spineTopY = shelfLedgeEl.offsetTop + btn.offsetTop;
-    const bottomFromWall = (wallH - spineTopY) + 8;
-    const clampedX = Math.max(180, Math.min(860, centerX));
+    const hostRect = hostEl.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const scaleX = hostRect.width > 0 ? (hostEl.offsetWidth / hostRect.width) : 1;
+    const scaleY = hostRect.height > 0 ? (hostEl.offsetHeight / hostRect.height) : 1;
+
+    const centerX = ((btnRect.left + btnRect.width / 2) - hostRect.left) * scaleX;
+    const topY = ((btnRect.top - hostRect.top) * scaleY) - 8;
+    const clampedX = Math.max(360, Math.min(1220, centerX));
 
     tipEl.style.left = `${clampedX.toFixed(1)}px`;
-    tipEl.style.bottom = `${bottomFromWall.toFixed(1)}px`;
+    tipEl.style.top = `${topY.toFixed(1)}px`;
     tipEl.innerHTML =
       `<div class="sft-title">${escapeHtml(rec.title)}</div>` +
       `<div class="sft-artist">${escapeHtml(rec.artist)}</div>`;

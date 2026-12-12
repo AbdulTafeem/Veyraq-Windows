@@ -2295,27 +2295,25 @@ body.has-active-track #wall-ambient-wash {
 /* === Unclipped Floating Spine Tooltip (Hover + Tap/Focus) === */
 #spine-floating-tip {
   position: absolute;
-  top: auto !important;
-  bottom: 344px;
+  top: 540px;
   left: 500px;
-  transform: translateX(-50%) translateY(4px);
+  transform: translate(-50%, -100%) translateY(4px);
   padding: 6px 12px;
-  border-radius: 9px;
-  background: rgba(23, 24, 28, 0.94);
+  border-radius: 8px;
+  background: #17181c;
   color: #f6f3ec;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
   pointer-events: none;
   opacity: 0;
-  z-index: 999 !important;
+  z-index: 9999 !important;
   white-space: nowrap;
   transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #spine-floating-tip.visible {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translate(-50%, -100%) translateY(0);
 }
 
 #spine-floating-tip .sft-title {
