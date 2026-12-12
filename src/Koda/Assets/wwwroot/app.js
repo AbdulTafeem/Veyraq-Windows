@@ -1709,3 +1709,43 @@ function syncFlipButtonVisibility() {
     updateWindowActivity();
   }
 })();
+// === Veyraq About, Updates & Taste Sync ===
+(function wireAboutAndTasteSync() {
+  const btnAbout = document.getElementById("btn-about");
+  const aboutPanel = document.getElementById("about-panel");
+  const aboutClose = document.getElementById("about-close");
+  const btnCheckUpdate = document.getElementById("btn-check-update");
+  const aboutUpdateStatus = document.getElementById("about-update-status");
+
+  function setAboutOpen(open) {
+    if (!aboutPanel || !btnAbout) return;
+    aboutPanel.classList.toggle("visible", open);
+    btnAbout.classList.toggle("active", open);
+    btnAbout.setAttribute("aria-selected", open ? "true" : "false");
+  }
+
+  btnAbout?.addEventListener("click", () => {
+    const nextOpen = !aboutPanel?.classList.contains("visible");
+    if (nextOpen && typeof closeDrawer === "function") closeDrawer();
+    setAboutOpen(nextOpen);
+    if (nextOpen) postToHost({ type: "checkUpdate" });
+  });
+
+  aboutClose?.addEventListener("click", () => setAboutOpen(false));
+
+  btnCheckUpdate?.addEventListener("click", () => {
+    if (aboutUpdateStatus) aboutUpdateStatus.textContent = "CHECKING...";
+    postToHost({ type: "checkUpdate" });
+  });
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", (event) => {
+      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      if (!msg || msg.type !== "updateStatus") return;
+      const verEl = document.getElementById("about-version");
+      if (verEl && msg.version) verEl.textContent = String(msg.version);
+      if (aboutUpdateStatus && msg.status) aboutUpdateStatus.textContent = String(msg.status).toUpperCase();
+      if (msg.message && typeof showStatus === "function") showStatus(String(msg.message).toUpperCase());
+    });
+  }
+})();

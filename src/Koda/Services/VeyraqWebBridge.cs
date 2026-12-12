@@ -188,8 +188,28 @@ public sealed class VeyraqWebBridge : IDisposable
                     trackId = trackId.Trim();
                     if (_knownSongs.TryGetValue(trackId, out var song))
                     {
-                        var context = _knownSongs.Values.ToList();
-                        await playback.PlayNowAsync(song, context);
+                        var seedArtist = (song.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
+                        var tasteArtists = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        if (!string.IsNullOrWhiteSpace(seedArtist)) tasteArtists.Add(seedArtist);
+                        foreach (var h in App.Library.Recent.Take(10).Concat(App.Library.Liked.Take(10)))
+                        {
+                            var a = (h.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
+                            if (!string.IsNullOrWhiteSpace(a)) tasteArtists.Add(a);
+                        }
+
+                        var ranked = _knownSongs.Values
+                            .Where(s => !string.IsNullOrWhiteSpace(s.Id))
+                            .OrderBy(s => s.Id == trackId ? 0 : 1)
+                            .ThenBy(s =>
+                            {
+                                var a = (s.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
+                                if (!string.IsNullOrWhiteSpace(seedArtist) && string.Equals(a, seedArtist, StringComparison.OrdinalIgnoreCase)) return 0;
+                                if (tasteArtists.Contains(a)) return 1;
+                                return 2;
+                            })
+                            .ToList();
+
+                        await playback.PlayNowAsync(song, ranked);
                     }
                     else
                     {
@@ -458,6 +478,18 @@ public sealed class VeyraqWebBridge : IDisposable
                 {
                     playback.CycleRepeat();
                     OnQueueChanged();
+                    break;
+                }
+                case "checkUpdate":
+                {
+                    var ver = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.3.0";
+                    PostMessage(new
+                    {
+                        type = "updateStatus",
+                        version = ver,
+                        status = "UP TO DATE",
+                        message = $"Veyraq Music v{ver} · Made by Tafeem",
+                    });
                     break;
                 }
                 case "queueClear":
