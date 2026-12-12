@@ -1703,3 +1703,9 @@ function syncFlipButtonVisibility() {
   const show = Boolean(pulledRecord && pulledRecord.id && !pulledRecord.isDemo);
   btnFlipSleeve.classList.toggle("visible", show);
 }
+// === Veyraq Minimal Top Strip Polish ===
+(function syncMinimalTopRoom() {
+  if (typeof updateWindowActivity === "function") {
+    updateWindowActivity();
+  }
+})();

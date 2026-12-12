@@ -2466,3 +2466,16 @@ body:not(.has-active-track) {
 #shelf-ledge {
   overflow-y: hidden !important;
 }
+/* === Veyraq Minimal Top Strip Polish === */
+#room-bg {
+  object-position: center top;
+}
+
+#room-color-wash {
+  background:
+    radial-gradient(circle at 46% 36%, rgba(var(--accent-rgb), 0.28) 0%, rgba(var(--ambient-rgb), 0.18) 54%, rgba(var(--ambient-rgb), 0.34) 100%) !important;
+}
+
+body.has-active-track #room-color-wash {
+  opacity: 0.72 !important;
+}
