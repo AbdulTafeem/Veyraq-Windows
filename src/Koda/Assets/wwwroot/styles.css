@@ -3157,3 +3157,17 @@ body,
   width: 100% !important;
   height: 100% !important;
 }
+/* Clean Edge-to-Edge Viewport & Room Fill Without Right White Strip */
+html,
+body,
+#viewport,
+#room-bg {
+  background: #ececef !important;
+}
+
+#canvas {
+  left: 0 !important;
+  top: 0 !important;
+  width: 1600px !important;
+  height: 893px !important;
+}
