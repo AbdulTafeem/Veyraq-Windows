@@ -1749,3 +1749,7 @@ function syncFlipButtonVisibility() {
     });
   }
 })();
+// === Veyraq 3D Console Plaque Trigger ===
+document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
+  document.getElementById("btn-about")?.click();
+});
