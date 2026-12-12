@@ -1574,3 +1574,66 @@ pullRecord = function(rec, triggerEnginePlay) {
     spineButtons[rec.shelfIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }
 };
+// === Unclipped Floating Spine Tooltip (Hover + Tap) ===
+(function initFloatingSpineTooltip() {
+  const wallEl = document.getElementById("wall");
+  if (!wallEl || !shelfLedgeEl) return;
+
+  let tipEl = document.getElementById("spine-floating-tip");
+  if (!tipEl) {
+    tipEl = document.createElement("div");
+    tipEl.id = "spine-floating-tip";
+    wallEl.appendChild(tipEl);
+  }
+
+  let hideTipTimer = null;
+
+  function showSpineTip(btn) {
+    const idx = spineButtons.indexOf(btn);
+    const rec = idx >= 0 ? shelfRecords[idx] : null;
+    if (!rec) return;
+
+    clearTimeout(hideTipTimer);
+    const wallRect = wallEl.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const scale = wallRect.width > 0 ? (1025 / wallRect.width) : 1;
+    const centerX = ((btnRect.left + btnRect.width / 2) - wallRect.left) * scale;
+    const clampedX = Math.max(120, Math.min(905, centerX));
+
+    tipEl.style.left = `${clampedX.toFixed(1)}px`;
+    tipEl.innerHTML =
+      `<div class="sft-title">${escapeHtml(rec.title)}</div>` +
+      `<div class="sft-artist">${escapeHtml(rec.artist)}</div>`;
+    tipEl.classList.add("visible");
+  }
+
+  function hideSpineTip(delay = 0) {
+    clearTimeout(hideTipTimer);
+    if (delay > 0) {
+      hideTipTimer = setTimeout(() => tipEl.classList.remove("visible"), delay);
+    } else {
+      tipEl.classList.remove("visible");
+    }
+  }
+
+  shelfLedgeEl.addEventListener("pointerover", (e) => {
+    const btn = e.target.closest(".spine");
+    if (btn) showSpineTip(btn);
+  });
+
+  shelfLedgeEl.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest(".spine");
+    if (btn) {
+      showSpineTip(btn);
+      hideSpineTip(2200);
+    }
+  });
+
+  shelfLedgeEl.addEventListener("pointerleave", () => {
+    hideSpineTip(120);
+  });
+
+  shelfLedgeEl.addEventListener("scroll", () => {
+    hideSpineTip(0);
+  }, { passive: true });
+})();
