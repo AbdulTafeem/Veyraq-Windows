@@ -1828,3 +1828,28 @@ document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
     }
   });
 })();
+// === Veyraq Live Play State Sync Fix ===
+(function syncLivePlayStateFromProgress() {
+  if (!window.chrome || !window.chrome.webview) return;
+  let lastProgressPos = -1;
+  let lastProgressAt = 0;
+
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (!msg || !msg.type) return;
+
+    if (msg.type === "progress") {
+      const pos = Number(msg.position) || 0;
+      const now = performance.now();
+      const advancing = lastProgressPos >= 0 && pos > lastProgressPos + 0.05 && (now - lastProgressAt) < 2500;
+      lastProgressPos = pos;
+      lastProgressAt = now;
+
+      if (advancing && !isPlaying && typeof applyVisualPlayState === "function") {
+        applyVisualPlayState(true, false);
+      }
+    } else if (msg.type === "nowPlaying" && !msg.track) {
+      lastProgressPos = -1;
+    }
+  });
+})();
