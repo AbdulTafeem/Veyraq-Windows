@@ -1081,9 +1081,9 @@ if (window.chrome && window.chrome.webview) {
   });
 }
 // === Step 2: Tonearm Follows Real Bridge Progress ===
-const ARM_REST_DEG = -12;
-const ARM_OUTER_GROOVE_DEG = 16;
-const ARM_TRAVEL_DEG = 22; // 19deg at 0% -> 41deg at 100%
+const ARM_REST_DEG = -14;
+const ARM_OUTER_GROOVE_DEG = 22;
+const ARM_TRAVEL_DEG = 17; // +22deg (outer vinyl groove) -> +39deg (inner groove near label) // 19deg at 0% -> 41deg at 100%
 let isBufferingState = false;
 let hasActivePlaybackSession = false;
 let armProgressRatio = 0;
@@ -1571,8 +1571,11 @@ if (shelfLedgeEl) {
 const _origPullForScroll = pullRecord;
 pullRecord = function(rec, triggerEnginePlay) {
   _origPullForScroll(rec, triggerEnginePlay);
-  if (rec && typeof rec.shelfIndex === "number" && spineButtons[rec.shelfIndex]) {
-    spineButtons[rec.shelfIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  if (shelfLedgeEl) shelfLedgeEl.scrollTop = 0;
+  if (rec && typeof rec.shelfIndex === "number" && spineButtons[rec.shelfIndex] && shelfLedgeEl) {
+    const btn = spineButtons[rec.shelfIndex];
+    const targetLeft = btn.offsetLeft - (shelfLedgeEl.clientWidth / 2) + (btn.offsetWidth / 2);
+    shelfLedgeEl.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }
 };
 // === Unclipped Floating Spine Tooltip (Hover + Tap) ===
@@ -1637,3 +1640,33 @@ pullRecord = function(rec, triggerEnginePlay) {
     hideSpineTip(0);
   }, { passive: true });
 })();
+
+// === Audited Wall <-> Shelf Palette & Active Record Sync ===
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (!msg || msg.type !== "nowPlaying" || !msg.track) return;
+
+    const accent = msg.accentColor || (pulledRecord && pulledRecord.colour) || "#17181c";
+    const ambient = msg.ambientColor || accent;
+
+    if (pulledRecord && pulledRecord.id === msg.track.id) {
+      pulledRecord.colour = accent;
+      pulledRecord.ambientColor = ambient;
+    }
+    if (lastActiveRecord && lastActiveRecord.id === msg.track.id) {
+      lastActiveRecord.colour = accent;
+      lastActiveRecord.ambientColor = ambient;
+    }
+    const match = shelfRecords.find((r) => r.id === msg.track.id);
+    if (match) {
+      match.colour = accent;
+      match.ambientColor = ambient;
+      if (spineButtons[match.shelfIndex]) {
+        spineButtons[match.shelfIndex].style.backgroundColor = accent;
+        spineButtons[match.shelfIndex].style.color = isLightColor(accent) ? "#17181c" : "#f6f3ec";
+      }
+    }
+    applyExactPalette(accent, ambient);
+  });
+}

@@ -2343,3 +2343,69 @@ body.has-active-track #wall-ambient-wash {
 body:not(.has-active-track) {
   --ambient-rgb: 247, 246, 244 !important;
 }
+/* === Audited Shelf Books, Cover Bleed Fix & Tonearm Geometry === */
+#cover-row-stage.hidden-out {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#shelf-ledge {
+  top: 538px !important;
+  height: 131px !important;
+  padding-top: 18px !important;
+  padding-bottom: 0 !important;
+  width: 720px !important;
+  max-width: 720px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 1px !important;
+  mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 94%, transparent 100%);
+}
+
+#shelf-ledge .spine {
+  flex: 0 0 17.4px !important;
+  margin: 0 !important;
+  align-self: flex-end !important;
+  vertical-align: bottom !important;
+  transform-origin: bottom center !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease !important;
+}
+
+#shelf-ledge .spine:hover,
+#shelf-ledge .spine:focus-visible {
+  transform: translateY(-10px) rotate(0deg) !important;
+  z-index: 40 !important;
+}
+
+#shelf-ledge .spine.pulled {
+  transform: translateY(-16px) rotate(0deg) !important;
+  filter: brightness(0.82) !important;
+  z-index: 35 !important;
+}
+
+#tonearm {
+  top: 108px !important;
+  margin-left: 144px !important;
+  width: 44px !important;
+  height: 176px !important;
+  z-index: 48 !important;
+}
+
+#arm-rod-wrap {
+  top: 11px !important;
+  right: 16px !important;
+  width: 2px !important;
+  height: 152px !important;
+  transform-origin: top center !important;
+  transform: rotate(var(--arm-angle, -14deg)) !important;
+}
+
+.arm-rod {
+  width: 2px !important;
+  height: 152px !important;
+}
