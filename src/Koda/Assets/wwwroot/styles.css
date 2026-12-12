@@ -1722,3 +1722,8 @@ html, body {
 #active-stage {
   transform-style: flat !important;
 }
+/* === Calibrated Tonearm Pivot & Groove Geometry === */
+#tonearm {
+  top: 106px !important;
+  margin-left: 204px !important;
+}

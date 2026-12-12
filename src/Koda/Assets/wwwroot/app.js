@@ -1018,8 +1018,8 @@ if (window.chrome && window.chrome.webview) {
   });
 }
 // === Step 2: Tonearm Follows Real Bridge Progress ===
-const ARM_REST_DEG = -8;
-const ARM_OUTER_GROOVE_DEG = 24;
+const ARM_REST_DEG = -12;
+const ARM_OUTER_GROOVE_DEG = 16;
 const ARM_TRAVEL_DEG = 22; // 19deg at 0% -> 41deg at 100%
 let isBufferingState = false;
 let hasActivePlaybackSession = false;
