@@ -1697,3 +1697,9 @@ if (window.chrome && window.chrome.webview) {
     applyExactPalette(accent, ambient);
   });
 }
+// === Veyraq Minimal UI Polish ===
+function syncFlipButtonVisibility() {
+  if (!btnFlipSleeve) return;
+  const show = Boolean(pulledRecord && pulledRecord.id && !pulledRecord.isDemo);
+  btnFlipSleeve.classList.toggle("visible", show);
+}

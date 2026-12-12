@@ -2424,3 +2424,45 @@ body:not(.has-active-track) {
 #shelf-ledge {
   overflow-y: hidden !important;
 }
+/* === Veyraq Minimal Editorial Polish === */
+#btn-flip-sleeve {
+  top: 368px !important;
+  left: 50% !important;
+  margin-left: -160px !important;
+  height: 20px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(23, 24, 28, 0.16) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #17181c !important;
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 7.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  box-shadow: 0 6px 16px rgba(23, 24, 28, 0.1) !important;
+}
+
+#player-card {
+  border-radius: 12px !important;
+  border: 1px solid rgba(23, 24, 28, 0.12) !important;
+  border-left: 2.5px solid var(--accent) !important;
+  box-shadow: 0 14px 28px -12px rgba(23, 24, 28, 0.16) !important;
+}
+
+#left-wall-plaque .lwp-recent-item {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#left-wall-plaque .lwp-recent-title {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#shelf-ledge {
+  overflow-y: hidden !important;
+}
