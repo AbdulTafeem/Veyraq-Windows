@@ -2831,3 +2831,51 @@ body.audio-playing .deck-led {
   border-color: rgba(23, 24, 28, 0.24) !important;
   transform: perspective(1100px) rotateY(-14deg) skewY(1.4deg) !important;
 }
+/* === Pure Minimal 3D Text On Console Box (No Box Border/Card) === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1372px !important;
+  top: 604px !important;
+  width: auto !important;
+  padding: 2px 4px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  cursor: pointer !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) !important;
+  transform-origin: left center !important;
+  transition: transform 0.22s var(--ease-spring), opacity 0.22s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 0.72 !important;
+  transform: perspective(1000px) rotateY(-14deg) skewY(1.4deg) translateY(-1px) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  color: rgba(23, 24, 28, 0.86) !important;
+  line-height: 1.1 !important;
+}
+
+#console-3d-plaque .c3d-by {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 7px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: rgba(23, 24, 28, 0.56) !important;
+  line-height: 1.1 !important;
+}
