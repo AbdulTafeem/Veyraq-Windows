@@ -136,6 +136,10 @@ public sealed partial class MainWindow : Window
 
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
         WindowPlacement.Restore(hwnd);
+        if (appWindow.Presenter is OverlappedPresenter startupPresenter)
+        {
+            startupPresenter.Maximize();
+        }
         _previousWndProc = Win32.SetWindowLongPtr(
             hwnd, Win32.GWLP_WNDPROC, Marshal.GetFunctionPointerForDelegate(SubclassedProc));
 

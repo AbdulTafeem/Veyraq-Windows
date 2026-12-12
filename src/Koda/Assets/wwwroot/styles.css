@@ -3523,3 +3523,8 @@ body,
   letter-spacing: 0.12em;
   color: rgba(23, 24, 28, 0.55);
 }
+#console-3d-plaque {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 60 !important;
+}

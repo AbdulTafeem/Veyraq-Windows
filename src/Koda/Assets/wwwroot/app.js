@@ -1807,219 +1807,6 @@ function syncFlipButtonVisibility() {
     });
   }
 })();
-// === Veyraq 3D Console Plaque Trigger ===
-document.getElementById("console-3d-plaque")?.addEventListener("click", () => {
-  document.getElementById("btn-about")?.click();
-});
-// === Veyraq Full About Page & Console Trigger ===
-(function wireFullAboutPage() {
-  const overlay = document.getElementById("about-page-overlay");
-  const btnAbout = document.getElementById("btn-about");
-  const consolePlaque = document.getElementById("console-3d-plaque");
-  const closeBtn = document.getElementById("about-page-close");
-  const checkBtn = document.getElementById("ap-check-update-btn");
-  const statusEl = document.getElementById("ap-update-status");
-  const verEl = document.getElementById("ap-version");
-  const feedbackEl = document.getElementById("ap-update-feedback");
-
-  function openAboutPage() {
-    if (!overlay) return;
-    if (typeof closeDrawer === "function") closeDrawer();
-    overlay.classList.add("open");
-    if (btnAbout) {
-      btnAbout.classList.add("active");
-      btnAbout.setAttribute("aria-selected", "true");
-    }
-    postToHost({ type: "checkUpdate" });
-  }
-
-  function closeAboutPage() {
-    if (!overlay) return;
-    overlay.classList.remove("open");
-    if (btnAbout) {
-      btnAbout.classList.remove("active");
-      btnAbout.setAttribute("aria-selected", "false");
-    }
-  }
-
-  btnAbout?.addEventListener("click", () => {
-    if (overlay?.classList.contains("open")) closeAboutPage();
-    else openAboutPage();
-  });
-
-  consolePlaque?.addEventListener("click", openAboutPage);
-  closeBtn?.addEventListener("click", closeAboutPage);
-
-  checkBtn?.addEventListener("click", () => {
-    if (statusEl) statusEl.textContent = "CHECKING...";
-    if (feedbackEl) feedbackEl.textContent = "Checking release status...";
-    postToHost({ type: "checkUpdate" });
-  });
-
-  if (window.chrome && window.chrome.webview) {
-    window.chrome.webview.addEventListener("message", (event) => {
-      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-      if (!msg || (msg.type !== "updateInfo" && msg.type !== "updateStatus")) return;
-      const cur = String(msg.current || msg.version || "0.3.0").replace(/^v/i, "");
-      const lat = String(msg.latest || cur).replace(/^v/i, "");
-      const hasUpdate = lat !== cur;
-      if (verEl) verEl.textContent = `v${cur}`;
-      if (statusEl) statusEl.textContent = hasUpdate ? `UPDATE AVAILABLE · v${lat}` : "UP TO DATE";
-      if (feedbackEl) {
-        feedbackEl.textContent = hasUpdate
-          ? `New GitHub release v${lat} is available to download.`
-          : `You are running the latest build (v${cur}).`;
-      }
-      const linkEl = document.getElementById("ap-release-link");
-      if (linkEl && msg.url) {
-        linkEl.href = String(msg.url);
-        linkEl.hidden = false;
-      }
-    });
-  }
-})();
-// === Veyraq Direct Console About Trigger ===
-(function bindDirectConsoleAbout() {
-  const consolePlaque = document.getElementById("console-3d-plaque");
-  const overlay = document.getElementById("about-page-overlay");
-  const statusEl = document.getElementById("ap-update-status");
-  const feedbackEl = document.getElementById("ap-update-feedback");
-
-  consolePlaque?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!overlay) return;
-    if (typeof closeDrawer === "function") closeDrawer();
-    const willOpen = !overlay.classList.contains("open");
-    overlay.classList.toggle("open", willOpen);
-    if (willOpen) {
-      if (statusEl) statusEl.textContent = "CHECKING...";
-      if (feedbackEl) feedbackEl.textContent = "Checking release status...";
-      postToHost({ type: "checkUpdate" });
-    }
-  });
-})();
-// === Veyraq Live Play State Sync Fix ===
-(function syncLivePlayStateFromProgress() {
-  if (!window.chrome || !window.chrome.webview) return;
-  let lastProgressPos = -1;
-  let lastProgressAt = 0;
-
-  window.chrome.webview.addEventListener("message", (event) => {
-    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-    if (!msg || !msg.type) return;
-
-    if (msg.type === "progress") {
-      const pos = Number(msg.position) || 0;
-      const now = performance.now();
-      const advancing = lastProgressPos >= 0 && pos > lastProgressPos + 0.05 && (now - lastProgressAt) < 2500;
-      lastProgressPos = pos;
-      lastProgressAt = now;
-
-      const recentlyPaused = (now - lastExplicitPauseAt) < 1500 || pendingDesiredPlay === false;
-      if (advancing && !isPlaying && !recentlyPaused && typeof applyVisualPlayState === "function") {
-        applyVisualPlayState(true, false);
-      }
-    } else if (msg.type === "nowPlaying" && !msg.track) {
-      lastProgressPos = -1;
-    }
-  });
-})();
-// === Release Update Info & Temporary Calibration Mode (?calibrate=1 or F9) ===
-(function wireUpdateInfoAndCalibration() {
-  const statusEl = document.getElementById("ap-update-status");
-  const verEl = document.getElementById("ap-version");
-  const feedbackEl = document.getElementById("ap-update-feedback");
-  const overlay = document.getElementById("about-page-overlay");
-
-  if (window.chrome && window.chrome.webview) {
-    window.chrome.webview.addEventListener("message", (event) => {
-      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-      if (!msg || msg.type !== "updateInfo") return;
-
-      const cur = String(msg.current || "").trim();
-      const lat = String(msg.latest || "").trim();
-      const url = String(msg.url || "").trim();
-
-      if (verEl && cur) verEl.textContent = cur;
-      if (statusEl) {
-        if (cur && lat && lat !== cur) {
-          statusEl.textContent = `UPDATE ${lat} AVAILABLE`;
-        } else {
-          statusEl.textContent = "UP TO DATE";
-        }
-      }
-      if (feedbackEl) {
-        if (cur && lat && lat !== cur) {
-          feedbackEl.textContent = url ? `Latest: ${lat} · ${url}` : `Latest: ${lat}`;
-        } else {
-          feedbackEl.textContent = `Current v${cur || "0.3.0"} · Made by Tafeem`;
-        }
-      }
-    });
-  }
-
-  const vLine = document.getElementById("cal-crosshair-v");
-  const hLine = document.getElementById("cal-crosshair-h");
-  const readout = document.getElementById("cal-readout");
-  const canvasHost = document.getElementById("canvas");
-
-  let calEnabled = new URLSearchParams(window.location.search).get("calibrate") === "1";
-  let lastCanvasPt = { x: 1366, y: 576 };
-
-  function syncCalBody() {
-    document.body.classList.toggle("calibrating", calEnabled);
-    if (calEnabled && readout) {
-      readout.textContent = `CALIBRATE [F9] · move mouse, click to lock (${lastCanvasPt.x}px, ${lastCanvasPt.y}px)`;
-    }
-  }
-
-  function toCanvasCoords(clientX, clientY) {
-    const rect = (canvasHost || document.body).getBoundingClientRect();
-    const zoom = parseFloat(canvasHost?.style.zoom || "1") || 1;
-    const x = Math.round((clientX - rect.left) / zoom);
-    const y = Math.round((clientY - rect.top) / zoom);
-    return { x, y };
-  }
-
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "F9") {
-      e.preventDefault();
-      calEnabled = !calEnabled;
-      syncCalBody();
-    }
-  });
-
-  window.addEventListener("pointermove", (e) => {
-    if (!calEnabled) return;
-    const pt = toCanvasCoords(e.clientX, e.clientY);
-    lastCanvasPt = pt;
-    if (vLine) vLine.style.left = `${pt.x}px`;
-    if (hLine) hLine.style.top = `${pt.y}px`;
-    if (readout) {
-      readout.textContent = `CALIBRATE [F9] · x=${pt.x}px, y=${pt.y}px (click to log)`;
-    }
-  });
-
-  window.addEventListener("pointerdown", (e) => {
-    if (!calEnabled) return;
-    const pt = toCanvasCoords(e.clientX, e.clientY);
-    lastCanvasPt = pt;
-    if (vLine) vLine.style.left = `${pt.x}px`;
-    if (hLine) hLine.style.top = `${pt.y}px`;
-    if (readout) {
-      readout.textContent = `LOCKED: left: ${pt.x}px; top: ${pt.y}px; [F9 to toggle]`;
-    }
-    if (overlay && !overlay.classList.contains("open")) {
-      // Do not open overlay while calibrating unless user clicks the About button with calibration off
-    }
-  }, true);
-
-  syncCalBody();
-})();
-(function(){let on=new URLSearchParams(location.search).get('calibrate')==='1';const cv=document.getElementById('canvas');let hud=document.getElementById('cal-hud');if(!hud){hud=document.createElement('div');hud.id='cal-hud';document.body.appendChild(hud)}const sync=()=>{document.body.classList.toggle('calibrating',on);hud.style.display=on?'block':'none';if(on)hud.textContent='F9: move & click middle door'};window.addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();on=!on;sync()}});window.addEventListener('pointermove',e=>{if(!on||!cv)return;const r=cv.getBoundingClientRect(),z=parseFloat(cv.style.zoom)||1;hud.textContent='x='+Math.round((e.clientX-r.left)/z)+' y='+Math.round((e.clientY-r.top)/z)});window.addEventListener('pointerdown',e=>{if(!on||!cv)return;const r=cv.getBoundingClientRect(),z=parseFloat(cv.style.zoom)||1;hud.textContent='CLICKED left:'+Math.round((e.clientX-r.left)/z)+'px top:'+Math.round((e.clientY-r.top)/z)+'px'},true);sync()})();
-
-window.chrome?.webview?.addEventListener("message",(e)=>{const m=typeof e.data==="string"?JSON.parse(e.data):e.data;if(m&&m.type==="updateInfo"){const v=document.getElementById("ap-version"),s=document.getElementById("ap-update-status"),f=document.getElementById("ap-update-feedback");if(v&&m.current)v.textContent=String(m.current);if(s)s.textContent=(m.current&&m.latest&&m.latest!==m.current)?"UPDATE "+m.latest+" AVAILABLE":"UP TO DATE";if(f)f.textContent=(m.current&&m.latest&&m.latest!==m.current)?(m.url?"Latest: "+m.latest+" Â· "+m.url:"Latest: "+m.latest):"Current v"+(m.current||"0.3.0")+" Â· Made by Tafeem"}});
-
 // === Borderless Waveform Player Sync ===
 (function initBorderlessWaveform() {
   const wf = document.getElementById("pc-waveform");
@@ -2079,6 +1866,85 @@ window.chrome?.webview?.addEventListener("message",(e)=>{const m=typeof e.data==
     if (e.key === "Escape" && overlay.classList.contains("open")) {
       e.preventDefault();
       closeBtn?.click();
+    }
+  });
+})();
+// === Single Deterministic Veyraq ABOUT Modal Controller ===
+(function initSingleAboutController() {
+  const oldPlaque = document.getElementById("console-3d-plaque");
+  const overlay = document.getElementById("about-page-overlay");
+  const closeBtn = document.getElementById("about-page-close");
+  const checkBtn = document.getElementById("ap-check-update-btn");
+  const statusEl = document.getElementById("ap-update-status");
+  const verEl = document.getElementById("ap-version");
+  const feedbackEl = document.getElementById("ap-update-feedback");
+  const linkEl = document.getElementById("ap-release-link");
+
+  if (!overlay) return;
+
+  // Clone plaque button to strip any stale duplicate event listeners
+  let plaque = oldPlaque;
+  if (oldPlaque && oldPlaque.parentNode) {
+    plaque = oldPlaque.cloneNode(true);
+    oldPlaque.parentNode.replaceChild(plaque, oldPlaque);
+  }
+
+  function openAbout() {
+    if (typeof closeDrawer === "function") closeDrawer();
+    overlay.classList.add("open");
+    postToHost({ type: "checkUpdate" });
+  }
+
+  function closeAbout() {
+    overlay.classList.remove("open");
+  }
+
+  plaque?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openAbout();
+  });
+
+  closeBtn?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    closeAbout();
+  });
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeAbout();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && overlay.classList.contains("open")) {
+      e.preventDefault();
+      closeAbout();
+    }
+  });
+
+  checkBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (statusEl) statusEl.textContent = "CHECKING...";
+    if (feedbackEl) feedbackEl.textContent = "Checking GitHub Releases...";
+    postToHost({ type: "checkUpdate" });
+  });
+
+  window.chrome?.webview?.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (!msg || (msg.type !== "updateInfo" && msg.type !== "updateStatus")) return;
+    const cur = String(msg.current || msg.version || "0.3.0").replace(/^v/i, "");
+    const lat = String(msg.latest || cur).replace(/^v/i, "");
+    const hasUpdate = lat !== cur;
+    if (verEl) verEl.textContent = `v${cur}`;
+    if (statusEl) statusEl.textContent = hasUpdate ? `UPDATE AVAILABLE · v${lat}` : "UP TO DATE";
+    if (feedbackEl) {
+      feedbackEl.textContent = hasUpdate
+        ? `New GitHub release v${lat} is ready to download.`
+        : `You are running the latest build (v${cur}) · Made by Tafeem.`;
+    }
+    if (linkEl && msg.url) {
+      linkEl.href = String(msg.url);
+      linkEl.hidden = false;
     }
   });
 })();
