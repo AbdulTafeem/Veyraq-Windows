@@ -3042,3 +3042,47 @@ body.audio-playing .deck-led {
 #console-3d-plaque:hover .c3d-main {
   color: rgba(23, 24, 28, 0.88) !important;
 }
+/* Minimal Luxury Typography & Micro-Hierarchy Polish */
+.tb-artist {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(23, 24, 28, 0.56);
+}
+
+.tb-title {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  color: rgba(23, 24, 28, 0.95);
+}
+
+.tb-meta {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(23, 24, 28, 0.48);
+}
+
+.pc-album {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: rgba(23, 24, 28, 0.94);
+}
+
+.pc-track {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  font-weight: 500;
+  color: rgba(23, 24, 28, 0.62);
+}
+
+.pc-time,
+.clock-time {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
