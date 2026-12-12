@@ -2062,3 +2062,17 @@ html, body, #canvas, button, input {
   font-weight: 700 !important;
   letter-spacing: 0.03em !important;
 }
+/* === Vibrant Album Room Wash === */
+body.has-active-track #room-color-wash {
+  opacity: 1 !important;
+  mix-blend-mode: multiply !important;
+  background:
+    radial-gradient(circle at 46% 36%, rgba(var(--accent-rgb), 0.42) 0%, rgba(var(--ambient-rgb), 0.28) 52%, rgba(var(--ambient-rgb), 0.48) 100%) !important;
+}
+
+body.has-active-track #wall-ambient-wash {
+  opacity: 1 !important;
+  background:
+    radial-gradient(ellipse 68% 62% at 48% 36%, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--ambient-rgb), 0.14) 58%, transparent 100%) !important;
+  transition: background 1.1s var(--ease-main), opacity 1.1s var(--ease-main);
+}

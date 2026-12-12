@@ -52,10 +52,26 @@ function softAmbientTriplet(hex) {
   return `${r}, ${g}, ${b}`;
 }
 
+function boostMutedTriplet(triplet) {
+  const parts = triplet.split(",").map((n) => Number(n.trim()) || 0);
+  if (parts.length !== 3) return triplet;
+  let [r, g, b] = parts;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  if (max - min < 36) {
+    // Give near-grey covers a subtle warm-indigo gallery tint so the room wall always feels alive
+    r = Math.min(255, Math.round(r * 0.94 + 28));
+    g = Math.min(255, Math.round(g * 0.96 + 22));
+    b = Math.min(255, Math.round(b * 1.04 + 38));
+  }
+  return `${r}, ${g}, ${b}`;
+}
+
 function applyExactPalette(accentHex, ambientHex) {
+  const accentRgb = boostMutedTriplet(hexToRgbTriplet(accentHex));
+  const ambientRgb = boostMutedTriplet(hexToRgbTriplet(ambientHex));
   document.documentElement.style.setProperty("--accent", accentHex);
-  document.documentElement.style.setProperty("--accent-rgb", hexToRgbTriplet(accentHex));
-  document.documentElement.style.setProperty("--ambient-rgb", hexToRgbTriplet(ambientHex));
+  document.documentElement.style.setProperty("--accent-rgb", accentRgb);
+  document.documentElement.style.setProperty("--ambient-rgb", ambientRgb);
   document.body.classList.add("has-active-track");
 }
 
