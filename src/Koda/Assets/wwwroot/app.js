@@ -1605,11 +1605,11 @@ renderCoverRow = function() {
   });
 
   // Silently warm the browser cache for adjacent shelf covers
-  for (let i = Math.max(0, centerIndex - 3); i < Math.min(featuredRecords.length, centerIndex + 8); i++) {
+  for (let i = Math.max(0, focusedIndex - 3); i < Math.min(featuredRecords.length, focusedIndex + 8); i++) {
     const r = featuredRecords[i];
     if (r) {
       prefetchImageUrl(r.thumbUrl || r.coverUrl);
-      if (Math.abs(i - centerIndex) <= 1) prefetchImageUrl(r.coverUrl);
+      if (Math.abs(i - focusedIndex) <= 1) prefetchImageUrl(r.coverUrl);
     }
   }
 };
