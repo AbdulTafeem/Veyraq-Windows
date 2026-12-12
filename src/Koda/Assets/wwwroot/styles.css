@@ -595,11 +595,12 @@ body.window-paused #player-card.playing .eq-bar {
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  padding: 28px 10px 72px 2px;
+  gap: 16px;
+  padding: 32px 12px 84px 2px;
   scroll-behavior: auto;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  contain: layout style;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
 }
 
 #lyrics-scroll::-webkit-scrollbar {
@@ -607,89 +608,103 @@ body.window-paused #player-card.playing .eq-bar {
 }
 
 .lyric-line {
-  --line-blur: 0.7px;
-  --line-opacity: 0.34;
-  --line-scale: 0.965;
+  --line-opacity: 0.30;
+  --line-scale: 0.96;
   --line-y: 0px;
   --stagger: 0ms;
-  --sweep: 0%;
   width: 100%;
-  font-size: 15.2px;
-  font-weight: 750;
-  line-height: 1.34;
+  font-size: 15.5px;
+  font-weight: 760;
+  line-height: 1.36;
   letter-spacing: -0.022em;
-  color: rgba(23, 24, 28, 0.32);
+  color: rgba(23, 24, 28, 0.30);
   white-space: normal;
   word-wrap: break-word;
   overflow-wrap: break-word;
   transform-origin: left center;
   transform: translate3d(0, var(--line-y), 0) scale(var(--line-scale));
   opacity: var(--line-opacity);
-  filter: blur(var(--line-blur));
   cursor: pointer;
   user-select: none;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
   transition:
-    transform 0.62s cubic-bezier(0.22, 1.18, 0.36, 1) var(--stagger),
-    opacity 0.48s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
-    filter 0.52s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
-    color 0.38s ease;
+    transform 0.72s cubic-bezier(0.19, 1.12, 0.32, 1) var(--stagger),
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger),
+    color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lyric-line.past {
-  --line-opacity: 0.24;
-  --line-scale: 0.955;
-  color: rgba(23, 24, 28, 0.24);
+  --line-opacity: 0.22;
+  --line-scale: 0.952;
+  color: rgba(23, 24, 28, 0.22);
 }
 
 #lyrics-scroll.user-browsing .lyric-line,
 .lyric-line:hover {
-  --line-blur: 0px !important;
-  --line-opacity: 0.88 !important;
+  --line-opacity: 0.90 !important;
   --line-scale: 1 !important;
-  color: rgba(23, 24, 28, 0.88);
+  --line-y: 0px !important;
+  color: rgba(23, 24, 28, 0.90);
   transition-delay: 0ms !important;
 }
 
 .lyric-line:active {
-  transform: translate3d(0, 0, 0) scale(0.95) !important;
+  transform: translate3d(0, 0, 0) scale(0.955) !important;
   transition-duration: 0.12s !important;
 }
 
 .lyric-line.active {
-  --line-blur: 0px;
   --line-opacity: 1;
   --line-scale: 1.045;
   font-weight: 850;
   letter-spacing: -0.028em;
-  color: transparent;
-  background-image: linear-gradient(
-    90deg,
-    var(--ink) 0%,
-    var(--ink) calc(var(--sweep) - 6%),
-    rgba(23, 24, 28, 0.44) calc(var(--sweep) + 10%),
-    rgba(23, 24, 28, 0.36) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.08);
+  color: rgba(23, 24, 28, 0.34);
 }
 
+/* Word-by-word Apple Music Pro-Motion lift & illumination */
+.lw {
+  display: inline-block;
+  transform: translate3d(0, 0, 0) scale(1);
+  color: inherit;
+  transition:
+    transform 0.46s cubic-bezier(0.19, 1.18, 0.32, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.36s ease;
+  will-change: transform, color;
+}
+
+.lyric-line.past .lw {
+  color: rgba(23, 24, 28, 0.22);
+}
+
+.lyric-line.active .lw.sung {
+  color: var(--ink);
+  transform: translate3d(0, -1.35px, 0) scale(1.018);
+  text-shadow: 0 6px 18px rgba(23, 24, 28, 0.09);
+}
+
+.lyric-line.active .lw.singing {
+  color: var(--ink);
+  transform: translate3d(0, -2.1px, 0) scale(1.032);
+  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.13);
+}
+
+/* Apple Music Instrumental Interlude Breathing Dots */
 .lyric-interlude {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 5.5px;
   height: 18px;
   padding: 2px 0;
   opacity: 0.35;
   transform: scale(0.92);
   transform-origin: left center;
-  transition: opacity 0.45s var(--ease-spring), transform 0.55s var(--ease-spring);
+  transition: opacity 0.55s cubic-bezier(0.19, 1.12, 0.32, 1), transform 0.65s cubic-bezier(0.19, 1.12, 0.32, 1);
 }
 
 .lyric-interlude.active {
   opacity: 1;
-  transform: scale(1.06);
+  transform: scale(1.08);
 }
 
 .lyric-interlude span {
@@ -697,7 +712,7 @@ body.window-paused #player-card.playing .eq-bar {
   height: 5.5px;
   border-radius: 50%;
   background: var(--ink);
-  animation: appleDotBreath 1.45s ease-in-out infinite;
+  animation: appleDotBreath 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 .lyric-interlude span:nth-child(2) {
@@ -710,11 +725,11 @@ body.window-paused #player-card.playing .eq-bar {
 
 @keyframes appleDotBreath {
   0%, 100% {
-    transform: translateY(0) scale(0.78);
-    opacity: 0.36;
+    transform: translate3d(0, 0, 0) scale(0.76);
+    opacity: 0.34;
   }
   50% {
-    transform: translateY(-2.5px) scale(1.15);
+    transform: translate3d(0, -2.8px, 0) scale(1.16);
     opacity: 1;
   }
 }
@@ -3711,11 +3726,12 @@ body,
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  padding: 28px 10px 72px 2px;
+  gap: 16px;
+  padding: 32px 12px 84px 2px;
   scroll-behavior: auto;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  contain: layout style;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 80%, transparent 100%);
 }
 
 #lyrics-scroll::-webkit-scrollbar {
@@ -3723,89 +3739,103 @@ body,
 }
 
 .lyric-line {
-  --line-blur: 0.7px;
-  --line-opacity: 0.34;
-  --line-scale: 0.965;
+  --line-opacity: 0.30;
+  --line-scale: 0.96;
   --line-y: 0px;
   --stagger: 0ms;
-  --sweep: 0%;
   width: 100%;
-  font-size: 15.2px;
-  font-weight: 750;
-  line-height: 1.34;
+  font-size: 15.5px;
+  font-weight: 760;
+  line-height: 1.36;
   letter-spacing: -0.022em;
-  color: rgba(23, 24, 28, 0.32);
+  color: rgba(23, 24, 28, 0.30);
   white-space: normal;
   word-wrap: break-word;
   overflow-wrap: break-word;
   transform-origin: left center;
   transform: translate3d(0, var(--line-y), 0) scale(var(--line-scale));
   opacity: var(--line-opacity);
-  filter: blur(var(--line-blur));
   cursor: pointer;
   user-select: none;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
   transition:
-    transform 0.62s cubic-bezier(0.22, 1.18, 0.36, 1) var(--stagger),
-    opacity 0.48s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
-    filter 0.52s cubic-bezier(0.25, 1, 0.5, 1) var(--stagger),
-    color 0.38s ease;
+    transform 0.72s cubic-bezier(0.19, 1.12, 0.32, 1) var(--stagger),
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger),
+    color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lyric-line.past {
-  --line-opacity: 0.24;
-  --line-scale: 0.955;
-  color: rgba(23, 24, 28, 0.24);
+  --line-opacity: 0.22;
+  --line-scale: 0.952;
+  color: rgba(23, 24, 28, 0.22);
 }
 
 #lyrics-scroll.user-browsing .lyric-line,
 .lyric-line:hover {
-  --line-blur: 0px !important;
-  --line-opacity: 0.88 !important;
+  --line-opacity: 0.90 !important;
   --line-scale: 1 !important;
-  color: rgba(23, 24, 28, 0.88);
+  --line-y: 0px !important;
+  color: rgba(23, 24, 28, 0.90);
   transition-delay: 0ms !important;
 }
 
 .lyric-line:active {
-  transform: translate3d(0, 0, 0) scale(0.95) !important;
+  transform: translate3d(0, 0, 0) scale(0.955) !important;
   transition-duration: 0.12s !important;
 }
 
 .lyric-line.active {
-  --line-blur: 0px;
   --line-opacity: 1;
   --line-scale: 1.045;
   font-weight: 850;
   letter-spacing: -0.028em;
-  color: transparent;
-  background-image: linear-gradient(
-    90deg,
-    var(--ink) 0%,
-    var(--ink) calc(var(--sweep) - 6%),
-    rgba(23, 24, 28, 0.44) calc(var(--sweep) + 10%),
-    rgba(23, 24, 28, 0.36) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.08);
+  color: rgba(23, 24, 28, 0.34);
 }
 
+/* Word-by-word Apple Music Pro-Motion lift & illumination */
+.lw {
+  display: inline-block;
+  transform: translate3d(0, 0, 0) scale(1);
+  color: inherit;
+  transition:
+    transform 0.46s cubic-bezier(0.19, 1.18, 0.32, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.36s ease;
+  will-change: transform, color;
+}
+
+.lyric-line.past .lw {
+  color: rgba(23, 24, 28, 0.22);
+}
+
+.lyric-line.active .lw.sung {
+  color: var(--ink);
+  transform: translate3d(0, -1.35px, 0) scale(1.018);
+  text-shadow: 0 6px 18px rgba(23, 24, 28, 0.09);
+}
+
+.lyric-line.active .lw.singing {
+  color: var(--ink);
+  transform: translate3d(0, -2.1px, 0) scale(1.032);
+  text-shadow: 0 8px 22px rgba(23, 24, 28, 0.13);
+}
+
+/* Apple Music Instrumental Interlude Breathing Dots */
 .lyric-interlude {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 5.5px;
   height: 18px;
   padding: 2px 0;
   opacity: 0.35;
   transform: scale(0.92);
   transform-origin: left center;
-  transition: opacity 0.45s var(--ease-spring), transform 0.55s var(--ease-spring);
+  transition: opacity 0.55s cubic-bezier(0.19, 1.12, 0.32, 1), transform 0.65s cubic-bezier(0.19, 1.12, 0.32, 1);
 }
 
 .lyric-interlude.active {
   opacity: 1;
-  transform: scale(1.06);
+  transform: scale(1.08);
 }
 
 .lyric-interlude span {
@@ -3813,7 +3843,7 @@ body,
   height: 5.5px;
   border-radius: 50%;
   background: var(--ink);
-  animation: appleDotBreath 1.45s ease-in-out infinite;
+  animation: appleDotBreath 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 .lyric-interlude span:nth-child(2) {
@@ -3826,11 +3856,11 @@ body,
 
 @keyframes appleDotBreath {
   0%, 100% {
-    transform: translateY(0) scale(0.78);
-    opacity: 0.36;
+    transform: translate3d(0, 0, 0) scale(0.76);
+    opacity: 0.34;
   }
   50% {
-    transform: translateY(-2.5px) scale(1.15);
+    transform: translate3d(0, -2.8px, 0) scale(1.16);
     opacity: 1;
   }
 }
