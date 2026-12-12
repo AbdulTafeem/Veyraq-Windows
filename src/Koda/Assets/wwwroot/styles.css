@@ -1087,7 +1087,7 @@ body.window-paused #player-card.playing .eq-bar {
 .spine:hover .spine-tooltip,
 .spine:focus-visible .spine-tooltip {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translate(-50%, -100%) translateY(0);
 }
 
 .tt-title { font-size: 10px; font-weight: 600; }
@@ -2314,7 +2314,7 @@ body.has-active-track #wall-ambient-wash {
 
 #spine-floating-tip.visible {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translate(-50%, -100%) translateY(0);
 }
 
 #spine-floating-tip .sft-title {
