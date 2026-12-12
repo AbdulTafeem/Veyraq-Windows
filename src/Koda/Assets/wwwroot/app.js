@@ -155,7 +155,9 @@ function layoutScene() {
   const vw = viewportEl.clientWidth || window.innerWidth;
   const vh = viewportEl.clientHeight || window.innerHeight;
   const scale = Math.max(vw / 1600, vh / 893);
-  canvasEl.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  canvasEl.style.zoom = String(scale);
+  canvasEl.style.left = `${Math.round((vw - 1600 * scale) / 2)}px`;
+  canvasEl.style.top = `${Math.round((vh - 893 * scale) / 2)}px`;
 }
 window.addEventListener("resize", layoutScene);
 layoutScene();
@@ -921,8 +923,9 @@ function smoothProgressRaf(now) {
 
     currentTiltX += (targetTiltX - currentTiltX) * 0.12;
     currentTiltY += (targetTiltY - currentTiltY) * 0.12;
-    if (stage3dRef && (Math.abs(currentTiltX) > 0.01 || Math.abs(currentTiltY) > 0.01)) {
-      stage3dRef.style.transform = `rotateY(${currentTiltY.toFixed(3)}deg) rotateX(${currentTiltX.toFixed(3)}deg)`;
+    if (stage3dRef) {
+      if (Math.abs(currentTiltX) > 0.02 || Math.abs(currentTiltY) > 0.02) stage3dRef.style.transform = `rotateY(${currentTiltY.toFixed(3)}deg) rotateX(${currentTiltX.toFixed(3)}deg)`;
+      else if (stage3dRef.style.transform) stage3dRef.style.transform = "";
     }
   }
   requestAnimationFrame(smoothProgressRaf);

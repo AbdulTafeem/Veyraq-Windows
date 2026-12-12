@@ -1684,3 +1684,41 @@ body.cinema-mode #left-wall-plaque {
     transition: none !important;
   }
 }
+/* === Crisp Native-DPI Text & Zero-Clip Lyrics Fix === */
+html, body {
+  -webkit-font-smoothing: subpixel-antialiased !important;
+}
+
+#canvas {
+  transform: none !important;
+  left: 0 !important;
+  top: 0 !important;
+  transform-origin: top left !important;
+}
+
+#right-wall-lyrics {
+  left: 1294px !important;
+  width: 272px !important;
+  padding: 6px 14px 6px 10px !important;
+  transform: rotateY(-10deg) skewY(1deg) translateY(10px) !important;
+}
+
+#right-wall-lyrics.visible {
+  transform: rotateY(-10deg) skewY(1deg) translateY(0) !important;
+}
+
+.lyric-line {
+  width: 90% !important;
+  max-width: 90% !important;
+  padding-right: 6px !important;
+  transform-origin: left center !important;
+  transform: translate3d(0, 0, 0) scale(0.97) !important;
+}
+
+.lyric-line.active {
+  transform: translate3d(2px, 0, 0) scale(1.05) !important;
+}
+
+#active-stage {
+  transform-style: flat !important;
+}
