@@ -1100,3 +1100,128 @@ document.addEventListener("error", (e) => {
     img.src = img.src.replace("/maxresdefault.jpg", "/hqdefault.jpg");
   }
 }, true);
+// === Step 3: Configurable moods.json, Mood Result Count & Real Cover Dominant Spine Colours ===
+let activeMoodLabel = "";
+
+function extractCoverDominantHex(imgEl, fallbackHex) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 16;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return fallbackHex;
+    ctx.drawImage(imgEl, 0, 0, 16, 16);
+    const data = ctx.getImageData(0, 0, 16, 16).data;
+    let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const sat = max === 0 ? 0 : ((max - min) * 100) / max;
+      const lum = (r * 299 + g * 587 + b * 114) / 1000;
+      if (lum < 20 || lum > 240) continue;
+      const w = 1 + sat / 14;
+      rSum += r * w;
+      gSum += g * w;
+      bSum += b * w;
+      wSum += w;
+    }
+    if (wSum > 0) {
+      const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+      return `#${toHex(rSum / wSum)}${toHex(gSum / wSum)}${toHex(bSum / wSum)}`;
+    }
+  } catch { }
+  return fallbackHex;
+}
+
+function updateMoodCountDisplay(count) {
+  const el = document.getElementById("lwp-mood-count");
+  if (!el) return;
+  if (!activeMoodLabel) {
+    el.textContent = "";
+    return;
+  }
+  el.textContent = count > 0 ? `${activeMoodLabel} · ${count} TRACKS` : `${activeMoodLabel} · 0 TRACKS`;
+}
+
+async function initMoodChips() {
+  const container = document.getElementById("lwp-moods");
+  if (!container) return;
+  let moods = [
+    { label: "CHILL", query: "lofi chill beats" },
+    { label: "ACOUSTIC", query: "acoustic unplugged" },
+    { label: "AMBIENT", query: "ambient piano instrumental" },
+    { label: "LATE NIGHT", query: "late night r&b soul" }
+  ];
+  try {
+    const resp = await fetch("moods.json", { cache: "no-store" });
+    if (resp.ok) {
+      const parsed = await resp.json();
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        moods = parsed.filter((m) => m && typeof m.label === "string" && typeof m.query === "string");
+      }
+    }
+  } catch { }
+
+  container.innerHTML = "";
+  moods.forEach((m) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lwp-mood";
+    btn.textContent = m.label.toUpperCase();
+    btn.dataset.query = m.query;
+    btn.addEventListener("click", () => {
+      activeMoodLabel = m.label.toUpperCase();
+      container.querySelectorAll(".lwp-mood").forEach((b) => b.classList.toggle("active", b === btn));
+      updateMoodCountDisplay(0);
+      closeDrawer();
+      searchInput.value = m.query;
+      showStatus(`MOOD: ${activeMoodLabel}...`, true);
+      if (pulledRecord) putRecordBack();
+      postToHost({ type: "search", query: m.query });
+    });
+    container.appendChild(btn);
+  });
+}
+
+// Clear active mood highlight when user types a manual search
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && searchInput.value.trim()) {
+    activeMoodLabel = "";
+    document.querySelectorAll(".lwp-mood").forEach((b) => b.classList.remove("active"));
+    updateMoodCountDisplay(0);
+  }
+});
+
+// Refine spine colours from loaded cover images when backend colour wasn't already supplied
+const _prevRenderCoverRow = renderCoverRow;
+renderCoverRow = function() {
+  _prevRenderCoverRow();
+  coverTrackEl.querySelectorAll(".cover-item").forEach((card, idx) => {
+    const img = card.querySelector("img");
+    const rec = featuredRecords[idx];
+    if (!img || !rec) return;
+    const applyRealColor = () => {
+      const realHex = rec.colour && rec.colour.startsWith("#") ? rec.colour : extractCoverDominantHex(img, rec.colour);
+      rec.colour = realHex;
+      card.style.backgroundColor = realHex;
+      if (spineButtons[rec.shelfIndex]) {
+        spineButtons[rec.shelfIndex].style.backgroundColor = realHex;
+        spineButtons[rec.shelfIndex].style.color = isLightColor(realHex) ? "#17181c" : "#f6f3ec";
+      }
+    };
+    if (img.complete && img.naturalWidth > 0) applyRealColor();
+    else img.addEventListener("load", applyRealColor, { once: true });
+  });
+};
+
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (msg && msg.type === "searchResults") {
+      const count = Array.isArray(msg.tracks) ? deduplicateTracks(msg.tracks).length : 0;
+      updateMoodCountDisplay(count);
+    }
+  });
+}
+
+initMoodChips();

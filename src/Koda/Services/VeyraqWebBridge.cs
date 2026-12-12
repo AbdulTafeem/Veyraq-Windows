@@ -468,7 +468,7 @@ public sealed class VeyraqWebBridge : IDisposable
             {
                 type = "searchResults",
                 query,
-                tracks = combined.Select(s => ToTrackDto(s)).ToArray(),
+                tracks = await ToTrackDtosWithColoursAsync(combined),
             });
         }
         catch (OperationCanceledException)
@@ -736,9 +736,10 @@ public sealed class VeyraqWebBridge : IDisposable
         int Year,
         double Duration,
         string CoverUrl,
+        string Colour,
         bool Liked);
 
-    private static TrackDto ToTrackDto(Song song) => new(
+    private static TrackDto ToTrackDto(Song song, string? colour = null) => new(
         song.Id,
         song.Title,
         song.ArtistLine,
@@ -747,7 +748,20 @@ public sealed class VeyraqWebBridge : IDisposable
         song.Year ?? 0,
         song.Duration ?? 0,
         song.Artwork?.Resized(2160).ToString() ?? string.Empty,
+        colour ?? string.Empty,
         App.Library.IsLiked(song));
+
+    private static async Task<TrackDto[]> ToTrackDtosWithColoursAsync(IEnumerable<Song> songs)
+    {
+        var list = songs.ToList();
+        var tasks = list.Select(async s =>
+        {
+            var thumb = s.Artwork?.Resized(120).ToString() ?? string.Empty;
+            var (accent, _) = await ExtractPaletteAsync(thumb);
+            return ToTrackDto(s, accent);
+        });
+        return await Task.WhenAll(tasks);
+    }
 
     private void SendError(string code, string message) => PostMessage(new
     {

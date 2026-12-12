@@ -1,0 +1,8 @@
+[
+  { "label": "CHILL", "query": "lofi chill beats" },
+  { "label": "ACOUSTIC", "query": "acoustic unplugged" },
+  { "label": "AMBIENT", "query": "ambient piano instrumental" },
+  { "label": "LATE NIGHT", "query": "late night r&b soul" },
+  { "label": "INDIE", "query": "indie alternative essentials" },
+  { "label": "FOCUS", "query": "deep focus instrumental" }
+]

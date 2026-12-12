@@ -1727,3 +1727,18 @@ html, body {
   top: 106px !important;
   margin-left: 204px !important;
 }
+/* === Step 3: Mood Chips & Live Mood Result Count === */
+.lwp-mood.active {
+  background: var(--ink) !important;
+  color: #ffffff !important;
+  border-color: var(--ink) !important;
+}
+
+.lwp-mood-status {
+  margin-top: 6px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  min-height: 11px;
+}
