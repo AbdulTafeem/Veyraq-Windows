@@ -3152,3 +3152,8 @@ body,
   left: revert !important;
   top: revert !important;
 }
+/* Fill Right Edge Seamlessly Without White Strip */
+#room-bg {
+  width: 100% !important;
+  height: 100% !important;
+}
