@@ -669,7 +669,7 @@ function applyVisualPlayState(play, loading = false) {
 }
 
 function togglePlayback() {
-  if (!pulledRecord && !isPlaying) return;
+  if (!pulledRecord && !isPlaying && !hasLoadedTrack && !currentPlayingTrackId) return;
   const activeId = pulledRecord ? pulledRecord.id : "";
   if ((activeId && (!pulledRecord || !pulledRecord.isDemo)) || isPlaying) {
     postToHost({ type: isPlaying ? "pause" : "resume" });
@@ -917,17 +917,28 @@ document.getElementById("wall").addEventListener("dblclick", (e) => {
 });
 
 window.addEventListener("keydown", (e) => {
-  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  const activeTag = document.activeElement ? document.activeElement.tagName : "";
+  if (activeTag === "INPUT" || activeTag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
   if (e.key === "/") { e.preventDefault(); searchInput.focus(); }
   else if (e.key === "Escape") { if (activeDrawer) closeDrawer(); else putRecordBack(); }
   else if (e.key.toLowerCase() === "l") { btnLyrics.click(); }
-  else if (e.key === " " && (pulledRecord || isPlaying)) { e.preventDefault(); togglePlayback(); }
+  else if (e.code === "Space" || e.key === " ") {
+    if (activeTag === "BUTTON") document.activeElement.blur();
+    if (pulledRecord || isPlaying || hasLoadedTrack || currentPlayingTrackId) {
+      e.preventDefault();
+      togglePlayback();
+    }
+  }
   else if (e.key === "ArrowLeft") {
-    if (pulledRecord) pullRecord(shelfRecords[(pulledRecord.shelfIndex - 1 + shelfRecords.length) % shelfRecords.length], true);
-    else setFocusCover(focusedIndex - 1);
+    if (shelfRecords.length > 0) {
+      if (pulledRecord) pullRecord(shelfRecords[(pulledRecord.shelfIndex - 1 + shelfRecords.length) % shelfRecords.length], true);
+      else setFocusCover(focusedIndex - 1);
+    }
   } else if (e.key === "ArrowRight") {
-    if (pulledRecord) pullRecord(shelfRecords[(pulledRecord.shelfIndex + 1) % shelfRecords.length], true);
-    else setFocusCover(focusedIndex + 1);
+    if (shelfRecords.length > 0) {
+      if (pulledRecord) pullRecord(shelfRecords[(pulledRecord.shelfIndex + 1) % shelfRecords.length], true);
+      else setFocusCover(focusedIndex + 1);
+    }
   }
 });
 
@@ -1006,6 +1017,7 @@ window.addEventListener("focus", updateWindowActivity);
 buildCollection(DEMO_TRACKS);
 let isSleeveFlipped = false;
 let currentPlayingTrackId = "";
+let hasLoadedTrack = false;
 const albumDetailsCache = new Map();
 const btnFlipSleeve = document.getElementById("btn-flip-sleeve");
 const sleeveBackEl = document.getElementById("sleeve-back");
@@ -1074,6 +1086,7 @@ if (window.chrome && window.chrome.webview) {
       }
     } else if (msg.type === "nowPlaying" && msg.track) {
       currentPlayingTrackId = msg.track.id || "";
+      if (currentPlayingTrackId) hasLoadedTrack = true;
       if (isSleeveFlipped && pulledRecord && pulledRecord.albumId && albumDetailsCache.has(pulledRecord.albumId)) {
         renderSleeveBack(albumDetailsCache.get(pulledRecord.albumId));
       }

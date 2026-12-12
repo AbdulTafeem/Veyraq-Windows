@@ -356,7 +356,9 @@ public sealed class VeyraqWebBridge : IDisposable
                 }
                 case "createPlaylist":
                 {
-                    if (!TryGetBoundedString(root, "name", MaxQueryLength, out var rawName) || string.IsNullOrWhiteSpace(rawName))
+                    if ((!TryGetBoundedString(root, "name", MaxQueryLength, out var rawName) &&
+                         !TryGetBoundedString(root, "title", MaxQueryLength, out rawName)) ||
+                        string.IsNullOrWhiteSpace(rawName))
                     {
                         SendError("invalid_playlist", "Playlist name is required.");
                         return;

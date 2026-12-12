@@ -2407,3 +2407,20 @@ body:not(.has-active-track) {
   width: 2px !important;
   height: 152px !important;
 }
+#left-wall-plaque .lwp-recent-item {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#left-wall-plaque .lwp-recent-title {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#shelf-ledge {
+  overflow-y: hidden !important;
+}
