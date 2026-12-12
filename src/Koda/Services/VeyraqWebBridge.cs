@@ -39,7 +39,7 @@ public sealed class VeyraqWebBridge : IDisposable
         "getQueue",
         "getLibrary",
         "getLyrics",
-        "setLyricsOffset", "getAlbumDetails",
+        "setLyricsOffset", "getAlbumDetails", "createPlaylist", "openPlaylist", "queueJump", "queueMove", "queueRemove", "queueClear",
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -348,6 +348,101 @@ public sealed class VeyraqWebBridge : IDisposable
                     }
                     break;
                 }
+                case "createPlaylist":
+                {
+                    if (!TryGetBoundedString(root, "name", MaxQueryLength, out var rawName) || string.IsNullOrWhiteSpace(rawName))
+                    {
+                        SendError("invalid_playlist", "Playlist name is required.");
+                        return;
+                    }
+                    Song[] seed = playback.CurrentSong is { } cur ? [cur] : [];
+                    var created = App.Library.CreatePlaylist(rawName.Trim(), seed);
+                    OnLibraryChanged();
+                    PostMessage(new
+                    {
+                        type = "playlistTracks",
+                        id = created.Id.ToString(),
+                        kind = "user",
+                        title = created.Name,
+                        tracks = created.Songs.Select(s => ToTrackDto(s)).ToArray(),
+                    });
+                    break;
+                }
+
+                case "openPlaylist":
+                {
+                    if (!TryGetBoundedString(root, "id", MaxIdLength, out var pid) || string.IsNullOrWhiteSpace(pid))
+                    {
+                        return;
+                    }
+                    pid = pid.Trim();
+                    if (Guid.TryParse(pid, out var guid) && App.Library.UserPlaylist(guid) is { } userPl)
+                    {
+                        foreach (var s in userPl.Songs)
+                        {
+                            if (!string.IsNullOrWhiteSpace(s.Id)) _knownSongs[s.Id] = s;
+                        }
+                        PostMessage(new
+                        {
+                            type = "playlistTracks",
+                            id = pid,
+                            kind = "user",
+                            title = userPl.Name,
+                            tracks = userPl.Songs.Select(s => ToTrackDto(s)).ToArray(),
+                        });
+                    }
+                    else
+                    {
+                        var page = await EngineHost.Music.PlaylistAsync(pid);
+                        foreach (var s in page.Songs)
+                        {
+                            if (!string.IsNullOrWhiteSpace(s.Id)) _knownSongs[s.Id] = s;
+                        }
+                        PostMessage(new
+                        {
+                            type = "playlistTracks",
+                            id = pid,
+                            kind = "saved",
+                            title = page.Playlist.Title,
+                            tracks = page.Songs.Select(s => ToTrackDto(s)).ToArray(),
+                        });
+                    }
+                    break;
+                }
+
+                case "queueJump":
+                {
+                    if (TryGetBoundedString(root, "itemId", MaxIdLength, out var itemId) && Guid.TryParse(itemId.Trim(), out var gid))
+                    {
+                        await playback.JumpAsync(gid);
+                    }
+                    break;
+                }
+
+                case "queueMove":
+                {
+                    if (root.TryGetProperty("from", out var fromProp) && fromProp.ValueKind == JsonValueKind.Number && fromProp.TryGetInt32(out var fromIdx)
+                        && root.TryGetProperty("to", out var toProp) && toProp.ValueKind == JsonValueKind.Number && toProp.TryGetInt32(out var toIdx))
+                    {
+                        playback.MoveUpcoming(fromIdx, toIdx);
+                    }
+                    break;
+                }
+
+                case "queueRemove":
+                {
+                    if (TryGetBoundedString(root, "itemId", MaxIdLength, out var itemId) && Guid.TryParse(itemId.Trim(), out var gid))
+                    {
+                        playback.Remove(gid);
+                    }
+                    break;
+                }
+
+                case "queueClear":
+                {
+                    playback.ClearUpcoming();
+                    break;
+                }
                 case "setLyricsOffset":
                 {
                     var current = playback.CurrentSong;
@@ -630,7 +725,7 @@ public sealed class VeyraqWebBridge : IDisposable
             type = "queue",
             currentIndex = queue.CurrentIndex,
             count = queue.Items.Count,
-            items = queue.Items.Select((QueueItem i) => ToTrackDto(i.Song)).ToArray(),
+            items = queue.Items.Select((QueueItem i) => ToTrackDto(i.Song, queueItemId: i.Id.ToString())).ToArray(),
         });
     }
 
@@ -644,12 +739,31 @@ public sealed class VeyraqWebBridge : IDisposable
             _knownSongs[s.Id] = s;
         }
 
+        var userPlaylists = App.Library.UserPlaylists.Select(p => new
+        {
+            id = p.Id.ToString(),
+            kind = "user",
+            title = p.Name,
+            count = p.Songs.Length,
+            coverUrl = p.Songs.FirstOrDefault(s => s.Artwork is not null)?.Artwork?.Resized(544).ToString() ?? string.Empty,
+        }).ToArray();
+
+        var savedPlaylists = App.Library.Playlists.Select(p => new
+        {
+            id = p.Id,
+            kind = "saved",
+            title = p.Title,
+            count = 0,
+            coverUrl = p.Artwork?.Resized(544).ToString() ?? string.Empty,
+        }).ToArray();
+
         PostMessage(new
         {
             type = "library",
             likedCount = totalLiked,
             liked = liked.Select(s => ToTrackDto(s)).ToArray(),
             recent = recent.Select(s => ToTrackDto(s)).ToArray(),
+            playlists = userPlaylists.Concat(savedPlaylists).ToArray(),
         });
     }
 
@@ -737,9 +851,10 @@ public sealed class VeyraqWebBridge : IDisposable
         double Duration,
         string CoverUrl,
         string Colour,
-        bool Liked);
+        bool Liked,
+        string QueueItemId = "");
 
-    private static TrackDto ToTrackDto(Song song, string? colour = null) => new(
+    private static TrackDto ToTrackDto(Song song, string? colour = null, string queueItemId = "") => new(
         song.Id,
         song.Title,
         song.ArtistLine,
@@ -749,7 +864,8 @@ public sealed class VeyraqWebBridge : IDisposable
         song.Duration ?? 0,
         song.Artwork?.Resized(2160).ToString() ?? string.Empty,
         colour ?? string.Empty,
-        App.Library.IsLiked(song));
+        App.Library.IsLiked(song),
+        queueItemId);
 
     private static async Task<TrackDto[]> ToTrackDtosWithColoursAsync(IEnumerable<Song> songs)
     {

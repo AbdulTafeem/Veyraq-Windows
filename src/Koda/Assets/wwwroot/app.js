@@ -1234,3 +1234,268 @@ if (window.chrome && window.chrome.webview) {
 }
 
 initMoodChips();
+// === Step 4: Library Crates & Interactive Queue Manager ===
+let libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
+let showCreateCrateInput = false;
+
+function renderLibraryDrawer() {
+  if (!drawerListEl) return;
+  drawerTitleEl.textContent = libraryViewState.mode === "crates"
+    ? "LIBRARY · CRATES"
+    : `CRATE · ${libraryViewState.crateTitle.toUpperCase()}`;
+
+  if (libraryViewState.mode === "tracks") {
+    const tracks = libraryViewState.crateTracks || [];
+    const toolbar =
+      `<div class="crate-toolbar">` +
+      `<button type="button" class="crate-btn" id="btn-crate-back">← CRATES</button>` +
+      (tracks.length > 0 ? `<button type="button" class="crate-btn" id="btn-crate-load-shelf">LOAD TO SHELF (${tracks.length})</button>` : ``) +
+      `</div>`;
+
+    drawerListEl.innerHTML = toolbar + (tracks.length === 0 ? `<div class="panel-empty">This crate is empty</div>` : ``);
+
+    document.getElementById("btn-crate-back")?.addEventListener("click", () => {
+      libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
+      renderLibraryDrawer();
+    });
+
+    document.getElementById("btn-crate-load-shelf")?.addEventListener("click", () => {
+      closeDrawer();
+      buildCollection(tracks);
+      if (shelfRecords[0]) pullRecord(shelfRecords[0], true);
+    });
+
+    tracks.forEach((t, idx) => {
+      const row = document.createElement("div");
+      row.className = "drawer-row" + (t.id === currentPlayingTrackId ? " current" : "");
+      row.innerHTML =
+        `<img src="${escapeHtml(t.coverUrl || "assets/cover-0.webp")}" alt="" />` +
+        `<div class="drawer-meta"><div class="drawer-song">${escapeHtml(t.title)}</div><div class="drawer-artist">${escapeHtml(t.artist)}</div></div>`;
+      row.addEventListener("click", () => {
+        closeDrawer();
+        const rec = {
+          ...t,
+          shelfIndex: 0,
+          featuredIndex: 0,
+          colour: t.colour || PALETTE[idx % PALETTE.length],
+          height: 108,
+          tilt: 0,
+          isDemo: false
+        };
+        pullRecord(rec, true);
+      });
+      drawerListEl.appendChild(row);
+    });
+    return;
+  }
+
+  // Crates overview: Liked crate + Playlists crates + Create Crate button
+  const likedCount = libraryState.likedCount || libraryState.liked.length;
+  const likedCover = libraryState.liked[0]?.coverUrl || "";
+  const playlists = Array.isArray(libraryState.playlists) ? libraryState.playlists : [];
+
+  let html =
+    `<div class="crate-toolbar">` +
+    `<span class="q-section-label">${1 + playlists.length} CRATES</span>` +
+    `<button type="button" class="crate-btn" id="btn-new-crate">+ NEW CRATE</button>` +
+    `</div>`;
+
+  if (showCreateCrateInput) {
+    html +=
+      `<form class="crate-create-form" id="form-new-crate">` +
+      `<input type="text" id="input-crate-name" placeholder="Playlist name..." maxlength="60" required />` +
+      `<button type="submit" class="crate-btn">CREATE</button>` +
+      `</form>`;
+  }
+
+  html += `<div class="crate-grid">`;
+  html +=
+    `<button type="button" class="crate-card" data-crate-type="liked">` +
+    `<div class="crate-art">${likedCover ? `<img src="${escapeHtml(likedCover)}" alt="" />` : `<span class="crate-art-glyph">♥</span>`}</div>` +
+    `<div class="crate-name">Liked Songs</div>` +
+    `<div class="crate-sub">${likedCount} TRACKS</div>` +
+    `</button>`;
+
+  playlists.forEach((pl, idx) => {
+    const sub = pl.kind === "user" ? `${pl.count} TRACKS` : "SAVED PLAYLIST";
+    html +=
+      `<button type="button" class="crate-card" data-crate-type="playlist" data-pl-idx="${idx}">` +
+      `<div class="crate-art">${pl.coverUrl ? `<img src="${escapeHtml(pl.coverUrl)}" alt="" />` : `<span class="crate-art-glyph">♫</span>`}</div>` +
+      `<div class="crate-name">${escapeHtml(pl.title)}</div>` +
+      `<div class="crate-sub">${sub}</div>` +
+      `</button>`;
+  });
+  html += `</div>`;
+  drawerListEl.innerHTML = html;
+
+  document.getElementById("btn-new-crate")?.addEventListener("click", () => {
+    showCreateCrateInput = !showCreateCrateInput;
+    renderLibraryDrawer();
+    if (showCreateCrateInput) document.getElementById("input-crate-name")?.focus();
+  });
+
+  document.getElementById("form-new-crate")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("input-crate-name");
+    const name = inp ? inp.value.trim() : "";
+    if (!name) return;
+    showCreateCrateInput = false;
+    postToHost({ type: "createPlaylist", name });
+  });
+
+  drawerListEl.querySelectorAll(".crate-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const ctype = card.getAttribute("data-crate-type");
+      if (ctype === "liked") {
+        libraryViewState = {
+          mode: "tracks",
+          crateTitle: "Liked Songs",
+          crateTracks: libraryState.liked || []
+        };
+        renderLibraryDrawer();
+      } else if (ctype === "playlist") {
+        const pl = playlists[Number(card.getAttribute("data-pl-idx"))];
+        if (!pl) return;
+        libraryViewState = { mode: "tracks", crateTitle: pl.title, crateTracks: [] };
+        drawerTitleEl.textContent = `CRATE · ${pl.title.toUpperCase()}`;
+        drawerListEl.innerHTML = `<div class="panel-empty">Opening crate...</div>`;
+        postToHost({ type: "openPlaylist", id: pl.id });
+      }
+    });
+  });
+}
+
+function renderQueueDrawer() {
+  if (!drawerListEl) return;
+  const items = queueState.items || [];
+  const curIdx = typeof queueState.currentIndex === "number" ? queueState.currentIndex : -1;
+  drawerTitleEl.textContent = `QUEUE · ${items.length} TRACKS`;
+
+  const upcomingCount = curIdx >= 0 ? Math.max(0, items.length - curIdx - 1) : items.length;
+  const toolbar =
+    `<div class="crate-toolbar">` +
+    `<span class="q-section-label">${upcomingCount > 0 ? `${upcomingCount} UP NEXT · DRAG TO REORDER` : "NO UPCOMING TRACKS"}</span>` +
+    (upcomingCount > 0 ? `<button type="button" class="crate-btn" id="btn-queue-clear">CLEAR UP NEXT</button>` : ``) +
+    `</div>`;
+
+  if (items.length === 0) {
+    drawerListEl.innerHTML = toolbar + `<div class="panel-empty">Queue is empty</div>`;
+    return;
+  }
+
+  drawerListEl.innerHTML = toolbar;
+  document.getElementById("btn-queue-clear")?.addEventListener("click", () => {
+    postToHost({ type: "queueClear" });
+  });
+
+  let dragFromUpcoming = -1;
+
+  items.forEach((t, idx) => {
+    const isCurrent = idx === curIdx;
+    const isUpcoming = curIdx < 0 || idx > curIdx;
+    const upcomingIdx = curIdx >= 0 ? idx - (curIdx + 1) : idx;
+
+    const row = document.createElement("div");
+    row.className = "drawer-row q-item" + (isCurrent ? " current" : "");
+    row.draggable = isUpcoming && upcomingCount > 1;
+
+    row.innerHTML =
+      (isUpcoming ? `<span class="q-drag-handle" title="Drag to reorder">⋮⋮</span>` : `<span class="q-drag-handle">▶</span>`) +
+      `<img src="${escapeHtml(t.coverUrl || "assets/cover-0.webp")}" alt="" />` +
+      `<div class="drawer-meta"><div class="drawer-song">${escapeHtml(t.title)}</div><div class="drawer-artist">${escapeHtml(t.artist)}</div></div>` +
+      (isUpcoming && t.queueItemId ? `<button type="button" class="q-remove-btn" title="Remove from queue" aria-label="Remove">×</button>` : ``);
+
+    row.addEventListener("click", (e) => {
+      if (e.target.closest(".q-remove-btn")) return;
+      if (t.queueItemId) {
+        postToHost({ type: "queueJump", itemId: t.queueItemId });
+      }
+    });
+
+    row.querySelector(".q-remove-btn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      postToHost({ type: "queueRemove", itemId: t.queueItemId });
+    });
+
+    if (row.draggable) {
+      row.addEventListener("dragstart", (e) => {
+        dragFromUpcoming = upcomingIdx;
+        row.classList.add("dragging");
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      });
+      row.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        row.classList.add("drag-over");
+      });
+      row.addEventListener("dragleave", () => {
+        row.classList.remove("drag-over");
+      });
+      row.addEventListener("drop", (e) => {
+        e.preventDefault();
+        row.classList.remove("drag-over");
+        if (dragFromUpcoming >= 0 && upcomingIdx >= 0 && dragFromUpcoming !== upcomingIdx) {
+          postToHost({ type: "queueMove", from: dragFromUpcoming, to: upcomingIdx });
+        }
+        dragFromUpcoming = -1;
+      });
+      row.addEventListener("dragend", () => {
+        row.classList.remove("dragging", "drag-over");
+        dragFromUpcoming = -1;
+      });
+    }
+
+    drawerListEl.appendChild(row);
+  });
+}
+
+// Override openDrawer so Library opens Crates and Queue opens interactive Queue Manager
+openDrawer = function(mode) {
+  if (activeDrawer === mode) {
+    closeDrawer();
+    return;
+  }
+  activeDrawer = mode;
+  drawerPanelEl.classList.add("visible");
+  btnLibrary.classList.toggle("active", mode === "library");
+  btnQueue.classList.toggle("active", mode === "queue");
+
+  if (mode === "library") {
+    libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
+    showCreateCrateInput = false;
+    postToHost({ type: "getLibrary" });
+    renderLibraryDrawer();
+  } else if (mode === "queue") {
+    postToHost({ type: "getQueue" });
+    renderQueueDrawer();
+  }
+};
+
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", (event) => {
+    const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (!msg || !msg.type) return;
+
+    if (msg.type === "library") {
+      libraryState.playlists = Array.isArray(msg.playlists) ? msg.playlists : [];
+      if (activeDrawer === "library" && libraryViewState.mode === "crates") {
+        renderLibraryDrawer();
+      } else if (activeDrawer === "library" && libraryViewState.mode === "tracks" && libraryViewState.crateTitle === "Liked Songs") {
+        libraryViewState.crateTracks = libraryState.liked || [];
+        renderLibraryDrawer();
+      }
+    } else if (msg.type === "playlistTracks") {
+      libraryViewState = {
+        mode: "tracks",
+        crateTitle: msg.title || "Playlist",
+        crateTracks: Array.isArray(msg.tracks) ? msg.tracks : []
+      };
+      if (activeDrawer === "library") {
+        renderLibraryDrawer();
+      }
+    } else if (msg.type === "queue") {
+      if (activeDrawer === "queue") {
+        renderQueueDrawer();
+      }
+    }
+  });
+}
