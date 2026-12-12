@@ -219,27 +219,23 @@ public sealed class VeyraqWebBridge : IDisposable
                     if (_knownSongs.TryGetValue(trackId, out var song))
                     {
                         var seedArtist = (song.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
-                        var tasteArtists = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                        if (!string.IsNullOrWhiteSpace(seedArtist)) tasteArtists.Add(seedArtist);
-                        foreach (var h in App.Library.Recent.Take(10).Concat(App.Library.Liked.Take(10)))
-                        {
-                            var a = (h.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
-                            if (!string.IsNullOrWhiteSpace(a)) tasteArtists.Add(a);
-                        }
-
-                        var ranked = _knownSongs.Values
-                            .Where(s => !string.IsNullOrWhiteSpace(s.Id))
+                        var immediateContext = _knownSongs.Values
+                            .Where(s => !string.IsNullOrWhiteSpace(s.Id) &&
+                                        !App.Library.IsUnwanted(s) &&
+                                        IsLanguageCompatible(song, s) &&
+                                        (s.Id == trackId || (!string.IsNullOrWhiteSpace(seedArtist) &&
+                                         string.Equals((s.ArtistLine.Split(',')[0] ?? string.Empty).Trim(), seedArtist, StringComparison.OrdinalIgnoreCase))))
                             .OrderBy(s => s.Id == trackId ? 0 : 1)
-                            .ThenBy(s =>
-                            {
-                                var a = (s.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
-                                if (!string.IsNullOrWhiteSpace(seedArtist) && string.Equals(a, seedArtist, StringComparison.OrdinalIgnoreCase)) return 0;
-                                if (tasteArtists.Contains(a)) return 1;
-                                return 2;
-                            })
+                            .Take(12)
                             .ToList();
 
-                        await playback.PlayNowAsync(song, ranked);
+                        if (immediateContext.Count == 0)
+                        {
+                            immediateContext.Add(song);
+                        }
+
+                        await playback.PlayNowAsync(song, immediateContext);
+                        _ = EnrichUpcomingFromTasteRadioAsync(song);
                     }
                     else
                     {
@@ -681,7 +677,7 @@ public sealed class VeyraqWebBridge : IDisposable
 
             var discoveryQuery = topArtists.Count > 0
                 ? $"{string.Join(" ", topArtists)} mix"
-                : "top trending songs";
+                : "Arijit Singh Pritam Hindi hit songs";
 
             var liveSongs = new List<Song>();
             try
@@ -1153,6 +1149,91 @@ public sealed class VeyraqWebBridge : IDisposable
 
         value = raw;
         return true;
+    }
+
+    private static bool ContainsArabicScript(string text)
+    {
+        foreach (var ch in text)
+        {
+            if ((ch >= '\u0600' && ch <= '\u06FF') || (ch >= '\u0750' && ch <= '\u077F'))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsLanguageCompatible(Song seed, Song candidate)
+    {
+        var seedText = $"{seed.Title} {seed.ArtistLine}";
+        var candText = $"{candidate.Title} {candidate.ArtistLine}";
+        return ContainsArabicScript(seedText) == ContainsArabicScript(candText);
+    }
+
+    private async Task EnrichUpcomingFromTasteRadioAsync(Song seed)
+    {
+        try
+        {
+            var playback = PlaybackService.Instance;
+            var seedArtist = (seed.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
+            var tasteArtists = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(seedArtist)) tasteArtists.Add(seedArtist);
+            foreach (var h in App.Library.Recent.Take(12).Concat(App.Library.Liked.Take(12)))
+            {
+                var a = (h.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
+                if (!string.IsNullOrWhiteSpace(a)) tasteArtists.Add(a);
+            }
+
+            var pool = new List<Song>();
+            try
+            {
+                var radio = await EngineHost.Music.RadioAsync(seed.Id);
+                pool.AddRange(radio.Songs);
+            }
+            catch { }
+
+            if (pool.Count < 8 && !string.IsNullOrWhiteSpace(seedArtist))
+            {
+                try
+                {
+                    var artistMix = await EngineHost.Music.SearchAsync($"{seedArtist} hit songs", SearchFilter.Songs, CancellationToken.None);
+                    pool.AddRange(artistMix.TopSongs);
+                    pool.AddRange(artistMix.Songs);
+                }
+                catch { }
+            }
+
+            var curated = DeduplicateSongs(
+                    pool.Where(s => s.Id != seed.Id &&
+                                    !string.IsNullOrWhiteSpace(s.Id) &&
+                                    !App.Library.IsUnwanted(s) &&
+                                    IsLanguageCompatible(seed, s)),
+                    30)
+                .OrderBy(s =>
+                {
+                    var a = (s.ArtistLine.Split(',')[0] ?? string.Empty).Trim();
+                    if (!string.IsNullOrWhiteSpace(seedArtist) && string.Equals(a, seedArtist, StringComparison.OrdinalIgnoreCase)) return 0;
+                    if (tasteArtists.Contains(a)) return 1;
+                    return 2;
+                })
+                .ToList();
+
+            if (curated.Count == 0 || playback.CurrentSong?.Id != seed.Id) return;
+
+            foreach (var s in curated) _knownSongs[s.Id] = s;
+
+            _dispatch.TryEnqueue(() =>
+            {
+                if (!_disposed && PlaybackService.Instance.CurrentSong?.Id == seed.Id)
+                {
+                    PlaybackService.Instance.ReplaceUpcoming(curated);
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            App.WriteError("VeyraqWebBridge.EnrichUpcomingFromTasteRadioAsync", ex);
+        }
     }
 
     public void Dispose()

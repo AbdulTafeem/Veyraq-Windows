@@ -361,6 +361,14 @@ public sealed class PlaybackService
         if (announce) StatusRaised?.Invoke(StatusTone.Pacing, songs.Count == 1 ? $"Added to queue: {songs[0].Title}" : $"Added {songs.Count} songs to the queue");
     }
 
+    public void ReplaceUpcoming(IReadOnlyList<Song> upcoming)
+    {
+        if (CurrentSong is null) return;
+        _queue.ClearUpcoming();
+        if (upcoming.Count > 0) _queue.Append(upcoming);
+        QueueEdited();
+    }
+
     // MARK: transport
 
     public void Toggle()
