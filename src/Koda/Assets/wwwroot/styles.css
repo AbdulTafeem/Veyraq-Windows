@@ -3711,3 +3711,306 @@ body,
     scroll-behavior: auto !important;
   }
 }
+/* === Swiss Archival Sound Zine ABOUT Styling === */
+#about-page-overlay .ap-sheet.ap-zine {
+  position: relative;
+  width: 560px;
+  max-height: 810px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.65), transparent 60%),
+    linear-gradient(180deg, #f5f3ee 0%, #ebe8e0 100%);
+  border: 1px solid rgba(23, 24, 28, 0.22);
+  border-radius: 4px;
+  box-shadow:
+    0 34px 80px -18px rgba(18, 19, 22, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  padding: 24px 28px 20px;
+  gap: 16px;
+  overflow: hidden;
+  color: #16171a;
+}
+
+.ap-zine-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.16);
+  padding-bottom: 10px;
+}
+
+.ap-zine-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(22, 23, 26, 0.6);
+}
+
+.ap-zine .ap-close-btn {
+  border-radius: 2px;
+  border: 1px solid rgba(22, 23, 26, 0.28);
+  background: transparent;
+  font-size: 9px;
+  padding: 5px 10px;
+}
+
+.ap-zine-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.ap-zine-title {
+  margin: 0;
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #141518;
+}
+
+.ap-zine-sub {
+  margin-top: 3px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(22, 23, 26, 0.58);
+}
+
+.ap-zine-visual-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 186px 1fr;
+  gap: 18px;
+  align-items: stretch;
+  text-align: left;
+}
+
+.ap-turntable-plate {
+  position: relative;
+  width: 186px;
+  height: 186px;
+  background: linear-gradient(145deg, #d7d5cf 0%, #c4c2bc 100%);
+  border: 1px solid rgba(22, 23, 26, 0.2);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.ap-platter-ring {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2b30 0%, #151619 64%, #0f1012 100%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+  display: grid;
+  place-items: center;
+  animation: spinDisc 9s linear infinite;
+}
+
+.ap-platter-grooves {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 12px rgba(255, 255, 255, 0.03),
+    inset 0 0 0 24px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 34px rgba(255, 255, 255, 0.04);
+}
+
+.ap-platter-spindle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e9e7e1;
+  border: 4px solid #151619;
+}
+
+.ap-zine-arm {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.ap-zine-pivot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f7f6f2, #9e9c96);
+  border: 1px solid rgba(22, 23, 26, 0.45);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+}
+
+.ap-zine-rod {
+  width: 72px;
+  height: 5px;
+  margin-left: -2px;
+  background: linear-gradient(180deg, #faf9f6 0%, #a5a39d 100%);
+  border-top: 1px solid rgba(22, 23, 26, 0.3);
+  border-bottom: 1px solid rgba(22, 23, 26, 0.35);
+}
+
+.ap-zine-head {
+  width: 14px;
+  height: 9px;
+  background: #17181c;
+  border-radius: 1px;
+}
+
+.ap-zine-specs {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-top: 1px solid rgba(22, 23, 26, 0.18);
+  border-bottom: 1px solid rgba(22, 23, 26, 0.18);
+  padding: 10px 0;
+}
+
+.ap-spec-tag {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: right;
+  color: #16171a;
+  margin-bottom: 6px;
+}
+
+.ap-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px dashed rgba(22, 23, 26, 0.14);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 9.5px;
+}
+
+.ap-spec-row span {
+  color: rgba(22, 23, 26, 0.55);
+  letter-spacing: 0.1em;
+}
+
+.ap-spec-row strong {
+  color: #16171a;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ap-zine-columns {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  align-items: stretch;
+  z-index: 2;
+}
+
+.ap-zine-col .ap-text {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(22, 23, 26, 0.82);
+}
+
+.ap-cassette-card {
+  background: #f8f7f3;
+  border: 1px solid rgba(22, 23, 26, 0.22);
+  border-radius: 3px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.ap-cassette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #e05a2b;
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 2px;
+}
+
+.ap-cassette-code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.ap-cassette-head .ap-badge {
+  background: rgba(22, 23, 26, 0.86);
+  color: #ffffff;
+  border-radius: 2px;
+  font-size: 8px;
+  padding: 2px 6px;
+}
+
+.ap-cassette-title {
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #16171a;
+}
+
+.ap-cassette-sub {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: rgba(22, 23, 26, 0.56);
+}
+
+.ap-cassette-card .ap-feedback {
+  font-size: 10px;
+  line-height: 1.4;
+  margin-top: 0;
+}
+
+.ap-cassette-card .ap-update-actions {
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.ap-cassette-card .ap-btn-primary,
+.ap-cassette-card .ap-btn-secondary {
+  border-radius: 2px;
+  font-size: 8.5px;
+  padding: 7px 10px;
+}
+
+.ap-zine-watermark {
+  position: absolute;
+  left: 24px;
+  bottom: 34px;
+  font-family: "Manrope", sans-serif;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(22, 23, 26, 0.08);
+  pointer-events: none;
+  user-select: none;
+}
+
+.ap-zine .ap-footer {
+  border-top: 1px solid rgba(22, 23, 26, 0.16);
+  padding-top: 10px;
+  font-size: 8.5px;
+  z-index: 2;
+}
