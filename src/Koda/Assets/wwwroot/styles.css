@@ -3111,3 +3111,21 @@ body.audio-playing .deck-led {
 .lyric-line.active {
   color: rgba(23, 24, 28, 0.96);
 }
+/* Minimal Luxury Left Wall & Shelf Spine Craft */
+#left-wall-plaque .lwp-rule {
+  background: rgba(23, 24, 28, 0.09);
+}
+
+#left-wall-plaque .lwp-mood {
+  border-color: rgba(23, 24, 28, 0.14);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+#left-wall-plaque .lwp-recent-item:hover {
+  opacity: 0.72;
+}
+
+.spine:focus-visible {
+  outline: 1.5px solid rgba(23, 24, 28, 0.7);
+  outline-offset: 2px;
+}
