@@ -2205,3 +2205,90 @@ body.has-active-track #wall-ambient-wash {
 #lwp-mood-count:empty {
   display: none !important;
 }
+/* === Left Wall Plaque: Exact Architectural Pillar Alignment & Uniform Spacing === */
+#left-wall-plaque {
+  top: 96px !important;
+  left: 34px !important;
+  width: 136px !important;
+  max-width: 136px !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+#left-wall-plaque .lwp-kicker {
+  margin: 0 0 8px 0 !important;
+}
+
+#left-wall-plaque .lwp-rule {
+  width: 100% !important;
+  margin: 10px 0 !important;
+  height: 1px !important;
+  background: rgba(23, 24, 28, 0.14) !important;
+}
+
+#left-wall-plaque .lwp-meter {
+  width: 100% !important;
+  margin: 0 0 10px 0 !important;
+  justify-content: space-between !important;
+}
+
+#left-wall-plaque .lwp-specs {
+  width: 100% !important;
+  margin: 0 !important;
+  gap: 4px !important;
+}
+
+#left-wall-plaque .lwp-section-tag {
+  margin: 0 0 7px 0 !important;
+  line-height: 1 !important;
+}
+
+#left-wall-plaque .lwp-moods {
+  width: 100% !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#left-wall-plaque .lwp-mood {
+  padding: 3.5px 7px !important;
+  font-size: 7.5px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-mood-status {
+  margin: 6px 0 0 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  line-height: 1.2 !important;
+}
+
+#left-wall-plaque .lwp-mood-status:empty {
+  display: none !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-actions {
+  width: 100% !important;
+  display: flex !important;
+  gap: 5px !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-recent {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  margin: 0 !important;
+}
+
+#left-wall-plaque .lwp-recent-item {
+  width: 100% !important;
+  padding: 1px 0 !important;
+}
