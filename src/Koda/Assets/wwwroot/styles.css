@@ -3528,3 +3528,186 @@ body,
   cursor: pointer !important;
   z-index: 60 !important;
 }
+/* === Veyraq 60/120fps Tactile Spring Motion & Smoothness System === */
+:root {
+  --ease-spring-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 1. Smooth ABOUT Overlay & Sheet Entrance/Exit */
+#about-page-overlay {
+  display: flex !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition:
+    opacity 0.28s var(--ease-spring-ui),
+    visibility 0.28s linear,
+    backdrop-filter 0.28s var(--ease-spring-ui) !important;
+}
+
+#about-page-overlay.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+#about-page-overlay .ap-sheet {
+  opacity: 0;
+  transform: translateY(14px) scale(0.972);
+  will-change: transform, opacity;
+  transition:
+    transform 0.36s var(--ease-spring-ui),
+    opacity 0.28s var(--ease-spring-ui);
+}
+
+#about-page-overlay.open .ap-sheet {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 2. Tactile Vinyl & Turntable Micro-Physics */
+#vinyl-disc {
+  will-change: transform, opacity;
+  transition:
+    transform 0.85s var(--ease-spring-ui),
+    opacity 0.38s var(--ease-spring-ui),
+    box-shadow 0.45s var(--ease-spring-ui) !important;
+}
+
+#vinyl-disc.out:hover {
+  transform: translateX(134px);
+}
+
+#vinyl-spin-layer {
+  will-change: transform;
+}
+
+#arm-rod-wrap {
+  will-change: transform;
+  transition: transform 0.95s var(--ease-spring-ui) !important;
+}
+
+#active-sleeve {
+  will-change: transform, opacity, box-shadow;
+  transition:
+    transform 0.55s var(--ease-spring-ui),
+    opacity 0.4s var(--ease-spring-ui),
+    box-shadow 0.6s var(--ease-spring-ui) !important;
+}
+
+#active-sleeve:hover {
+  transform: translateY(-2px);
+}
+
+/* 3. Vinyl Shelf Spines Tactile Spring Lift */
+#shelf-ledge .spine,
+.spine {
+  will-change: transform;
+  transition:
+    transform 0.34s var(--ease-spring-ui),
+    box-shadow 0.34s var(--ease-spring-ui),
+    filter 0.28s var(--ease-spring-ui) !important;
+}
+
+#shelf-ledge .spine:hover,
+.spine:hover {
+  transform: translateY(-11px) rotate(-1.4deg) scale(1.03);
+  box-shadow: 0 14px 24px -8px rgba(23, 24, 28, 0.38);
+  z-index: 12;
+}
+
+#shelf-ledge .spine:active,
+.spine:active {
+  transform: translateY(-5px) scale(0.98);
+  transition-duration: 0.12s !important;
+}
+
+/* 4. Synced Lyrics Smooth Glide & Focus */
+#lyrics-scroll {
+  scroll-behavior: smooth;
+}
+
+.lyric-line {
+  transform-origin: left center;
+  will-change: transform, opacity;
+  transition:
+    transform 0.38s var(--ease-spring-ui),
+    opacity 0.34s var(--ease-spring-ui),
+    color 0.3s var(--ease-spring-ui) !important;
+}
+
+.lyric-line.active {
+  transform: translateX(3px) scale(1.025);
+}
+
+/* 5. Responsive Tactile Button & Waveform Feedback */
+.toggle-btn,
+.pc-btn,
+.ap-close-btn,
+.ap-btn-primary,
+.ap-btn-secondary,
+#console-3d-plaque,
+#btn-flip,
+.rwl-nudge button,
+.lwp-btn {
+  transition:
+    transform 0.22s var(--ease-spring-ui),
+    background-color 0.22s var(--ease-spring-ui),
+    color 0.22s var(--ease-spring-ui),
+    border-color 0.22s var(--ease-spring-ui),
+    box-shadow 0.22s var(--ease-spring-ui),
+    opacity 0.22s var(--ease-spring-ui) !important;
+}
+
+.toggle-btn:active,
+.pc-btn:active,
+.ap-close-btn:active,
+.ap-btn-primary:active,
+#console-3d-plaque:active,
+#btn-flip:active,
+.rwl-nudge button:active,
+.lwp-btn:active {
+  transform: scale(0.93) !important;
+  transition-duration: 0.09s !important;
+}
+
+#console-3d-plaque:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(23, 24, 28, 0.24);
+}
+
+.wf-bar {
+  will-change: transform, background-color;
+  transition:
+    transform 0.26s var(--ease-spring-ui),
+    background-color 0.24s var(--ease-spring-ui),
+    opacity 0.24s var(--ease-spring-ui) !important;
+}
+
+#pc-bar:hover .wf-bar.played {
+  transform: scaleY(1.14);
+}
+
+/* 6. Status Banner & Drawer Smooth Slide */
+#status-banner {
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 0.28s var(--ease-spring-ui),
+    transform 0.32s var(--ease-spring-ui) !important;
+}
+
+#status-banner.show,
+#status-banner[style*="opacity: 1"] {
+  transform: translate(-50%, 0);
+}
+
+/* Respect Windows Reduced Motion Setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
