@@ -157,10 +157,12 @@ const canvasEl = document.getElementById("canvas");
 function layoutScene() {
   const vw = viewportEl.clientWidth || window.innerWidth;
   const vh = viewportEl.clientHeight || window.innerHeight;
-  const scale = Math.min(vw / 1600, vh / 893);
+  const scale = Math.max(vw / 1600, vh / 893);
+  const leftPx = Math.round((vw - 1600 * scale) / 2);
+  const topPx = Math.round((vh - 893 * scale) / 2);
   canvasEl.style.zoom = String(scale);
-  canvasEl.style.left = `${Math.round((vw - 1600 * scale) / 2)}px`;
-  canvasEl.style.top = `${Math.round((vh - 893 * scale) / 2)}px`;
+  canvasEl.style.setProperty("left", `${leftPx}px`, "important");
+  canvasEl.style.setProperty("top", `${topPx}px`, "important");
 }
 window.addEventListener("resize", layoutScene);
 layoutScene();
