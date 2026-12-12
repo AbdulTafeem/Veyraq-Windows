@@ -859,12 +859,43 @@ if (window.chrome && window.chrome.webview) {
   });
 }
 
-document.getElementById("pc-bar").addEventListener("click", (e) => {
-  if (currentDuration <= 0) return;
-  const rect = e.currentTarget.getBoundingClientRect();
-  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-  postToHost({ type: "seek", seconds: ratio * currentDuration });
-});
+(function bindSeekBar() {
+  const bar = document.getElementById("pc-bar");
+  if (!bar) return;
+  let seeking = false;
+  const seekAtClientX = (clientX, commit) => {
+    const dur = currentDuration > 0 ? currentDuration : (pulledRecord?.duration || 0);
+    if (dur <= 0) return;
+    const rect = bar.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const targetSec = ratio * dur;
+    lastTickPos = targetSec;
+    lastTickStamp = performance.now();
+    document.getElementById("pc-bar-fill").style.width = `${(ratio * 100).toFixed(2)}%`;
+    document.getElementById("pc-pos").textContent = formatTime(targetSec);
+    if (typeof updateTonearmFromProgress === "function") updateTonearmFromProgress(targetSec, dur);
+    if (commit) postToHost({ type: "seek", seconds: targetSec });
+  };
+  bar.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    seeking = true;
+    bar.setPointerCapture?.(e.pointerId);
+    seekAtClientX(e.clientX, false);
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (seeking) seekAtClientX(e.clientX, false);
+  });
+  bar.addEventListener("pointerup", (e) => {
+    if (!seeking) return;
+    seeking = false;
+    seekAtClientX(e.clientX, true);
+  });
+  bar.addEventListener("click", (e) => {
+    e.stopPropagation();
+    seekAtClientX(e.clientX, true);
+  });
+})();
 
 document.getElementById("pc-vol").addEventListener("input", (e) => {
   const val = Number(e.target.value);

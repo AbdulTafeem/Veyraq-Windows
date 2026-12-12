@@ -918,18 +918,12 @@ public sealed class VeyraqWebBridge : IDisposable
     private void OnPlayStateChanged()
     {
         var playback = PlaybackService.Instance;
-        var state = (playback.IsPlaying, playback.IsLoading, (int)Math.Round(App.Volume));
-        if (_lastSentPlayState == state)
-        {
-            return;
-        }
-
-        _lastSentPlayState = state;
+        _lastSentPlayState = (playback.IsPlaying, playback.IsLoading, (int)Math.Round(App.Volume));
         PostMessage(new
         {
             type = "playbackState",
-            isPlaying = state.Item1,
-            isLoading = state.Item2,
+            isPlaying = playback.IsPlaying,
+            isLoading = playback.IsLoading,
             volume = App.Volume,
         });
     }

@@ -3176,3 +3176,32 @@ body,
   object-fit: cover !important;
   background: #ececef !important;
 }
+/* Reliable Seek Bar Hit Target & Z-Index Above Shelf */
+#player-card {
+  z-index: 48 !important;
+}
+
+#pc-bar {
+  height: 14px !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+}
+
+#pc-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(23, 24, 28, 0.14);
+}
+
+#pc-bar-fill {
+  position: relative !important;
+  z-index: 1 !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+}

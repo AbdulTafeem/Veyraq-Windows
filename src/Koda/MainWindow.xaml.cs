@@ -897,7 +897,7 @@ public sealed partial class MainWindow : Window
         // Space plays/pauses unless something that types or presses has focus.
         Root.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((_, args) =>
         {
-            if (args.Key != VirtualKey.Space)
+            if (args.Key != VirtualKey.Space || ContentFrame.Content is VeyraqWallPage)
             {
                 return;
             }
