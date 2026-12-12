@@ -2962,3 +2962,42 @@ body.audio-playing .deck-led {
   color: rgba(23, 24, 28, 0.86) !important;
   line-height: 1 !important;
 }
+/* === Centered Larger 3D "ABOUT" On Console Box === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1334px !important;
+  top: 598px !important;
+  width: auto !important;
+  padding: 4px 8px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transform: perspective(780px) rotateY(-18deg) skewY(2deg) translateZ(10px) !important;
+  transform-origin: center center !important;
+  transition: transform 0.24s var(--ease-spring), opacity 0.22s var(--ease-main) !important;
+  z-index: 45 !important;
+}
+
+#console-3d-plaque:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 0.78 !important;
+  transform: perspective(780px) rotateY(-18deg) skewY(2deg) translateZ(16px) translateY(-2px) !important;
+}
+
+#console-3d-plaque .c3d-main {
+  display: block !important;
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.22em !important;
+  color: rgba(23, 24, 28, 0.9) !important;
+  text-shadow:
+    1px 1px 0 rgba(255, 255, 255, 0.85),
+    2px 3px 6px rgba(23, 24, 28, 0.24) !important;
+  line-height: 1 !important;
+}
