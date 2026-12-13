@@ -40,24 +40,24 @@ $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Output) { $Output = Join-Path $repo 'artifacts\release' }
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 
-$dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue)?.Source
+$dotnetCmd = Get-Command dotnet -ErrorAction SilentlyContinue; $dotnet = if ($dotnetCmd) { $dotnetCmd.Source } else { $null }
 if (-not $dotnet) { throw 'dotnet not found on PATH.' }
 
 Write-Host "==> Publishing $Runtime self-contained"
 $publishArgs = @(
-    'publish', 'src\Koda\Koda.csproj',
+    'publish', 'src\Veyraq\Veyraq.csproj',
     '-c', 'Release', '-r', "win-$Runtime", '--self-contained', 'true',
     ('-p:Platform=' + $Runtime), '--nologo', '-v', 'minimal'
 )
 & $dotnet @publishArgs
 if ($LASTEXITCODE -ne 0) { throw "publish failed ($LASTEXITCODE)" }
 
-$publish = Join-Path $repo "src\Koda\bin\$Runtime\Release\net10.0-windows10.0.26100.0\win-$Runtime\publish"
+$publish = Join-Path $repo "src\Veyraq\bin\$Runtime\Release\net10.0-windows10.0.26100.0\win-$Runtime\publish"
 if (-not (Test-Path $publish)) { throw "publish folder not found: $publish" }
 
-$manifestPath = Join-Path $repo 'src\Koda\Package.appxmanifest'
+$manifestPath = Join-Path $repo 'src\Veyraq\Package.appxmanifest'
 $version = ([xml](Get-Content $manifestPath -Raw)).Package.Identity.Version
-$zip = Join-Path $Output "Koda-$version-win-$Runtime-portable.zip"
+$zip = Join-Path $Output "Veyraq-Windows-$Runtime-Beta.zip"
 Write-Host "==> Packaging $zip"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 if (Test-Path $zip) { Remove-Item $zip -Force }
@@ -67,7 +67,7 @@ Write-Host ("    {0:N1} MB" -f ((Get-Item $zip).Length / 1MB))
 if ($CertificateThumbprint) {
     Write-Host "==> Packaging the MSIX (signed with $CertificateThumbprint)"
     $msixArgs = @(
-        'publish', 'src\Koda\Koda.csproj',
+        'publish', 'src\Veyraq\Veyraq.csproj',
         '-c', 'Release', '-r', "win-$Runtime", '--self-contained', 'true',
         ('-p:Platform=' + $Runtime), '--nologo', '-v', 'minimal',
         '-p:EnableMsixTooling=true',
@@ -91,9 +91,9 @@ $wix = Get-Command wix -ErrorAction SilentlyContinue
 if (-not $wix -and (Test-Path 'F:\Tools\koda\wix\wix.exe')) { $wix = Get-Command 'F:\Tools\koda\wix\wix.exe' }
 if ($wix) {
     Write-Host '==> Packaging the MSI'
-    $msi = Join-Path $Output "msi\Koda-$version-win-$Runtime.msi"
+    $msi = Join-Path $Output "msi\Veyraq-Windows-$Runtime-Beta.msi"
     New-Item -ItemType Directory -Force -Path (Split-Path $msi) | Out-Null
-    & $wix.Source build (Join-Path $repo 'installer\Koda.wxs') -arch $Runtime `
+    & $wix.Source build (Join-Path $repo 'installer\Veyraq.wxs') -arch $Runtime `
         "-d" "PublishDir=$publish" "-d" "ProductVersion=$version" -o $msi
     if ($LASTEXITCODE -ne 0) { throw "MSI packaging failed ($LASTEXITCODE)" }
 } else {

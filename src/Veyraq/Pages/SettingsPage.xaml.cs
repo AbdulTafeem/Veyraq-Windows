@@ -1153,6 +1153,29 @@ public sealed partial class SettingsPage : Page
 
     // MARK: about
 
+    private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        CheckUpdatesButton.Content = "Checking...";
+        try
+        {
+            var update = await AppUpdater.CheckForUpdateAsync();
+            if (update is null)
+            {
+                Notice($"You're on the latest Windows Beta ({AppUpdater.CurrentVersionLabel}).");
+            }
+            else
+            {
+                await AppUpdater.PromptAndInstallAsync(XamlRoot, update);
+            }
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+            CheckUpdatesButton.Content = "Check for updates";
+        }
+    }
+
     private void OnRepositoryClick(object sender, RoutedEventArgs e)
     {
         try
