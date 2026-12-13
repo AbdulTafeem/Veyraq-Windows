@@ -8,7 +8,7 @@
     <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <RootNamespace>Koda</RootNamespace>
-    <AssemblyName>Koda</AssemblyName>
+    <AssemblyName>Veyraq</AssemblyName>
     <!-- The About row reads the assembly version; keep it the same as the installer's
          identity (Package.appxmanifest), or the two disagree. -->
     <Version>0.3.0</Version>

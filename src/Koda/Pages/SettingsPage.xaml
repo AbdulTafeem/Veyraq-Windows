@@ -1120,6 +1120,27 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Updates (Public Beta)" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock
+                                Text="Check GitHub Releases for newer Windows Beta builds and install in-app"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button
+                            x:Name="CheckUpdatesButton"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Content="Check for updates"
+                            Click="OnCheckUpdatesClick" />
+                    </Grid>
+                    <Border Style="{StaticResource SettingsDivider}" />
+                    <Grid Style="{StaticResource SettingsRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Source code" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
                                 Text="github.com/Ivorisnoob/Koda-Windows"

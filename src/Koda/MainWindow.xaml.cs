@@ -158,6 +158,23 @@ public sealed partial class MainWindow : Window
         // The taskbar's Jump List: the transport without opening the window.
         JumpList.Apply();
 
+        // Silent background check for newer Windows Beta releases
+        _ = System.Threading.Tasks.Task.Run(async () =>
+        {
+            await System.Threading.Tasks.Task.Delay(3500);
+            var update = await AppUpdater.CheckForUpdateAsync();
+            if (update is not null)
+            {
+                DispatcherQueue.TryEnqueue(async () =>
+                {
+                    if (Content?.XamlRoot is { } root)
+                    {
+                        await AppUpdater.PromptAndInstallAsync(root, update);
+                    }
+                });
+            }
+        });
+
         var dispatch = DispatcherQueue.GetForCurrentThread();
         // Energy Saver quietly stills the decorative motion; the pages that move follow it.
         EnergySaver.Watch(dispatch);

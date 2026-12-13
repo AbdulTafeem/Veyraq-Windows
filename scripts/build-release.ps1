@@ -45,17 +45,17 @@ if (-not $dotnet) { throw 'dotnet not found on PATH.' }
 
 Write-Host "==> Publishing $Runtime self-contained"
 $publishArgs = @(
-    'publish', 'src\Veyraq\Veyraq.csproj',
+    'publish', 'src\Koda\Koda.csproj',
     '-c', 'Release', '-r', "win-$Runtime", '--self-contained', 'true',
     ('-p:Platform=' + $Runtime), '--nologo', '-v', 'minimal'
 )
 & $dotnet @publishArgs
 if ($LASTEXITCODE -ne 0) { throw "publish failed ($LASTEXITCODE)" }
 
-$publish = Join-Path $repo "src\Veyraq\bin\$Runtime\Release\net10.0-windows10.0.26100.0\win-$Runtime\publish"
+$publish = Join-Path $repo "src\Koda\bin\$Runtime\Release\net10.0-windows10.0.26100.0\win-$Runtime\publish"
 if (-not (Test-Path $publish)) { throw "publish folder not found: $publish" }
 
-$manifestPath = Join-Path $repo 'src\Veyraq\Package.appxmanifest'
+$manifestPath = Join-Path $repo 'src\Koda\Package.appxmanifest'
 $version = ([xml](Get-Content $manifestPath -Raw)).Package.Identity.Version
 $zip = Join-Path $Output "Veyraq-Windows-$Runtime-Beta.zip"
 Write-Host "==> Packaging $zip"
@@ -67,7 +67,7 @@ Write-Host ("    {0:N1} MB" -f ((Get-Item $zip).Length / 1MB))
 if ($CertificateThumbprint) {
     Write-Host "==> Packaging the MSIX (signed with $CertificateThumbprint)"
     $msixArgs = @(
-        'publish', 'src\Veyraq\Veyraq.csproj',
+        'publish', 'src\Koda\Koda.csproj',
         '-c', 'Release', '-r', "win-$Runtime", '--self-contained', 'true',
         ('-p:Platform=' + $Runtime), '--nologo', '-v', 'minimal',
         '-p:EnableMsixTooling=true',
@@ -93,7 +93,7 @@ if ($wix) {
     Write-Host '==> Packaging the MSI'
     $msi = Join-Path $Output "msi\Veyraq-Windows-$Runtime-Beta.msi"
     New-Item -ItemType Directory -Force -Path (Split-Path $msi) | Out-Null
-    & $wix.Source build (Join-Path $repo 'installer\Veyraq.wxs') -arch $Runtime `
+    & $wix.Source build (Join-Path $repo 'installer\Koda.wxs') -arch $Runtime `
         "-d" "PublishDir=$publish" "-d" "ProductVersion=$version" -o $msi
     if ($LASTEXITCODE -ne 0) { throw "MSI packaging failed ($LASTEXITCODE)" }
 } else {

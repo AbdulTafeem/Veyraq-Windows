@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-namespace Veyraq.Services;
+namespace Koda.Services;
 
 public sealed record AppUpdateInfo(string TagName, Version Version, string DownloadUrl, string Notes);
 
