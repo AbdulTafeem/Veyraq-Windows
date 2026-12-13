@@ -83,7 +83,7 @@ public sealed partial class LibraryPage : Page
                 items = [.. library.UserPlaylists.Select(p => (object)new UserPlaylistRow(p)),
                     .. library.Playlists.Select(p => (object)CardItem.From(new MusicItem.PlaylistRecord(p)))];
                 Items.ItemTemplate = rowTemplate;
-                empty = ("No playlists yet", "Save a playlist with its heart button, or import yours from Koda for Android.", "");
+                empty = ("No playlists yet", "Save a playlist with its heart button, or import yours from an Android backup.", "");
                 break;
             case "albums":
                 _songs = [];

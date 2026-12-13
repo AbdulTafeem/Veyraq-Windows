@@ -109,7 +109,7 @@ public static class Dialogs
         var panel = new StackPanel { Spacing = 12, MinWidth = 360 };
         panel.Children.Add(new TextBlock
         {
-            Text = "Lossless downloads come from a server you run or have access to. Koda has none built in.",
+            Text = "Lossless downloads come from a server you run or have access to. Veyraq has none built in.",
             Style = caption,
             Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
             TextWrapping = TextWrapping.Wrap,

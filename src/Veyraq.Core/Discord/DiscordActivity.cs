@@ -44,7 +44,7 @@ public sealed record DiscordActivity
     public const int MaxImage = 300;
     /// <summary>Discord recommends artwork of at least this many pixels a side.</summary>
     public const int ArtworkPixels = 1024;
-    public const string ReleasesUrl = "https://github.com/Tafeem/Veyraq-Windows/releases";
+    public const string ReleasesUrl = "https://github.com/AbdulTafeem/Veyraq-Windows/releases";
     /// <summary>Not whitespace, so Discord does not trim it away again.</summary>
     private const char Pad = '⠀';
 
@@ -75,7 +75,7 @@ public sealed record DiscordActivity
         var buttons = new List<(string, string)>();
         if (songUrl is not null) buttons.Add(("Listen on YouTube Music", songUrl));
         // Buttons are plain links and can't open Koda, so the label says where the tap goes.
-        buttons.Add(("Get Koda", ReleasesUrl));
+        buttons.Add(("Get Veyraq", ReleasesUrl));
         return new DiscordActivity
         {
             Details = title,

@@ -158,7 +158,7 @@ public sealed partial class LastFmPage : Page
         HistorySkeleton.Content = null;
         if (tracks.Length == 0)
         {
-            HistoryEmpty.Show("Nothing scrobbled yet", "Songs you play in Koda appear here once they count.", "");
+            HistoryEmpty.Show("Nothing scrobbled yet", "Songs you play in Veyraq appear here once they count.", "");
             HistoryEmpty.Visibility = Visibility.Visible;
             return;
         }
@@ -383,7 +383,7 @@ public sealed partial class LastFmPage : Page
     {
         var waiting = LastFm.Queued.Length;
         var message = waiting == 0
-            ? "Koda forgets your account and API keys on this PC. Your Last.fm history stays on Last.fm."
+            ? "Veyraq forgets your account and API keys on this PC. Your Last.fm history stays on Last.fm."
             : $"{waiting} plays haven't been sent yet and will be lost. Your Last.fm history stays on Last.fm.";
         if (await Dialogs.ConfirmAsync("Disconnect Last.fm?", message, "Disconnect and Forget Keys"))
         {

@@ -181,7 +181,7 @@ public static class SongMenu
     private static void Hide(Song song, Action change)
     {
         change();
-        App.Shell?.Note($"Koda will suggest less like “{song.Title}”.");
+        App.Shell?.Note($"Veyraq will suggest less like “{song.Title}”.");
         if (PlaybackService.Instance.CurrentSong?.Id == song.Id && App.Library.IsUnwanted(song))
         {
             _ = PlaybackService.Instance.NextAsync();

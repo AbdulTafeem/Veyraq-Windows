@@ -111,7 +111,7 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         // Shell integration that must exist before the first window: the Run entry
-        // follows the listener's setting, and veyraq:// links point at this build.
+        // follows the listener's setting, and koda:// links point at this build.
         Veyraq.Interop.Startup.Sync();
         Veyraq.Interop.ProtocolActivation.Register();
 
@@ -153,14 +153,14 @@ public partial class App : Application
         Settings.Changed += _ => ShareOnDiscord();
         ShareOnDiscord();
 
-        // A cold veyraq:// launch or a Jump List task carries its argument on this
+        // A cold koda:// launch or a Jump List task carries its argument on this
         // process's command line.
         if (Veyraq.Interop.SingleInstance.StartupArguments.Count > 0)
         {
             HandleArguments(Shell, Veyraq.Interop.SingleInstance.StartupArguments);
         }
 
-        // A second launch (taskbar, Start, Search, veyraq://) is redirected here by
+        // A second launch (taskbar, Start, Search, koda://) is redirected here by
         // Program/SingleInstance: show the window the listener already has. The
         // callback arrives on a pool thread, so everything UI happens on ours.
         var dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
@@ -175,7 +175,7 @@ public partial class App : Application
         }));
     }
 
-    /// <summary>Shell activations that arrive as arguments: Jump List tasks and veyraq:// links.</summary>
+    /// <summary>Shell activations that arrive as arguments: Jump List tasks and koda:// links.</summary>
     private static void HandleArguments(MainWindow shell, System.Collections.Generic.IReadOnlyList<string> args)
     {
         Veyraq.Interop.JumpList.Handle(shell, args);

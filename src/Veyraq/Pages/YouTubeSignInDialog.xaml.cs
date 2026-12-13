@@ -13,7 +13,7 @@ namespace Veyraq.Pages;
 /// <summary>
 /// Signing in to YouTube Music on Google's own page, in a WebView2 with a fresh temporary
 /// profile: a second sign-in can never silently be the first one again, and nothing of Google's
-/// stays behind once the dialog closes. Koda never sees the password; once Google sends the
+/// stays behind once the dialog closes. Veyraq never sees the password; once Google sends the
 /// browser back to YouTube Music, the youtube.com cookies it set are the session.
 /// </summary>
 public sealed partial class YouTubeSignInDialog : ContentDialog
@@ -61,7 +61,7 @@ public sealed partial class YouTubeSignInDialog : ContentDialog
     public YouTubeSignInDialog()
     {
         InitializeComponent();
-        _profileFolder = Path.Combine(Path.GetTempPath(), "Koda",
+        _profileFolder = Path.Combine(Path.GetTempPath(), "Veyraq",
             "youtube-signin-" + Guid.NewGuid().ToString("N"));
         Browser.Loaded += OnBrowserLoaded;
         Browser.NavigationCompleted += OnNavigationCompleted;
@@ -228,8 +228,8 @@ public sealed partial class YouTubeSignInDialog : ContentDialog
     private static string SignInProblem(MusicException error) => error.Kind switch
     {
         MusicException.Reason.SignedOut => "YouTube didn't accept the sign-in. Try again in a moment.",
-        MusicException.Reason.Network => "Koda couldn't reach YouTube. Check the connection and try again.",
-        MusicException.Reason.RateLimited => "YouTube asked Koda to wait a moment. Try again shortly.",
+        MusicException.Reason.Network => "Veyraq couldn't reach YouTube. Check the connection and try again.",
+        MusicException.Reason.RateLimited => "YouTube asked Veyraq to wait a moment. Try again shortly.",
         _ => "YouTube Music didn't accept the sign-in. Try again in a moment.",
     };
 

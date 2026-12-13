@@ -88,7 +88,7 @@ public sealed class LastFm : IDisposable
         _stateFile = Path.Combine(directory, "lastfm.json");
         _secrets = secrets;
         _http = new HttpClient(handler ?? new SocketsHttpHandler()) { Timeout = TimeSpan.FromSeconds(25) };
-        _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Koda/1.0 (https://github.com/Tafeem/Veyraq-Windows)");
+        _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Veyraq/1.0 (https://github.com/AbdulTafeem/Veyraq-Windows)");
         Load();
     }
 

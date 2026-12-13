@@ -19,18 +19,22 @@ public record Artwork(Uri Url, int Width = 0, int Height = 0)
     public Uri Resized(int pixels)
     {
         var s = Url.ToString();
-        if (s.Contains("i.ytimg.com/vi/") && pixels >= 300)
+                if (s.Contains("i.ytimg.com/vi/"))
         {
-            var upgraded = Regex.Replace(s, @"/(?:default|mqdefault|hqdefault|sddefault)\.jpg(\?.*)?$", "/maxresdefault.jpg");
-            return Uri.TryCreate(upgraded, UriKind.Absolute, out var ytUri) ? ytUri : Url;
+            if (pixels >= 720)
+            {
+                var hd = Regex.Replace(s, @"/(default|mqdefault|hqdefault|sddefault)\.(jpg|webp)(\?.*)?$", "/maxresdefault.jpg");
+                return Uri.TryCreate(hd, UriKind.Absolute, out var hdUri) ? hdUri : Url;
+            }
+            return Url;
         }
         if (!(s.Contains("googleusercontent.com") || s.Contains("ggpht.com"))) return Url;
         var separator = s.LastIndexOf('=');
         if (separator < 0) return Url;
         var head = s[..separator];
         var directives = s[separator..];
-        directives = Regex.Replace(directives, @"w\d+-h\d+", $"w{pixels}-h{pixels}");
-        directives = Regex.Replace(directives, @"(?<![a-z])s\d+", $"s{pixels}");
+        var safePx = Math.Min(pixels, 1080); directives = Regex.Replace(directives, @"w\d+-h\d+", $"w{safePx}-h{safePx}");
+        directives = Regex.Replace(directives, @"(?<![a-z])s\d+", $"s{safePx}");
         return Uri.TryCreate(head + directives, UriKind.Absolute, out var rewritten) ? rewritten : Url;
     }
 }

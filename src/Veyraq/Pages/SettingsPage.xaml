@@ -267,7 +267,7 @@
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Close to the tray" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
-                                Text="Closing the window keeps Koda in the notification area, still playing."
+                                Text="Closing the window keeps Veyraq in the notification area, still playing."
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 TextWrapping="Wrap" />
@@ -357,7 +357,7 @@
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Open at login" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
-                                Text="Start Koda when you sign in to Windows."
+                                Text="Start Veyraq when you sign in to Windows."
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 TextWrapping="Wrap" />
@@ -399,7 +399,7 @@
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Song notifications" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
-                                Text="A notification with the song, with Previous, Play and Next, while Koda is minimized or in the tray."
+                                Text="A notification with the song, with Previous, Play and Next, while Veyraq is minimized or in the tray."
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 TextWrapping="Wrap" />
@@ -647,7 +647,7 @@
                         <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock Text="Theme" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
-                                Text="Follow Windows, or keep Koda light or dark."
+                                Text="Follow Windows, or keep Veyraq light or dark."
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 TextWrapping="Wrap" />
@@ -1061,7 +1061,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="Import from Koda for Android" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="Import from Android backup" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock
                                 x:Name="AndroidImportText"
                                 Style="{ThemeResource CaptionTextBlockStyle}"

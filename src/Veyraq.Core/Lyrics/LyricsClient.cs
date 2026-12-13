@@ -452,7 +452,7 @@ public sealed class LyricsClient : IDisposable
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, full);
-            request.Headers.TryAddWithoutValidation("User-Agent", "Koda for Windows (https://github.com/Tafeem/Veyraq-Windows)");
+            request.Headers.TryAddWithoutValidation("User-Agent", "Veyraq for Windows (https://github.com/AbdulTafeem/Veyraq-Windows)");
             request.Headers.TryAddWithoutValidation("Accept", "application/json, application/xml, text/plain, */*");
             using var response = await _http.SendAsync(request, cancellation).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)

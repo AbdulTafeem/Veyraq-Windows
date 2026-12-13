@@ -183,8 +183,6 @@ internal sealed class LyricsPanel : IDisposable
     public Func<double>? PositionSource { get; set; }
 
     /// <summary>The listener's correction for this song, in seconds.</summary>
-    public Windows.UI.Color AccentColor { get; set; } = Windows.UI.Color.FromArgb(0xFF, 0xB8, 0xD4, 0xFF);
-
     public double Offset
     {
         get => _offset;
@@ -245,7 +243,7 @@ internal sealed class LyricsPanel : IDisposable
         {
             var line = lyrics.Lines[index];
             var settings = Veyraq.Core.Settings.Current;
-            var fontSize = Math.Max(26, settings.LyricsFontSize);
+            var fontSize = settings.LyricsFontSize;
             var row = new Row
             {
                 Line = line,
@@ -524,8 +522,8 @@ internal sealed class LyricsPanel : IDisposable
             foreach (var other in _rows)
             {
                 var distance = Math.Abs(_rows.IndexOf(other) - index);
-                other.Opacity = other == row ? 1 : distance <= 1 ? 0.52 : 0.32;
-                other.Scale = other == row ? 1.06 : 0.94;
+                other.Opacity = other == row ? 1 : distance <= 1 ? 0.5 : 0.36;
+                other.Scale = other == row ? 1 : 0.99;
             }
 
             if (!_userScrolled)
@@ -680,9 +678,8 @@ internal sealed class LyricsPanel : IDisposable
         var front = fill * (1 + Feather);
         var stops = word.Fill.GradientStops;
         stops[0].Offset = 0;
-        stops[0].Color = Brush(0xFF).Color;
         stops[1].Offset = Math.Max(0, front - Feather);
-        stops[1].Color = AccentColor;
+        stops[1].Color = Brush(0xFF).Color;
         stops[2].Offset = Math.Min(1, Math.Max(front, 0.0001));
         stops[2].Color = Brush(0x61).Color;
 

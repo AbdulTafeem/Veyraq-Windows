@@ -23,7 +23,7 @@
                 <Button x:Name="ShuffleButton" Click="OnShuffleClick" ToolTipService.ToolTip="Shuffle">
                     <FontIcon Glyph="&#xE8B1;" FontSize="14" />
                 </Button>
-                <Button Click="OnImportClick" ToolTipService.ToolTip="Add likes, playlists and history from a Koda for Android backup">
+                <Button Click="OnImportClick" ToolTipService.ToolTip="Add likes, playlists and history from an Android library backup">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE8B5;" FontSize="14" />
                         <TextBlock Text="Import" />
@@ -65,14 +65,14 @@
             <FontIcon Glyph="&#xE8F1;" FontSize="40" HorizontalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
             <TextBlock Text="Your library starts here" HorizontalAlignment="Center" Style="{ThemeResource SubtitleTextBlockStyle}" />
             <TextBlock
-                Text="Songs you like, and the albums, playlists and artists you save, gather here. Coming from Koda on your phone? Bring your likes, playlists and history along."
+                Text="Songs you like, and the albums, playlists and artists you save, gather here. Coming from Veyraq on your phone? Bring your likes, playlists and history along."
                 HorizontalAlignment="Center"
                 TextAlignment="Center"
                 TextWrapping="Wrap"
                 Style="{ThemeResource BodyTextBlockStyle}"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,8,0,0">
-                <Button Style="{ThemeResource AccentButtonStyle}" Content="Import from Koda for Android" Click="OnImportClick" />
+                <Button Style="{ThemeResource AccentButtonStyle}" Content="Import from Android backup" Click="OnImportClick" />
                 <Button Content="Search music" Click="OnSearchClick" />
             </StackPanel>
         </StackPanel>

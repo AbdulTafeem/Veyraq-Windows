@@ -134,7 +134,7 @@ internal static class Notifications
         {
             var notification = new AppNotificationBuilder()
                 .AddArgument("action", "show")
-                .AddText("Koda couldn't play that")
+                .AddText("Veyraq couldn't play that")
                 .AddText(message)
                 .SetTag(FaultTag)
                 .SetGroup(FaultGroup)

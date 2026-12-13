@@ -266,7 +266,7 @@ public sealed class Downloads : IDisposable
                 // Read before Prepare: Prepare discards the file when the length changes.
                 var data = await File.ReadAllBytesAsync(path, cancel.Token).ConfigureAwait(false);
                 var stream = new ResolvedStream(song.Id, new Uri(path),
-                    "Koda-Lossless/1.0", 0, data.LongLength, song.Duration, null, null);
+                    "Veyraq-Lossless/1.0", 0, data.LongLength, song.Duration, null, null);
 
                 _store.Prepare(stream, song);
                 _store.Write(data, 0, song.Id);

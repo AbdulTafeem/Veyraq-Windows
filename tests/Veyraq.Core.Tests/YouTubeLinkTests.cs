@@ -4,7 +4,7 @@ namespace Veyraq.Core.Tests;
 
 /// <summary>
 /// Links pasted into search: the songs, albums, playlists and artists that YouTube,
-/// YouTube Music and veyraq:// addresses point at.
+/// YouTube Music and koda:// addresses point at.
 /// </summary>
 public class YouTubeLinkTests
 {
@@ -26,7 +26,7 @@ public class YouTubeLinkTests
         Assert.Equal(new YouTubeLink.Song("dQw4w9WgXcQ"),
             Link("https://www.youtube.com/embed/dQw4w9WgXcQ"));
         Assert.Equal(new YouTubeLink.Song("dQw4w9WgXcQ"),
-            Link("veyraq://watch?v=dQw4w9WgXcQ"));
+            Link("koda://watch?v=dQw4w9WgXcQ"));
         Assert.Equal(new YouTubeLink.Song("dQw4w9WgXcQ"),
             Link("HTTPS://MUSIC.YOUTUBE.COM/watch?v=dQw4w9WgXcQ"));
     }
@@ -51,7 +51,7 @@ public class YouTubeLinkTests
         Assert.Equal(new YouTubeLink.Playlist("PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i"),
             Link("https://music.youtube.com/browse/VLPL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i"));
         Assert.Equal(new YouTubeLink.Album("MPREb_4pL8gzRtw1p"),
-            Link("veyraq://browse/MPREb_4pL8gzRtw1p"));
+            Link("koda://browse/MPREb_4pL8gzRtw1p"));
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class YouTubeLinkTests
         Assert.Null(Link("https://music.youtube.com/watch?v=dQw4w9WgXc!"));
         Assert.Null(Link("https://music.youtube.com/browse/FOO"));
         Assert.Null(Link("https://music.youtube.com/channel/XYZ"));
-        Assert.Null(Link("veyraq://browse/FOO"));
+        Assert.Null(Link("koda://browse/FOO"));
         Assert.Null(Link(""));
         Assert.Null(Link("the weeknd"));
     }

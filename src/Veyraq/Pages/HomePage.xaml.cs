@@ -1,4 +1,3 @@
-using Microsoft.UI.Xaml.Media;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -40,7 +39,6 @@ public sealed partial class HomePage : Page
     private Mix? _mix;
     private int _pickCount = 12;
     private double _topWidth;
-    private string _activeFilter = "All";
 
     public HomePage()
     {
@@ -51,9 +49,6 @@ public sealed partial class HomePage : Page
     protected override void OnNavigatedTo(NavigationEventArgs args)
     {
         base.OnNavigatedTo(args);
-        ApplyHomeKittyStyle();
-        UpdateFilterPillStyles();
-        App.Settings.Changed += OnHomeSettingsChanged;
         Greeting.Text = DateTime.Now.Hour switch
         {
             >= 5 and < 12 => "Good morning",
@@ -277,64 +272,31 @@ public sealed partial class HomePage : Page
 
     // MARK: drawing
 
-        private void OnFilterPillClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { Tag: string tag } && _activeFilter != tag)
-        {
-            _activeFilter = tag;
-            UpdateFilterPillStyles();
-            if (_state is { } state)
-            {
-                Show(state);
-            }
-        }
-    }
-
-    private void UpdateFilterPillStyles()
-    {
-        var kitty = App.Settings.KittyMode;
-        var activeBg = kitty
-            ? Windows.UI.Color.FromArgb(0xFF, 0xFF, 0x4D, 0x94)
-            : Windows.UI.Color.FromArgb(0xFF, 0x1E, 0xD7, 0x60);
-        var activeFg = kitty ? Microsoft.UI.Colors.White : Windows.UI.Color.FromArgb(0xFF, 0x12, 0x12, 0x12);
-        var idleBg = Windows.UI.Color.FromArgb(0xFF, 0x1F, 0x1F, 0x1F);
-        var idleBorder = Windows.UI.Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF);
-
-        foreach (var btn in new[] { FilterAllBtn, FilterPicksBtn, FilterRecentBtn, FilterArtistsBtn, FilterExploreBtn })
-        {
-            if (btn is null) continue;
-            var selected = string.Equals(btn.Tag as string, _activeFilter, StringComparison.Ordinal);
-            btn.Background = new SolidColorBrush(selected ? activeBg : idleBg);
-            btn.Foreground = new SolidColorBrush(selected ? activeFg : Microsoft.UI.Colors.White);
-            btn.BorderBrush = new SolidColorBrush(selected ? activeBg : idleBorder);
-        }
-    }
-
     private void Show(Saved state)
     {
         Error.Visibility = Visibility.Collapsed;
-        Top.Visibility = _activeFilter is "All" or "Picks" ? Visibility.Visible : Visibility.Collapsed; ShowMix(_activeFilter is "All" or "Picks" ? state.Mix : null);
+        ShowMix(state.Mix);
         var showGlobal = App.Settings.ShowsGlobalContent;
-        PicksStrapline.Text = state.PicksPersonal ? "START WITH THESE" : "TRENDING NOW";
+        PicksStrapline.Text = state.PicksPersonal ? "Start with these" : "Trending now";
         var showPicks = state.Picks.Length > 0 && (state.PicksPersonal || showGlobal);
         PicksPanel.Visibility = showPicks ? Visibility.Visible : Visibility.Collapsed;
         Picks.ItemsSource = showPicks ? state.Picks.Take(_pickCount).ToArray() : [];
 
         var shelves = new List<ShelfView>();
         var recent = App.Library.Recent;
-        if (_activeFilter is "All" or "Recent" && recent.Length > 0)
+        if (recent.Length > 0)
         {
             shelves.Add(ShelfView.Of("Recently played", recent.Take(12).Select(s => (MusicItem)new MusicItem.SongRecord(s))));
         }
 
         var yours = TopArtists();
-        if (_activeFilter is "All" or "Artists" && yours.Length >= 3)
+        if (yours.Length >= 3)
         {
             shelves.Add(new ShelfView("Your top artists", "Based on your listening", [.. yours.Select(a => CardItem.From(
                 new MusicItem.ArtistRecord(new ArtistSummary(a.Id!, a.Name, null, state.ArtistPhotos.GetValueOrDefault(a.Id!)))) with { Subtitle = "" })]));
         }
 
-        if (_activeFilter is "All" or "Explore" && App.Settings.ShowsGlobalContent && state.Charts.Length > 0)
+        if (App.Settings.ShowsGlobalContent && state.Charts.Length > 0)
         {
             shelves.Add(new ShelfView("Charts", "Global and near you", [.. state.Charts.Select(p => CardItem.From(new MusicItem.PlaylistRecord(p)))]));
         }
@@ -346,7 +308,7 @@ public sealed partial class HomePage : Page
                 && !s.Title.Contains("chart", StringComparison.OrdinalIgnoreCase)
                 && !s.Title.Contains("global", StringComparison.OrdinalIgnoreCase)).ToArray();
         }
-        if (_activeFilter is "All" or "Explore") shelves.AddRange(ytShelves.Select(ShelfView.From));
+        shelves.AddRange(ytShelves.Select(ShelfView.From));
         Shelves.Shelves = shelves;
     }
 
@@ -498,34 +460,6 @@ public sealed partial class HomePage : Page
         catch (Exception)
         {
             // Next launch loads from the network instead.
-        }
-    }
-
-    private void OnHomeSettingsChanged(Veyraq.Core.Settings _) => DispatcherQueue.TryEnqueue(ApplyHomeKittyStyle);
-
-        private void ApplyHomeKittyStyle()
-    {
-        var kitty = App.Settings.KittyMode;
-        HomeKittyBadge.Visibility = kitty ? Visibility.Visible : Visibility.Collapsed;
-
-        if (kitty)
-        {
-            MixStop0.Color = Windows.UI.Color.FromArgb(0xFF, 0x70, 0x1A, 0x45);
-            MixStop1.Color = Windows.UI.Color.FromArgb(0xFF, 0xBE, 0x18, 0x5D);
-            MixStop2.Color = Windows.UI.Color.FromArgb(0xFF, 0xF4, 0x72, 0xB6);
-            MixCard.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(0x99, 0xFF, 0x85, 0xB8));
-            MixCard.BorderThickness = new Thickness(1.5);
-            RefreshButton.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0x33, 0xFF, 0x4D, 0x94));
-            RefreshButton.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(0x80, 0xFF, 0x4D, 0x94));
-        }
-        else
-        {
-            MixStop0.Color = Windows.UI.Color.FromArgb(0xFF, 0x5A, 0x4F, 0xCF);
-            MixStop1.Color = Windows.UI.Color.FromArgb(0xFF, 0x8E, 0x44, 0xAD);
-            MixStop2.Color = Windows.UI.Color.FromArgb(0xFF, 0x2C, 0x3E, 0x50);
-            MixCard.BorderThickness = new Thickness(0);
-            RefreshButton.ClearValue(Control.BackgroundProperty);
-            RefreshButton.ClearValue(Control.BorderBrushProperty);
         }
     }
 }

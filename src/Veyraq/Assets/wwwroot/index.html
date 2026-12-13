@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veyraq Music</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="viewport">
+    <div id="canvas">
+      <img
+        id="room-bg"
+        src="assets/room-bg.webp"
+        alt="Minimalist listening room"
+      />
+      <div id="room-color-wash" aria-hidden="true"></div>
+
+      <!-- Physical Turntable Subtle Deck Status Indicator -->
+      <div id="turntable-deck-fx" aria-hidden="true">
+        <span class="deck-led"></span>
+      </div>
+
+      <!-- Sideboard Middle-Door "ABOUT" Trigger -->
+      <button type="button" id="console-3d-plaque" aria-label="About Veyraq" title="About Veyraq">
+        <span class="c3d-main">ABOUT</span>
+      </button>
+
+      <!-- Left Architectural Wall Engine Telemetry Plaque -->
+      <aside id="left-wall-plaque" aria-label="Engine status and library counts">
+        <div class="lwp-kicker">
+          <span class="lwp-dot"></span>
+          <span id="lwp-state">PAUSED</span>
+        </div>
+        <div class="lwp-rule"></div>
+        <div class="lwp-meter" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="lwp-specs">
+          <div class="lwp-row"><span>QUEUE</span><span id="lwp-queue-count">0</span></div>
+          <div class="lwp-row"><span>LIKED</span><span id="lwp-liked-count">0</span></div>
+          <div class="lwp-row"><span>SHELF</span><span id="lwp-shelf-count">0</span></div>
+        </div>
+        <div class="lwp-rule"></div>
+        <div class="lwp-section-tag">MOODS</div>
+        <div class="lwp-moods" id="lwp-moods" aria-label="Curated room moods"></div>
+        <div class="lwp-mood-status" id="lwp-mood-count" aria-live="polite"></div>
+        <div class="lwp-rule"></div>
+        <div class="lwp-section-tag">DECK CONTROLS</div>
+        <div class="lwp-actions">
+          <button type="button" class="lwp-mood" id="lwp-btn-shuffle" title="Shuffle queue">SHUFFLE</button>
+          <button type="button" class="lwp-mood" id="lwp-btn-repeat" title="Cycle repeat">REPEAT</button>
+        </div>
+        <div class="lwp-rule"></div>
+        <div class="lwp-section-tag">RECENT SPINS</div>
+        <div class="lwp-recent" id="lwp-recent-list">
+          <div class="lwp-recent-empty">No spins yet</div>
+        </div>
+      </aside>
+
+      <!-- Main Projection Wall -->
+      <div id="wall" aria-label="Veyraq Record Wall">
+        <div id="wall-ambient-wash" aria-hidden="true"></div>
+
+        <header class="wall-header">
+          <div class="brand-group">
+            <img class="avatar" src="assets/veyraq-logo.svg" alt="Veyraq Music" />
+            <div>
+              <div class="brand-name">Veyraq Music</div>
+              <div class="brand-sub">Listening Room</div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="search-pill">
+              <input id="wall-search" type="search" placeholder="Search music..." aria-label="Search music" />
+            </div>
+
+            <div class="clock-block">
+              <div class="clock-time" id="hud-time">00:00</div>
+              <div class="clock-date" id="hud-date">Monday 1 January</div>
+            </div>
+
+            <div class="hud-rule"></div>
+
+            <button class="bell-btn" id="bell-btn" type="button" aria-label="Random record" title="Random record">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/>
+                <path d="m18 2 4 4-4 4"/>
+                <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/>
+                <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/>
+                <path d="m18 14 4 4-4 4"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <nav class="view-toggle" role="tablist" aria-label="Views">
+          <button class="toggle-btn active" id="btn-wall" type="button" role="tab" aria-selected="true">Wall</button>
+          <button class="toggle-btn" id="btn-shelf" type="button" role="tab" aria-selected="false">Shelf</button>
+          <button class="toggle-btn" id="btn-library" type="button" role="tab" aria-selected="false">Library</button>
+          <button class="toggle-btn" id="btn-queue" type="button" role="tab" aria-selected="false">Queue</button>
+          <button class="toggle-btn active" id="btn-lyrics" type="button" role="tab" aria-selected="true">Lyrics</button>
+        </nav>
+
+        <div id="status-banner" role="status" aria-live="polite"></div>
+
+        <div id="cover-row-stage" aria-label="Featured covers">
+          <div id="cover-track"></div>
+          <div id="focus-caption"></div>
+        </div>
+
+        <div id="active-stage" aria-live="polite">
+          <div id="vinyl-disc" role="button" tabindex="0" aria-label="Play or pause record">
+            <div id="vinyl-spin-layer">
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-runout"></div>
+              <div id="vinyl-label">
+                <img id="vinyl-label-img" src="" alt="" />
+                <span class="spindle-hole"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="active-sleeve" role="button" tabindex="0" aria-label="Album sleeve, press F or click Flip for tracklist">
+            <div id="sleeve-flip-card">
+              <div class="sleeve-face sleeve-front" id="sleeve-front"></div>
+              <div class="sleeve-face sleeve-back" id="sleeve-back" aria-label="Album back cover and tracklist"></div>
+            </div>
+          </div>
+          <button type="button" id="btn-flip-sleeve" aria-label="Flip album sleeve" title="Flip sleeve (F)">FLIP</button>
+
+          <div id="tonearm" aria-hidden="true">
+            <div class="arm-pivot"></div>
+            <div id="arm-rod-wrap">
+              <div class="arm-rod"></div>
+              <div class="arm-headshell"></div>
+            </div>
+          </div>
+
+          <aside id="drawer-panel" aria-label="Library and Queue">
+            <div class="panel-header">
+              <span id="drawer-title">LIBRARY</span>
+              <button class="panel-close" id="drawer-close" type="button" aria-label="Close">ESC</button>
+            </div>
+            <div id="drawer-list"></div>
+          </aside>
+
+          <div id="title-block">
+            <div class="tb-artist" id="tb-artist"></div>
+            <div class="tb-title" id="tb-title"></div>
+            <div class="tb-meta" id="tb-meta"></div>
+          </div>
+
+          <div id="player-card">
+            <img id="pc-thumb" src="" alt="" hidden />
+            <div id="pc-album" hidden></div>
+            <div id="pc-track" hidden></div>
+            <input id="pc-vol" type="range" min="0" max="100" value="100" hidden />
+
+            <div class="pc-progress-row">
+              <span class="pc-time" id="pc-pos">0:00</span>
+              <div class="pc-bar" id="pc-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="pc-waveform" id="pc-waveform" aria-hidden="true"></div>
+                <div class="pc-bar-fill" id="pc-bar-fill" hidden></div>
+              </div>
+              <span class="pc-time" id="pc-dur">0:00</span>
+            </div>
+
+            <div class="pc-controls">
+              <button class="ctrl-btn" id="btn-like" type="button" aria-label="Like song" title="Like song">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous" title="Previous">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="5" x2="6" y2="19"/><polygon points="18 6 9 12 18 18 18 6"/></svg>
+              </button>
+              <button class="ctrl-btn pc-play-hero" id="btn-play" type="button" aria-label="Play or pause" title="Play / Pause (Space)">
+                <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                <svg id="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next" title="Next">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 6 15 12 6 18 6 6"/><line x1="18" y1="5" x2="18" y2="19"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-pc-shuffle" type="button" aria-label="Shuffle" title="Shuffle">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="shelf-hint">Click any cover above or pull a record from the shelf</div>
+      </div>
+
+      <!-- Architectural Right Wall Projection Lyrics -->
+      <aside id="right-wall-lyrics" aria-label="Synced lyrics">
+        <div class="rwl-header">
+          <span class="rwl-label" id="lyrics-mode-tag">LYRICS</span>
+          <span class="rwl-track-sub" id="rwl-track-info"></span>
+          <div class="rwl-nudge" title="Fine-tune lyrics timing">
+            <button type="button" id="btn-lyric-earlier" aria-label="Lyrics earlier">−</button>
+            <button type="button" id="btn-lyric-later" aria-label="Lyrics later">+</button>
+          </div>
+        </div>
+        <div id="lyrics-scroll" role="list">
+          <div class="panel-empty">Select a record to project lyrics</div>
+        </div>
+      </aside>
+      <div id="shelf-shadow"></div>
+      <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
+      <!-- Engraved Console ABOUT Overlay (Museum-Grade Swiss Archival Edition) -->
+      <div id="about-page-overlay" role="dialog" aria-modal="true" aria-labelledby="ap-title">
+        <div class="ap-sheet ap-zine">
+          <div class="ap-paper-grain" aria-hidden="true"></div>
+
+          <div class="ap-zine-top">
+            <div class="ap-zine-meta">
+              <span>OBJECT 001 · SOUND ARCHIVE · CAT. VYQ-01</span>
+              <span>DESIGNED &amp; ENGINEERED BY TAFEEM</span>
+            </div>
+            <button type="button" id="about-page-close" class="ap-close-btn" aria-label="Close About">ESC / CLOSE</button>
+          </div>
+
+          <div class="ap-zine-hero">
+            <div class="ap-zine-title-block">
+              <h2 class="ap-zine-title" id="ap-title">“VEYRAQ MUSIC” / LISTENING ROOM</h2>
+              <div class="ap-zine-sub">ISSUE 001 · PART II — WINDOWS SPATIAL EDITION</div>
+            </div>
+
+            <div class="ap-zine-visual-row">
+              <div class="ap-turntable-plate" id="ap-zine-turntable" title="Click to toggle platter">
+                <span class="ap-deck-screw tl"></span>
+                <span class="ap-deck-screw tr"></span>
+                <span class="ap-deck-screw bl"></span>
+                <span class="ap-deck-screw br"></span>
+                <div class="ap-platter-ring">
+                  <div class="ap-platter-sheen"></div>
+                  <div class="ap-platter-grooves"></div>
+                  <div class="ap-platter-label">
+                    <span>VEYRAQ</span>
+                    <small>33⅓</small>
+                  </div>
+                  <div class="ap-platter-spindle"></div>
+                </div>
+                <div class="ap-zine-arm">
+                  <div class="ap-zine-pivot"></div>
+                  <div class="ap-zine-rod"></div>
+                  <div class="ap-zine-head"></div>
+                </div>
+              </div>
+
+              <div class="ap-zine-specs">
+                <div class="ap-spec-tag">TAFEEM / AUDIO SYSTEM</div>
+                <div class="ap-spec-row"><span>CORE</span><strong>C# / .NET 10 · WINUI 3</strong></div>
+                <div class="ap-spec-row"><span>STAGE</span><strong>1600×893 SPATIAL ROOM</strong></div>
+                <div class="ap-spec-row"><span>ENGINE</span><strong>CROSSFADE · GAPLESS</strong></div>
+                <div class="ap-spec-row"><span>STORAGE</span><strong>100% LOCAL-FIRST</strong></div>
+                <div class="ap-spec-row"><span>AUTHOR</span><strong>MADE BY TAFEEM</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ap-zine-columns">
+            <div class="ap-zine-col ap-editorial-col">
+              <div>
+                <div class="ap-sec-label">01 · ARCHITECTURE &amp; CRAFT</div>
+                <p class="ap-text">
+                  Engineered as a tactile Windows listening room pairing a multi-voice equal-power crossfade audio core with a hardware-accelerated spatial stage, live vinyl physics, and synced LRC projection.
+                </p>
+              </div>
+              <div>
+                <div class="ap-sec-label">02 · TERMS &amp; PRIVACY</div>
+                <p class="ap-text">
+                  Released publicly for open desktop listening and music discovery. Streams, artwork, and lyrics belong to their respective artists and labels. Zero account passwords or telemetry leave your PC. Provided “as is”.
+                </p>
+              </div>
+              <div class="ap-zine-issue-row" aria-hidden="true">
+                <span class="ap-zine-watermark">01</span>
+                <span class="ap-zine-stamp">FIELD NOTES<br/>SOUND EDITION</span>
+              </div>
+            </div>
+
+            <div class="ap-zine-col ap-cassette-card">
+              <div class="ap-cassette-head">
+                <span class="ap-cassette-code" id="ap-version">v0.4.1</span>
+                <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
+              </div>
+
+              <div class="ap-cassette-window" aria-hidden="true">
+                <div class="ap-reel"></div>
+                <div class="ap-tape-bridge"><span>A · VEYRAQ</span></div>
+                <div class="ap-reel"></div>
+              </div>
+
+              <div>
+                <div class="ap-cassette-title">RELEASE CHANNEL</div>
+                <div class="ap-cassette-sub">ABDULTAFEEM / VEYRAQ-WINDOWS</div>
+              </div>
+
+              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.1) · Made by Tafeem.</div>
+
+              <div class="ap-update-actions">
+                <button type="button" id="ap-check-update-btn" class="ap-btn-primary">CHECK UPDATE</button>
+                <a id="ap-release-link" href="https://github.com/AbdulTafeem/Veyraq-Windows/releases/latest" target="_blank" rel="noopener noreferrer" class="ap-btn-secondary" hidden>RELEASE ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ap-footer">
+            <span>FIELD NOTES : SOUND EDITION · MADE BY <strong>TAFEEM</strong></span>
+            <span>VEYRAQ WINDOWS · ALL SYSTEMS NOMINAL</span>
+          </div>
+        </div>
+      </div>
+
+              <div class="ap-zine-specs">
+                <div class="ap-spec-tag">TAFEEM / AUDIO SYSTEM</div>
+                <div class="ap-spec-row"><span>CORE</span><strong>C# / .NET 10 · WINUI 3</strong></div>
+                <div class="ap-spec-row"><span>STAGE</span><strong>1600×893 SPATIAL ROOM</strong></div>
+                <div class="ap-spec-row"><span>ENGINE</span><strong>CROSSFADE · GAPLESS</strong></div>
+                <div class="ap-spec-row"><span>STORAGE</span><strong>100% LOCAL-FIRST</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ap-zine-columns">
+            <div class="ap-zine-col">
+              <div class="ap-sec-label">01 · ARCHITECTURE &amp; CRAFT</div>
+              <p class="ap-text">
+                Built as a tactile Windows listening room pairing a multi-voice equal-power crossfade audio core with a hardware-accelerated spatial stage, live vinyl physics, and synced LRC projection.
+              </p>
+              <div class="ap-sec-label" style="margin-top:10px;">02 · TERMS &amp; PRIVACY</div>
+              <p class="ap-text">
+                Released publicly for open desktop listening and music discovery. Streams and lyrics belong to their respective artists and labels. Zero account passwords or telemetry leave your PC. Provided “as is”.
+              </p>
+            </div>
+
+            <div class="ap-zine-col ap-cassette-card">
+              <div class="ap-cassette-head">
+                <span class="ap-cassette-code" id="ap-version">v0.4.1</span>
+                <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
+              </div>
+              <div class="ap-cassette-title">RELEASE CHANNEL</div>
+              <div class="ap-cassette-sub">GITHUB · ABDULTAFEEM/VEYRAQ-WINDOWS</div>
+              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.1) · Made by Tafeem.</div>
+              <div class="ap-update-actions">
+                <button type="button" id="ap-check-update-btn" class="ap-btn-primary">CHECK UPDATE</button>
+                <a id="ap-release-link" href="https://github.com/AbdulTafeem/Veyraq-Windows/releases/latest" target="_blank" rel="noopener noreferrer" class="ap-btn-secondary" hidden>RELEASE ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ap-zine-watermark" aria-hidden="true">01</div>
+
+          <div class="ap-footer">
+            <span>FIELD NOTES : SOUND EDITION · MADE BY <strong>TAFEEM</strong></span>
+            <span>VEYRAQ WINDOWS · ALL SYSTEMS NOMINAL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

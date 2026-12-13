@@ -5,8 +5,8 @@ namespace Veyraq.Core;
 /// <summary>What a YouTube or YouTube Music link points at.</summary>
 /// <remarks>
 /// Accepts music.youtube.com, youtube.com (www and m), youtu.be, and Koda's own
-/// <c>veyraq://</c> links, which carry the same path and query as a YouTube one
-/// (<c>veyraq://watch?v=…</c>, <c>veyraq://playlist?list=…</c>, <c>veyraq://browse/MPREb_…</c>).
+/// <c>koda://</c> links, which carry the same path and query as a YouTube one
+/// (<c>koda://watch?v=…</c>, <c>koda://playlist?list=…</c>, <c>koda://browse/MPREb_…</c>).
 /// Ported from KodaCore's YouTubeLink.swift.
 /// </remarks>
 public abstract record YouTubeLink
@@ -30,7 +30,7 @@ public abstract record YouTubeLink
     };
 
     private static readonly Regex LinkPattern = new(
-        @"(?:https?://|veyraq://)[^\s<>""']+",
+        @"(?:https?://|koda://)[^\s<>""']+",
         RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -78,9 +78,8 @@ public abstract record YouTubeLink
 
             switch (scheme)
             {
-                case "veyraq":
                 case "koda":
-                    // veyraq://watch?v=… puts the first word in the host.
+                    // koda://watch?v=… puts the first word in the host.
                     if (host.Length > 0)
                     {
                         path.Insert(0, host);

@@ -80,9 +80,6 @@ public sealed class Settings
     /// <summary>The cover's colours drift behind Now Playing; off, they hold still.</summary>
     public bool AnimatesPlayerBackground { get; set; } = true;
 
-    /// <summary>Kitty Mode by Avnisha: baby pink global palette, 3D sculpted Kitty &amp; floating glossy hearts.</summary>
-    public bool KittyMode { get; set; }
-
     /// <summary>Every lyrics service, best first; the order decides which answer wins.</summary>
     public List<LyricsSource> LyricsSourceOrder { get; set; } =
         [LyricsSource.YouLyPlus, LyricsSource.BetterLyrics, LyricsSource.Lrclib];

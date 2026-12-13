@@ -72,6 +72,37 @@ public sealed partial class MainWindow : Window
     private delegate nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam);
     private static readonly WndProc SubclassedProc = OnWndProc;
 
+            private void ConfigureFramelessWallChrome()
+    {
+        TitleBarContent.Visibility = Visibility.Collapsed;
+        Nav.BorderThickness = new Thickness(0);
+        Nav.CornerRadius = new CornerRadius(0);
+        Nav.Margin = new Thickness(0);
+        Nav.Padding = new Thickness(0);
+        Nav.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 236, 236, 239));
+        Root.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 236, 236, 239));
+        ZoomHost.SetValue(Grid.RowProperty, 0);
+        ZoomHost.SetValue(Grid.RowSpanProperty, 2);
+
+        if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
+        {
+            var bar = AppWindow.TitleBar;
+            bar.ExtendsContentIntoTitleBar = true;
+            bar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 23, 24, 28);
+            bar.ButtonInactiveForegroundColor = Windows.UI.Color.FromArgb(140, 23, 24, 28);
+            bar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(22, 23, 24, 28);
+            bar.ButtonHoverForegroundColor = Windows.UI.Color.FromArgb(255, 23, 24, 28);
+            bar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(38, 23, 24, 28);
+            SetTitleBar(null);
+        }
+    }
+
+    public static bool UseClassicKodaUi =>
+        Environment.GetEnvironmentVariable("VEYRAQ_CLASSIC") == "1" ||
+        Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "--classic-koda", StringComparison.OrdinalIgnoreCase));
+
     private PlaybackService Playback => PlaybackService.Instance;
 
     private VideoPlaybackService Video => VideoPlaybackService.Instance;
@@ -84,7 +115,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         _current = this;
 
-        Title = "Veyraq";
+        Title = "Veyraq Music";
         SystemBackdrop = new MicaBackdrop();
 
         var appWindow = AppWindow;
@@ -100,12 +131,15 @@ public sealed partial class MainWindow : Window
         Root.ActualThemeChanged += (_, _) => PaintCaptionButtons();
         PaintCaptionButtons();
         AppTitleBar.SizeChanged += OnTitleBarPartsChanged;
-        Root.SizeChanged += (_, _) => UpdateShellKittyResponsive();
         TitleBarContent.SizeChanged += OnTitleBarPartsChanged;
         Activated += OnActivated;
 
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
         WindowPlacement.Restore(hwnd);
+        if (appWindow.Presenter is OverlappedPresenter startupPresenter)
+        {
+            startupPresenter.Maximize();
+        }
         _previousWndProc = Win32.SetWindowLongPtr(
             hwnd, Win32.GWLP_WNDPROC, Marshal.GetFunctionPointerForDelegate(SubclassedProc));
 
@@ -208,7 +242,18 @@ public sealed partial class MainWindow : Window
 
         ContentFrame.Navigated += OnContentNavigated;
         Nav.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, (_, _) => UpdatePaneChrome());
-        NavigateRoot(typeof(HomePage), null, "home");
+        if (UseClassicKodaUi)
+        {
+            NavigateRoot(typeof(HomePage), null, "home");
+        }
+        else
+        {
+            Nav.IsPaneVisible = false;
+            TitleSearch.Visibility = Visibility.Collapsed;
+            PlayerBar.Visibility = Visibility.Collapsed;
+            ConfigureFramelessWallChrome();
+            NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
+        }
         RefreshSidebar();
 
         OnTrackChanged();
@@ -226,7 +271,7 @@ public sealed partial class MainWindow : Window
             }
             catch (Exception error)
             {
-                App.WriteError("closing Koda", error);
+                App.WriteError("closing Veyraq", error);
             }
             finally
             {
@@ -425,10 +470,6 @@ public sealed partial class MainWindow : Window
             case "video-history":
                 NavigateRoot(typeof(VideoListPage), new VideoListRequest(VideoListKind.History), tag);
                 break;
-            case "kitty-mode":
-                App.Settings.Update(s => s.KittyMode = !s.KittyMode);
-                ShellChrome.ApplyTheme();
-                return;
             case "new-playlist":
                 _ = Dialogs.CreatePlaylistAsync([]);
                 break;
@@ -659,15 +700,15 @@ public sealed partial class MainWindow : Window
         queue.IsEnabled = playlist.Songs.Length > 0;
         menu.Items.Add(queue);
         menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(SongMenu.Item("Rename…", "\uE70F", () => _ = Dialogs.RenamePlaylistAsync(playlist)));
-        menu.Items.Add(SongMenu.Item("Delete playlist…", "\uE74D", () => _ = DeletePlaylistAsync(playlist)));
+        menu.Items.Add(SongMenu.Item("RenameΓÇª", "\uE70F", () => _ = Dialogs.RenamePlaylistAsync(playlist)));
+        menu.Items.Add(SongMenu.Item("Delete playlistΓÇª", "\uE74D", () => _ = DeletePlaylistAsync(playlist)));
         item.ContextFlyout = menu;
         return item;
     }
 
     private async System.Threading.Tasks.Task DeletePlaylistAsync(Veyraq.Core.UserPlaylist playlist)
     {
-        if (!await Dialogs.ConfirmAsync($"Delete “{playlist.Name}”?",
+        if (!await Dialogs.ConfirmAsync($"Delete ΓÇ£{playlist.Name}ΓÇ¥?",
                 "The songs stay wherever else you saved them.", "Delete Playlist"))
         {
             return;
@@ -675,7 +716,18 @@ public sealed partial class MainWindow : Window
 
         if (_currentTag == $"playlist:{playlist.Id}")
         {
+            if (UseClassicKodaUi)
+        {
             NavigateRoot(typeof(HomePage), null, "home");
+        }
+        else
+        {
+            Nav.IsPaneVisible = false;
+            TitleSearch.Visibility = Visibility.Collapsed;
+            PlayerBar.Visibility = Visibility.Collapsed;
+            ConfigureFramelessWallChrome();
+            NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
+        }
         }
 
         App.Library.DeletePlaylist(playlist.Id);
@@ -699,7 +751,7 @@ public sealed partial class MainWindow : Window
         UpNextTitle.Text = next?.Song.Title ?? "";
         UpNextArtist.Text = next is null || string.IsNullOrEmpty(next.Song.ArtistLine)
             ? "Up next"
-            : $"Up next · {next.Song.ArtistLine}";
+            : $"Up next ┬╖ {next.Song.ArtistLine}";
         var label = next is null ? "Up next" : $"Up next: {next.Song}. Open the queue";
         ToolTipService.SetToolTip(UpNextItem, label);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(UpNextItem, label);
@@ -866,7 +918,7 @@ public sealed partial class MainWindow : Window
         // Space plays/pauses unless something that types or presses has focus.
         Root.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((_, args) =>
         {
-            if (args.Key != VirtualKey.Space)
+            if (args.Key != VirtualKey.Space || ContentFrame.Content is VeyraqWallPage)
             {
                 return;
             }
@@ -1096,7 +1148,7 @@ public sealed partial class MainWindow : Window
         ShuffleButton.IsChecked = Playback.Queue.IsShuffled;
         var repeat = Playback.Queue.Repeat;
         RepeatButton.IsChecked = repeat != RepeatMode.Off;
-        RepeatIcon.Glyph = repeat == RepeatMode.One ? "" : "";
+        RepeatIcon.Glyph = repeat == RepeatMode.One ? "εú¡" : "εú«";
         ToolTipService.SetToolTip(RepeatButton, repeat switch
         {
             RepeatMode.All => "Repeat all",
@@ -1126,7 +1178,7 @@ public sealed partial class MainWindow : Window
     private void UpdateLike()
     {
         var liked = Playback.CurrentSong is { } song && App.Library.IsLiked(song);
-        LikeIcon.Glyph = liked ? "" : "";
+        LikeIcon.Glyph = liked ? "ε¡Æ" : "ε¡æ";
         LikeIcon.Foreground = liked
             ? (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"]
             : (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
@@ -1168,7 +1220,7 @@ public sealed partial class MainWindow : Window
     {
         var playing = Playback.IsPlaying;
         var loading = Playback.IsLoading;
-        PlayPauseIcon.Glyph = playing ? "" : "";
+        PlayPauseIcon.Glyph = playing ? "∩ó«" : "∩û░";
         PlayPauseIcon.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
         BarLoading.IsActive = loading;
         BarLoading.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
@@ -1250,7 +1302,7 @@ public sealed partial class MainWindow : Window
     private void OnMuteClick(object sender, RoutedEventArgs e)
     {
         Playback.SetMuted(!Playback.IsMuted);
-        MuteIcon.Glyph = Playback.IsMuted ? "" : "";
+        MuteIcon.Glyph = Playback.IsMuted ? "ε¥Å" : "ε¥º";
         ToolTipService.SetToolTip(MuteButton, Playback.IsMuted ? "Unmute" : "Mute");
     }
 
@@ -1306,7 +1358,7 @@ public sealed partial class MainWindow : Window
         }
 
         menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(SongMenu.Item("Manage profiles…", "\uE713", () => _ = ProfilesDialog.ShowAsync()));
+        menu.Items.Add(SongMenu.Item("Manage profilesΓÇª", "\uE713", () => _ = ProfilesDialog.ShowAsync()));
         menu.ShowAt(ProfileItem);
     }
 
@@ -1342,7 +1394,18 @@ public sealed partial class MainWindow : Window
 
             if (ContentFrame.Content is IVideoPage)
             {
-                NavigateRoot(typeof(HomePage), null, "home");
+                if (UseClassicKodaUi)
+        {
+            NavigateRoot(typeof(HomePage), null, "home");
+        }
+        else
+        {
+            Nav.IsPaneVisible = false;
+            TitleSearch.Visibility = Visibility.Collapsed;
+            PlayerBar.Visibility = Visibility.Collapsed;
+            ConfigureFramelessWallChrome();
+            NavigateRoot(typeof(VeyraqWallPage), null, "veyraq-wall");
+        }
             }
         }
     }
@@ -1351,13 +1414,10 @@ public sealed partial class MainWindow : Window
     /// whole-window player. The picture follows to the bar when the watch page is left.</summary>
     private void UpdateVideoBar()
     {
-                var onWatch = ContentFrame.Content is VideoWatchPage;
+        var onWatch = ContentFrame.Content is VideoWatchPage;
         var onNowPlaying = ContentFrame.Content is NowPlayingPage;
         var videoOn = Video.HasVideo && !onWatch;
-        AppTitleBar.Visibility = onNowPlaying ? Visibility.Collapsed : Visibility.Visible;
-        Root.RowDefinitions[0].Height = onNowPlaying ? new GridLength(0) : new GridLength(32);
-        Nav.IsPaneVisible = !onNowPlaying;
-        PlayerBar.Visibility = !onWatch && !onNowPlaying && !videoOn ? Visibility.Visible : Visibility.Collapsed;
+        var onVeyraqWall = ContentFrame.Content is VeyraqWallPage; PlayerBar.Visibility = !onVeyraqWall && !onWatch && !onNowPlaying && !videoOn ? Visibility.Visible : Visibility.Collapsed;
         VideoBar.Visibility = videoOn && !onNowPlaying ? Visibility.Visible : Visibility.Collapsed;
         if (VideoBar.Visibility == Visibility.Visible)
         {
@@ -1556,7 +1616,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception error)
         {
-            App.WriteError("exiting Koda", error);
+            App.WriteError("exiting Veyraq", error);
         }
         finally
         {
@@ -1681,32 +1741,5 @@ public sealed partial class MainWindow : Window
         }
 
         return 0;
-    }
-
-            public void ApplyKittyThemeState(bool kitty)
-    {
-        var pinkBg = new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0xFF, 0xF0, 0xF7));
-        var pinkPane = new SolidColorBrush(Windows.UI.Color.FromArgb(0xFA, 0xFF, 0xE2, 0xF0));
-        var pinkBar = new SolidColorBrush(Windows.UI.Color.FromArgb(0xFA, 0xFF, 0xD6, 0xEA));
-        var pinkRim = new SolidColorBrush(Windows.UI.Color.FromArgb(0xB8, 0xFF, 0x4D, 0x94));
-        var deepRose = new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0x9D, 0x17, 0x4D));
-
-        Root.Background = kitty ? pinkBg : null;
-        Nav.Background = kitty ? pinkPane : null;
-        AppTitle.Foreground = kitty ? deepRose : (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-        PlayerBar.Background = kitty ? pinkBar : (Brush)Application.Current.Resources["VeyraqGlassDockBackground"];
-        PlayerBar.BorderBrush = kitty ? pinkRim : (Brush)Application.Current.Resources["VeyraqGlassRimBrush"];
-        KittyModeTitle.Text = kitty ? "Kitty Mode: ON" : "Kitty Mode: OFF";
-        var onNowPlaying = ContentFrame.Content is NowPlayingPage;
-        ShellKittyOverlay.Visibility = kitty && !onNowPlaying ? Visibility.Visible : Visibility.Collapsed;
-        UpdateShellKittyResponsive();
-    }
-
-    private void UpdateShellKittyResponsive()
-    {
-        if (Root.FindName("ShellKittyTopRight") is FrameworkElement topKitty)
-        {
-            topKitty.Visibility = Root.ActualWidth >= 1100 ? Visibility.Visible : Visibility.Collapsed;
-        }
     }
 }

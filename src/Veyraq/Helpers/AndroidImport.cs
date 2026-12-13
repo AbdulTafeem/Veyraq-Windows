@@ -15,7 +15,7 @@ public static class AndroidImport
 {
     /// <summary>What Settings says under the row, as the Mac does.</summary>
     public const string Explanation =
-        "Adds the liked songs, playlists, saved albums and playlists, plays and searches from a Koda for Android backup. Nothing here is replaced, and importing the same backup twice adds nothing twice.";
+        "Adds the liked songs, playlists, saved albums and playlists, plays and searches from a Veyraq for Android backup. Nothing here is replaced, and importing the same backup twice adds nothing twice.";
 
     public static async Task RunAsync()
     {

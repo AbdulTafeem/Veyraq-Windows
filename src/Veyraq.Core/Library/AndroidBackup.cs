@@ -41,7 +41,7 @@ public sealed class AndroidBackup
             throw NotABackup();
         var version = (int)(Num(manifest["formatVersion"]) ?? 0);
         if (version > KnownVersion)
-            throw new ReadException("This backup was made by a newer Koda for Android than Koda here can read.", newerVersion: true);
+            throw new ReadException("This backup was made by a newer Android build than Veyraq here can read.", newerVersion: true);
 
         var backup = new AndroidBackup();
         if (Num(manifest["createdAt"]) is { } created && created > 0)
@@ -99,7 +99,7 @@ public sealed class AndroidBackup
         return backup;
     }
 
-    private static ReadException NotABackup() => new("This file isn't a Koda for Android backup.");
+    private static ReadException NotABackup() => new("This file isn't a valid Android library backup.");
 
     private static Dictionary<string, byte[]>? Unzip(byte[] data)
     {

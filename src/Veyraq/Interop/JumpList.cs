@@ -27,7 +27,7 @@ internal static class JumpList
     /// <summary>The Jump List's entries, in the order Windows shows them.</summary>
     private static (string Title, string Description, string Action)[] Tasks =>
     [
-        ("Play/Pause", "Play or pause Koda", "toggle"),
+        ("Play/Pause", "Play or pause Veyraq", "toggle"),
         ("Next", "Play the next song", "next"),
         ("Previous", "Play the previous song", "previous"),
     ];

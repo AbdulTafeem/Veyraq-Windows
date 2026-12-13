@@ -12,7 +12,7 @@ namespace Veyraq.Interop;
 internal static class Startup
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "Koda";
+    private const string ValueName = "Veyraq";
 
     /// <summary>The command Windows will run at sign-in.</summary>
     private static string? Command

@@ -25,8 +25,8 @@
                 CornerRadius="8"
                 Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                 DoubleTapped="OnRestoreTapped"
-                ToolTipService.ToolTip="Open Koda"
-                AutomationProperties.Name="Open Koda">
+                ToolTipService.ToolTip="Open Veyraq"
+                AutomationProperties.Name="Open Veyraq">
                 <Grid>
                     <FontIcon
                         x:Name="CoverGlyph"
@@ -87,8 +87,8 @@
                             Background="Transparent"
                             BorderThickness="0"
                             Click="OnRestoreClick"
-                            ToolTipService.ToolTip="Open Koda"
-                            AutomationProperties.Name="Open Koda">
+                            ToolTipService.ToolTip="Open Veyraq"
+                            AutomationProperties.Name="Open Veyraq">
                             <FontIcon Glyph="&#xE8A7;" FontSize="14" />
                         </Button>
                     </StackPanel>

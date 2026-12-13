@@ -14,7 +14,7 @@
 
         <StackPanel Spacing="2">
             <TextBlock
-                Text="Sign in with your Google account. Koda never sees your password."
+                Text="Sign in with your Google account. Veyraq never sees your password."
                 Style="{ThemeResource CaptionTextBlockStyle}"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 TextWrapping="Wrap" />

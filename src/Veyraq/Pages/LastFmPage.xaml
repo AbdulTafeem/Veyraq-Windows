@@ -82,7 +82,7 @@
                         <StackPanel Grid.Column="1" Spacing="4">
                             <TextBlock Text="Scrobble to Last.fm" Style="{ThemeResource SubtitleTextBlockStyle}" />
                             <TextBlock
-                                Text="Keep a record of what you play in Koda on your Last.fm profile. Koda never sees your password: you approve it on Last.fm's own page."
+                                Text="Keep a record of what you play in Veyraq on your Last.fm profile. Veyraq never sees your password: you approve it on Last.fm's own page."
                                 Style="{ThemeResource BodyTextBlockStyle}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 TextWrapping="Wrap" />
@@ -147,9 +147,9 @@
                             <Border Style="{StaticResource StepNumber}"><TextBlock Text="3" Style="{StaticResource StepNumberText}" /></Border>
                             <StackPanel Grid.Column="1" Spacing="8">
                                 <StackPanel Spacing="2">
-                                    <TextBlock Text="Approve Koda" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="Approve Veyraq" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                                     <TextBlock
-                                        Text="Last.fm opens in your browser. Approve Koda there; Koda finishes connecting by itself."
+                                        Text="Last.fm opens in your browser. Approve Veyraq there; Veyraq finishes connecting by itself."
                                         Style="{ThemeResource CaptionTextBlockStyle}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         TextWrapping="Wrap" />
@@ -172,15 +172,15 @@
                     <StackPanel x:Name="Waiting" Spacing="12" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <ProgressRing IsActive="True" Width="18" Height="18" />
-                            <TextBlock Text="Waiting for you to approve Koda on Last.fm" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="Waiting for you to approve Veyraq on Last.fm" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                         </StackPanel>
                         <TextBlock
-                            Text="Koda connects the moment you approve it. The approval page is good for an hour."
+                            Text="Veyraq connects the moment you approve it. The approval page is good for an hour."
                             Style="{ThemeResource BodyTextBlockStyle}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             TextWrapping="Wrap" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="ApprovedButton" Style="{ThemeResource AccentButtonStyle}" Content="I've approved Koda" Click="OnApprovedClick" />
+                            <Button x:Name="ApprovedButton" Style="{ThemeResource AccentButtonStyle}" Content="I've approved Veyraq" Click="OnApprovedClick" />
                             <Button x:Name="ReopenButton" Content="Open Last.fm again" Click="OnReopenClick" />
                             <Button x:Name="StartOverButton" Content="Start over" Click="OnStartOverClick" />
                         </StackPanel>

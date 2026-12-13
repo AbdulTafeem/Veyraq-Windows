@@ -67,6 +67,9 @@ public sealed class PlaybackService
     /// <summary>Since when the player has been waiting on the network while the listener wants sound.</summary>
     private DateTimeOffset? _stalledSince;
     private DispatcherQueueTimer? _sleepTimer;
+    private DispatcherQueueTimer? _queueSaveTimer;
+    private DateTimeOffset _lastOutputCheck = DateTimeOffset.MinValue;
+    private bool _cachedHasOutput = true;
     private DateTimeOffset? _sleepAt;
     private int? _sleepMinutes;
     private bool _sleepAtEnd;
@@ -149,7 +152,7 @@ public sealed class PlaybackService
         // A 429 arms a hold on background fan-out only; the shell shows it as a ribbon.
         EngineHost.Music.Gate.Throttled += hold => dispatch.TryEnqueue(() => StatusRaised?.Invoke(
             StatusTone.Pacing,
-            $"YouTube asked Koda to slow down - background refreshes pause for {Math.Ceiling(hold.TotalMinutes):F0} min"));
+            $"YouTube asked Veyraq to slow down - background refreshes pause for {Math.Ceiling(hold.TotalMinutes):F0} min"));
 
         _positionTimer = dispatch.CreateTimer();
         _positionTimer.Interval = TimeSpan.FromMilliseconds(500);
@@ -356,6 +359,14 @@ public sealed class PlaybackService
         _queue.Append(songs);
         QueueEdited();
         if (announce) StatusRaised?.Invoke(StatusTone.Pacing, songs.Count == 1 ? $"Added to queue: {songs[0].Title}" : $"Added {songs.Count} songs to the queue");
+    }
+
+    public void ReplaceUpcoming(IReadOnlyList<Song> upcoming)
+    {
+        if (CurrentSong is null) return;
+        _queue.ClearUpcoming();
+        if (upcoming.Count > 0) _queue.Append(upcoming);
+        QueueEdited();
     }
 
     // MARK: transport

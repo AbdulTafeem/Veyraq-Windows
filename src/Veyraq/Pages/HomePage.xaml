@@ -6,70 +6,20 @@
     xmlns:controls="using:Veyraq.Controls"
     xmlns:helpers="using:Veyraq.Helpers"
     NavigationCacheMode="Enabled">
-    <Page.Resources>
-        <Style x:Key="HomeFilterPill" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-            <Setter Property="CornerRadius" Value="18" />
-            <Setter Property="Height" Value="34" />
-            <Setter Property="Padding" Value="16,0" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="BorderThickness" Value="1" />
-        </Style>
-    </Page.Resources>
     <Grid>
         <ScrollViewer x:Name="Scroll">
-            <StackPanel Margin="28,18,28,36" Spacing="26">
+            <StackPanel Margin="26,16,26,32" Spacing="28">
                 <Grid>
-                    <StackPanel Spacing="12">
-                        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                            <TextBlock
-                                x:Name="Greeting"
-                                Text="Home"
-                                FontSize="34"
-                                FontWeight="SemiBold"
-                                CharacterSpacing="-35"
-                                VerticalAlignment="Center" />
-                            <Border
-                                x:Name="HomeKittyBadge"
-                                Visibility="Collapsed"
-                                Background="#26FF4D94"
-                                BorderBrush="#66FF4D94"
-                                BorderThickness="1"
-                                CornerRadius="14"
-                                Padding="11,4"
-                                VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBlock Text="&#x2665;" FontSize="11" Foreground="#FFFF4D94" VerticalAlignment="Center" />
-                                    <TextBlock Text="Avnisha Edition" FontSize="11" FontWeight="SemiBold" Foreground="#FFFF85B8" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="FilterAllBtn" Tag="All" Content="All" Style="{StaticResource HomeFilterPill}" Click="OnFilterPillClick" />
-                            <Button x:Name="FilterPicksBtn" Tag="Picks" Content="Quick Picks" Style="{StaticResource HomeFilterPill}" Click="OnFilterPillClick" />
-                            <Button x:Name="FilterRecentBtn" Tag="Recent" Content="Recently Played" Style="{StaticResource HomeFilterPill}" Click="OnFilterPillClick" />
-                            <Button x:Name="FilterArtistsBtn" Tag="Artists" Content="Top Artists" Style="{StaticResource HomeFilterPill}" Click="OnFilterPillClick" />
-                            <Button x:Name="FilterExploreBtn" Tag="Explore" Content="Charts &amp; Explore" Style="{StaticResource HomeFilterPill}" Click="OnFilterPillClick" />
-                        </StackPanel>
-                    </StackPanel>
-
+                    <TextBlock x:Name="Greeting" Text="Home" Style="{ThemeResource TitleTextBlockStyle}" VerticalAlignment="Center" />
                     <Button
                         x:Name="RefreshButton"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        CornerRadius="18"
-                        Height="34"
-                        Padding="14,0"
-                        Background="#1F1F1F"
-                        BorderBrush="#26FFFFFF"
-                        BorderThickness="1"
                         Click="OnRefreshClick"
                         ToolTipService.ToolTip="Refresh (Ctrl+R)"
                         AutomationProperties.Name="Refresh">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE72C;" FontSize="13" Foreground="White" />
-                            <TextBlock Text="REFRESH" FontSize="11" FontWeight="SemiBold" CharacterSpacing="120" Foreground="White" VerticalAlignment="Center" />
+                            <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                            <TextBlock Text="Refresh" />
                         </StackPanel>
                         <Button.KeyboardAccelerators>
                             <KeyboardAccelerator Key="R" Modifiers="Control" />
@@ -77,9 +27,10 @@
                     </Button>
                 </Grid>
 
+                <!-- The first screenful does the work (Mac sibling): Your Mix beside Quick picks. -->
                 <Grid x:Name="Top" ColumnSpacing="28" RowSpacing="28" SizeChanged="OnTopSizeChanged">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition x:Name="MixColumn" Width="396" />
+                        <ColumnDefinition x:Name="MixColumn" Width="380" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -88,32 +39,24 @@
                     </Grid.RowDefinitions>
 
                     <ContentPresenter x:Name="MixSkeleton" />
-                    <Grid x:Name="MixCard" Height="312" CornerRadius="24" BorderBrush="#26FFFFFF" BorderThickness="1" Visibility="Collapsed" Tapped="OnMixCardTapped">
+                    <Grid x:Name="MixCard" Height="300" CornerRadius="20" Visibility="Collapsed" Tapped="OnMixCardTapped">
                         <Grid.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop x:Name="MixStop0" Color="#FF2D2A4A" Offset="0" />
-                                <GradientStop x:Name="MixStop1" Color="#FF1E1E28" Offset="0.55" />
-                                <GradientStop x:Name="MixStop2" Color="#FF141418" Offset="1" />
+                                <GradientStop x:Name="MixStop0" Color="#FF5A4FCF" Offset="0" />
+                                <GradientStop x:Name="MixStop1" Color="#FF8E44AD" Offset="0.55" />
+                                <GradientStop x:Name="MixStop2" Color="#FF2C3E50" Offset="1" />
                             </LinearGradientBrush>
                         </Grid.Background>
                         <Rectangle>
                             <Rectangle.Fill>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#00000000" Offset="0.25" />
-                                    <GradientStop Color="#B80C0C10" Offset="1" />
+                                    <GradientStop Color="#00000000" Offset="0.35" />
+                                    <GradientStop Color="#99000000" Offset="1" />
                                 </LinearGradientBrush>
                             </Rectangle.Fill>
                         </Rectangle>
                         <StackPanel Padding="24" Spacing="6" VerticalAlignment="Stretch">
-                            <TextBlock
-                                x:Name="MixKicker"
-                                Text="CURATED FOR YOU"
-                                FontSize="10"
-                                FontWeight="Bold"
-                                CharacterSpacing="160"
-                                Foreground="#B3FFFFFF"
-                                Margin="0,0,0,4" />
-                            <ItemsControl x:Name="MixCovers" Margin="0,0,0,12">
+                            <ItemsControl x:Name="MixCovers" Margin="0,0,0,16">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" Spacing="10" />
@@ -121,35 +64,35 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Width="102" Height="102" CornerRadius="14" BorderBrush="#33FFFFFF" BorderThickness="1" Background="#22FFFFFF">
-                                            <Image helpers:Art.Pixels="102" helpers:Art.Source="{Binding}" Stretch="UniformToFill" />
+                                        <Border Width="96" Height="96" CornerRadius="12" Background="#33FFFFFF">
+                                            <Image helpers:Art.Pixels="96" helpers:Art.Source="{Binding}" Stretch="UniformToFill" />
                                         </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock x:Name="MixTitle" Text="Your Mix" Foreground="White" FontSize="26" FontWeight="SemiBold" CharacterSpacing="-25" />
-                            <TextBlock x:Name="MixArtists" Foreground="#CCFFFFFF" FontSize="14" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
-                                <Button Click="OnMixPlayClick" CornerRadius="20" Height="38" Padding="22,0" Background="White" Foreground="#121212" BorderThickness="0">
+                            <TextBlock x:Name="MixTitle" Text="Your Mix" Foreground="White" Style="{ThemeResource TitleTextBlockStyle}" />
+                            <TextBlock x:Name="MixArtists" Foreground="#D9FFFFFF" Style="{ThemeResource BodyTextBlockStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                                <Button Click="OnMixPlayClick" Padding="18,7" Background="White" Foreground="Black" BorderThickness="0">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xF5B0;" FontSize="13" Foreground="#121212" />
-                                        <TextBlock Text="PLAY" FontSize="12" FontWeight="Bold" CharacterSpacing="140" Foreground="#121212" VerticalAlignment="Center" />
+                                        <FontIcon Glyph="&#xF5B0;" FontSize="14" />
+                                        <TextBlock Text="Play" />
                                     </StackPanel>
                                 </Button>
-                                <Button Click="OnMixShuffleClick" CornerRadius="19" Width="38" Height="38" Padding="0" Background="#2EFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" Foreground="White" ToolTipService.ToolTip="Shuffle">
-                                    <FontIcon Glyph="&#xE8B1;" FontSize="14" Foreground="White" />
+                                <Button Click="OnMixShuffleClick" Padding="12,7" Background="#33FFFFFF" Foreground="White" BorderThickness="0" ToolTipService.ToolTip="Shuffle">
+                                    <FontIcon Glyph="&#xE8B1;" FontSize="14" />
                                 </Button>
-                                <Button Click="OnMixSongsClick" CornerRadius="19" Width="38" Height="38" Padding="0" Background="#2EFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" Foreground="White" ToolTipService.ToolTip="Show songs" AutomationProperties.Name="Show the mix's songs">
-                                    <FontIcon Glyph="&#xE8FD;" FontSize="14" Foreground="White" />
+                                <Button Click="OnMixSongsClick" Padding="12,7" Background="#33FFFFFF" Foreground="White" BorderThickness="0" ToolTipService.ToolTip="Show songs" AutomationProperties.Name="Show the mix's songs">
+                                    <FontIcon Glyph="&#xE8FD;" FontSize="14" />
                                 </Button>
                             </StackPanel>
                         </StackPanel>
                     </Grid>
 
-                    <StackPanel x:Name="PicksPanel" Grid.Column="1" Spacing="10">
-                        <StackPanel Margin="6,0,0,0" Spacing="2">
-                            <TextBlock x:Name="PicksStrapline" FontSize="11" FontWeight="SemiBold" CharacterSpacing="120" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="Quick picks" FontSize="22" FontWeight="SemiBold" CharacterSpacing="-25" />
+                    <StackPanel x:Name="PicksPanel" Grid.Column="1" Spacing="8">
+                        <StackPanel Margin="6,0,0,0">
+                            <TextBlock x:Name="PicksStrapline" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="Quick picks" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         </StackPanel>
                         <ContentPresenter x:Name="PicksSkeleton" />
                         <GridView

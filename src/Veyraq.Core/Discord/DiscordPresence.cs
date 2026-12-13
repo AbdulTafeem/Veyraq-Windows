@@ -59,7 +59,7 @@ public sealed class DiscordPresence : IDisposable
 
     /// <summary>Koda's application in the Discord Developer Portal, the same one the Mac and Koda for
     /// Android use. Public by design; it is not a secret.</summary>
-    public const string ApplicationId = "1556607739231346708";
+    public const string ApplicationId = ""; // Disabled until Veyraq Discord ApplicationId is configured
 
     public sealed record Timing
     {

@@ -10,7 +10,7 @@
             <StackPanel Margin="26,16,26,32" Spacing="28">
                 <!-- The photo softened behind, the portrait sharp in front (Mac sibling's blurred square). -->
                 <Grid Height="260" CornerRadius="20" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                    <Image x:Name="Backdrop" helpers:Art.Pixels="900" Stretch="UniformToFill" Opacity="0.45" />
+                    <Image x:Name="Backdrop" helpers:Art.Soft="True" Stretch="UniformToFill" />
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -63,7 +63,7 @@
                         IsItemClickEnabled="True"
                         ItemClick="OnSongClick"
                         ItemContainerStyle="{StaticResource CatalogRowStyle}"
-                        ItemTemplate="{StaticResource TrackRowTemplate}"><ListView.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ListView.ItemsPanel></ListView>
+                        ItemTemplate="{StaticResource TrackRowTemplate}" />
                 </StackPanel>
 
                 <controls:ShelvesView x:Name="Releases" />

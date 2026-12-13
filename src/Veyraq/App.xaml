@@ -9,46 +9,14 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                        </ResourceDictionary.MergedDictionaries>
-
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Default">
-                    <!-- Veyraq Android DESIGN.md Dark Palette + Liquid Glass Tokens -->
-                    <Color x:Key="SystemAccentColor">#B8D4FF</Color>
-                    <Color x:Key="SystemAccentColorLight1">#D0BCFF</Color>
-                    <Color x:Key="SystemAccentColorLight2">#DCE9FF</Color>
-                    <Color x:Key="SystemAccentColorDark1">#8EB6F5</Color>
-                    <SolidColorBrush x:Key="VeyraqGlassDockBackground" Color="#CC161B26" />
-                    <SolidColorBrush x:Key="VeyraqGlassCardBackground" Color="#B81E1E24" />
-                    <SolidColorBrush x:Key="VeyraqGlassRimBrush" Color="#33B8D4FF" />
-                    <SolidColorBrush x:Key="VeyraqGlassSecondaryTint" Color="#26D0BCFF" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Light">
-                    <!-- Veyraq Android DESIGN.md Light Palette + Liquid Glass Tokens -->
-                    <Color x:Key="SystemAccentColor">#2F6BFF</Color>
-                    <Color x:Key="SystemAccentColorLight1">#5C8DFF</Color>
-                    <Color x:Key="SystemAccentColorLight2">#8EB2FF</Color>
-                    <Color x:Key="SystemAccentColorDark1">#1D4ED8</Color>
-                    <SolidColorBrush x:Key="VeyraqGlassDockBackground" Color="#DDF4F7FC" />
-                    <SolidColorBrush x:Key="VeyraqGlassCardBackground" Color="#CCF8FAFF" />
-                    <SolidColorBrush x:Key="VeyraqGlassRimBrush" Color="#332F6BFF" />
-                    <SolidColorBrush x:Key="VeyraqGlassSecondaryTint" Color="#1F2F6BFF" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
-
-            <Style x:Key="LiquidGlassDockStyle" TargetType="Grid">
-                <Setter Property="Background" Value="{ThemeResource VeyraqGlassDockBackground}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource VeyraqGlassRimBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="16" />
-            </Style>
+            </ResourceDictionary.MergedDictionaries>
 
             <helpers:SecondsTextConverter x:Key="SecondsText" />
             <helpers:BoolToVisibilityConverter x:Key="BoolToVisibility" />
 
             <!-- Koda-rounder geometry: the 12/20/28 pattern. -->
-            <CornerRadius x:Key="CoverRadius">16</CornerRadius>
-            <CornerRadius x:Key="ThumbRadius">8</CornerRadius>
+            <CornerRadius x:Key="CoverRadius">12</CornerRadius>
+            <CornerRadius x:Key="ThumbRadius">6</CornerRadius>
 
             <!-- Dense catalog rows: 56 tall, no hover inflation. -->
             <Style x:Key="CatalogRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
@@ -61,7 +29,7 @@
                 <Setter Property="Padding" Value="6" />
                 <Setter Property="Margin" Value="0,0,6,0" />
                 <Setter Property="MinWidth" Value="0" />
-                <Setter Property="VerticalContentAlignment" Value="Top" /><Setter Property="CornerRadius" Value="16" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
             </Style>
 
             <!-- The same card metrics on a GridView: its container is a GridViewItem, and a style for
@@ -70,7 +38,7 @@
                 <Setter Property="Padding" Value="6" />
                 <Setter Property="Margin" Value="0,0,6,0" />
                 <Setter Property="MinWidth" Value="0" />
-                <Setter Property="VerticalContentAlignment" Value="Top" /><Setter Property="CornerRadius" Value="16" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
             </Style>
 
             <!-- A song row: thumb, title over artist line, video chip, duration. -->
@@ -198,7 +166,7 @@
                 <Setter Property="Margin" Value="0" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="VerticalContentAlignment" Value="Top" /><Setter Property="CornerRadius" Value="16" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
             </Style>
 
             <DataTemplate x:Key="VideoCardTemplate">

@@ -6,12 +6,12 @@
     <ItemsControl x:Name="ShelfList">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-                <StackPanel Spacing="32" />
+                <StackPanel Spacing="28" />
             </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate>
-                <Grid RowSpacing="12">
+                <Grid RowSpacing="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -21,28 +21,22 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel VerticalAlignment="Bottom" Margin="4,0,0,0" Spacing="2">
+                    <StackPanel VerticalAlignment="Bottom" Margin="6,0,0,0">
                         <TextBlock
                             Text="{Binding Strapline}"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            CharacterSpacing="120"
+                            Style="{ThemeResource CaptionTextBlockStyle}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Visibility="{Binding HasStrapline, Converter={StaticResource BoolToVisibility}}" />
-                        <TextBlock
-                            Text="{Binding Title}"
-                            FontSize="22"
-                            FontWeight="SemiBold"
-                            CharacterSpacing="-25"
-                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Title}" Style="{ThemeResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
-                        <Button Width="34" Height="34" Padding="0" CornerRadius="17" Background="#1F1F1F" BorderBrush="#26FFFFFF" BorderThickness="1" Click="OnStepLeft" ToolTipService.ToolTip="Scroll left" AutomationProperties.Name="Scroll shelf left">
-                            <FontIcon Glyph="&#xE76B;" FontSize="12" Foreground="White" />
+                    <!-- Wheel scrolls the page; these step the shelf a screen at a time. -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                        <Button Width="32" Height="32" Padding="0" Click="OnStepLeft" ToolTipService.ToolTip="Scroll left" AutomationProperties.Name="Scroll shelf left">
+                            <FontIcon Glyph="&#xE76B;" FontSize="12" />
                         </Button>
-                        <Button Width="34" Height="34" Padding="0" CornerRadius="17" Background="#1F1F1F" BorderBrush="#26FFFFFF" BorderThickness="1" Click="OnStepRight" ToolTipService.ToolTip="Scroll right" AutomationProperties.Name="Scroll shelf right">
-                            <FontIcon Glyph="&#xE76C;" FontSize="12" Foreground="White" />
+                        <Button Width="32" Height="32" Padding="0" Click="OnStepRight" ToolTipService.ToolTip="Scroll right" AutomationProperties.Name="Scroll shelf right">
+                            <FontIcon Glyph="&#xE76C;" FontSize="12" />
                         </Button>
                     </StackPanel>
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Veyraq.Pages.VeyraqWallPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    Background="#FFECECEF">
+
+    <Grid x:Name="HostGrid">
+        <muxc:WebView2
+            x:Name="WallWebView"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            DefaultBackgroundColor="#FFECECEF" />
+    </Grid>
+</Page>

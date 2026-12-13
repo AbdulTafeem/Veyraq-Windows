@@ -37,19 +37,19 @@ public class ClientTests
     [Fact]
     public void DataPathsFollowsTheEnvironmentOverride()
     {
-        var saved = Environment.GetEnvironmentVariable("VEYRAQ_DATA");
+        var saved = Environment.GetEnvironmentVariable("KODA_DATA");
         try
         {
-            Environment.SetEnvironmentVariable("VEYRAQ_DATA", null);
+            Environment.SetEnvironmentVariable("KODA_DATA", null);
             Assert.Equal(DataPaths.DefaultRoot, DataPaths.Root);
 
             var overridePath = Path.Combine(Fixtures.Scratch, "data-root");
-            Environment.SetEnvironmentVariable("VEYRAQ_DATA", overridePath);
+            Environment.SetEnvironmentVariable("KODA_DATA", overridePath);
             Assert.Equal(overridePath, DataPaths.Root);
         }
         finally
         {
-            Environment.SetEnvironmentVariable("VEYRAQ_DATA", saved);
+            Environment.SetEnvironmentVariable("KODA_DATA", saved);
         }
     }
 }

@@ -6,7 +6,7 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:helpers="using:Veyraq.Helpers"
     xmlns:controls="using:Veyraq.Controls"
-    Title="Veyraq">
+    Title="Veyraq Music">
 
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
@@ -53,7 +53,7 @@
                     <Image Source="ms-appx:///Assets/icon.png" Width="18" Height="18" Margin="4,0,0,0" VerticalAlignment="Center" />
                     <TextBlock
                         x:Name="AppTitle"
-                        Text="Veyraq"
+                        Text="Veyraq Music"
                         Margin="8,0,0,0"
                         VerticalAlignment="Center"
                         Style="{ThemeResource CaptionTextBlockStyle}" />
@@ -275,24 +275,6 @@
                                     TextWrapping="NoWrap" />
                             </StackPanel>
                         </muxc:NavigationViewItem>
-                        <muxc:NavigationViewItem
-                            x:Name="KittyModeNavItem"
-                            Tag="kitty-mode"
-                            SelectsOnInvoked="False"
-                            ToolTipService.ToolTip="Toggle Kitty Mode by Avnisha (Baby Pink Theme + 3D Kitty)">
-                            <muxc:NavigationViewItem.Icon>
-                                <FontIcon Glyph="&#xEB52;" Foreground="#FFFF4D94" />
-                            </muxc:NavigationViewItem.Icon>
-                            <StackPanel VerticalAlignment="Center" Margin="0,5">
-                                <TextBlock x:Name="KittyModeTitle" Text="Kitty Mode: OFF" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                <TextBlock
-                                    Text="by Avnisha"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Foreground="#FFFF4D94"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap" />
-                            </StackPanel>
-                        </muxc:NavigationViewItem>
                     </muxc:NavigationView.FooterMenuItems>
 
                     <Grid>
@@ -312,7 +294,12 @@
 
                 <!-- Player bar on the window's Mica, a hairline above it:
                      now playing (left) | transport over the scrubber (center) | volume (right). -->
-                <Grid x:Name="PlayerBar" Grid.Row="1" Height="82" Margin="12,4,12,10" Padding="14,0" ColumnSpacing="16" Style="{StaticResource LiquidGlassDockStyle}"
+                <Grid
+                    x:Name="PlayerBar"
+                    Grid.Row="1"
+                    Height="84"
+                    Padding="12,0"
+                    ColumnSpacing="16"
                     SizeChanged="OnPlayerBarSizeChanged">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="200" />
@@ -556,7 +543,12 @@
 
                 <!-- The video going on while the rest of Koda is browsed: its live picture, what it
                      is, play and the scrubber. Tapping it goes back to the watch page. -->
-                <Grid x:Name="VideoBar" Grid.Row="1" Height="82" Margin="12,4,12,10" Padding="14,0" ColumnSpacing="16" Style="{StaticResource LiquidGlassDockStyle}"
+                <Grid
+                    x:Name="VideoBar"
+                    Grid.Row="1"
+                    Height="84"
+                    Padding="12,0"
+                    ColumnSpacing="16"
                     Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="200" />
@@ -621,14 +613,9 @@
                 BorderThickness="1"
                 Visibility="Collapsed"
                 IsHitTestVisible="False">
-                <TextBlock x:Name="ZoomBadgeText" Style="{ThemeResource BodyStrongTextBlockStyle}" />            </Border>
+                <TextBlock x:Name="ZoomBadgeText" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            </Border>
         </Grid>
-            <Grid x:Name="ShellKittyOverlay" Grid.Row="1" IsHitTestVisible="False" Visibility="Collapsed">
-            <TextBlock Text="&#x2665;" FontSize="15" Foreground="#99FF4D94" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,78,340,0" />
-            <TextBlock Text="&#x2665;" FontSize="12" Foreground="#80FF70AD" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="120,24,0,0" />
-            <TextBlock Text="&#x2665;" FontSize="14" Foreground="#99FF4D94" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,150,115" />
-            <controls:Kitty3DControl x:Name="ShellKittyTopRight" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,42,118,0" TiltAngle="9" />
-            <controls:Kitty3DControl HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,92" TiltAngle="-8" />
-        </Grid>
+
     </Grid>
 </Window>

@@ -24,7 +24,7 @@ public sealed class LosslessServer : IDisposable
         _baseUrl = baseUrl.Trim().TrimEnd('/');
         _secret = secret?.Trim() ?? "";
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        _http.DefaultRequestHeaders.Add("User-Agent", "Koda/1.0");
+        _http.DefaultRequestHeaders.Add("User-Agent", "Veyraq/1.0");
     }
 
     /// <summary>True when the text is an http or https address Koda can use as a server.</summary>

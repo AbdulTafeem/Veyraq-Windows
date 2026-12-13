@@ -11,7 +11,7 @@
     <AssemblyName>Veyraq</AssemblyName>
     <!-- The About row reads the assembly version; keep it the same as the installer's
          identity (Package.appxmanifest), or the two disagree. -->
-    <Version>0.3.0</Version>
+    <Version>0.4.1</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <Platforms>x86;x64;ARM64</Platforms>
@@ -54,6 +54,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\wwwroot\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 
   <!-- Packaging: the MSIX identity (manifest + tile assets) is only wired when the
        packaging tooling is on, so the unpackaged dev loop stays as it is. -->
@@ -72,25 +78,25 @@
        XAML at runtime ("Cannot locate resource from 'ms-appx:///MainWindow.xaml'").
        The app's resource index (Veyraq.pri) carries the merged WinAppSDK theme
        resources for the same reason. Both go into the publish set as well. -->
-  <Target Name="KodaIncludeCompiledXamlInPublish"
+  <Target Name="VeyraqIncludeCompiledXamlInPublish"
           AfterTargets="AddProcessedXamlFilesToCopyLocal"
           BeforeTargets="ComputeFilesToPublish"
           Condition="'$(WindowsPackageType)' != 'MSIX'">
     <ItemGroup>
-      <_KodaCompiledXaml Include="@(_ProcessedXamlFilesToCopyLocalWithTargetPath)">
+      <_VeyraqCompiledXaml Include="@(_ProcessedXamlFilesToCopyLocalWithTargetPath)">
         <PublishRelativePath>%(TargetPath)</PublishRelativePath>
-      </_KodaCompiledXaml>
-      <ResolvedFileToPublish Include="@(_KodaCompiledXaml)">
+      </_VeyraqCompiledXaml>
+      <ResolvedFileToPublish Include="@(_VeyraqCompiledXaml)">
         <RelativePath>%(PublishRelativePath)</RelativePath>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       </ResolvedFileToPublish>
     </ItemGroup>
   </Target>
 
-  <Target Name="KodaIncludeAppPriInPublish" BeforeTargets="ComputeFilesToPublish" Condition="'$(WindowsPackageType)' != 'MSIX'">
+  <Target Name="VeyraqIncludeAppPriInPublish" BeforeTargets="ComputeFilesToPublish" Condition="'$(WindowsPackageType)' != 'MSIX'">
     <ItemGroup>
-      <_KodaAppPri Include="$(OutDir)$(TargetName).pri" Condition="Exists('$(OutDir)$(TargetName).pri')" />
-      <ResolvedFileToPublish Include="@(_KodaAppPri)">
+      <_VeyraqAppPri Include="$(OutDir)$(TargetName).pri" Condition="Exists('$(OutDir)$(TargetName).pri')" />
+      <ResolvedFileToPublish Include="@(_VeyraqAppPri)">
         <RelativePath>$(TargetName).pri</RelativePath>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       </ResolvedFileToPublish>
