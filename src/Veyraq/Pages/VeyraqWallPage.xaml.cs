@@ -36,7 +36,12 @@ public sealed partial class VeyraqWallPage : Page
 
         try
         {
-            await WallWebView.EnsureCoreWebView2Async();
+            var envOptions = new CoreWebView2EnvironmentOptions
+            {
+                AdditionalBrowserArguments = "--enable-gpu-rasterization --enable-zero-copy --enable-smooth-scrolling"
+            };
+            var env = await CoreWebView2Environment.CreateWithOptionsAsync(null, null, envOptions);
+            await WallWebView.EnsureCoreWebView2Async(env);
             var core = WallWebView.CoreWebView2;
 
             var wwwroot = Path.Combine(AppContext.BaseDirectory, "Assets", "wwwroot");

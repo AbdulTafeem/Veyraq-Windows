@@ -2931,10 +2931,10 @@ body.audio-playing .deck-led {
 #console-3d-plaque {
   appearance: none !important;
   position: absolute !important;
-  left: 1372px !important;
-  top: 604px !important;
+  left: 1384px !important;
+  top: 616px !important;
   width: auto !important;
-  padding: 2px 4px !important;
+  padding: 4px 10px 4px 11px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -3027,10 +3027,10 @@ body.audio-playing .deck-led {
 #console-3d-plaque {
   appearance: none !important;
   position: absolute !important;
-  left: 1320px !important;
-  top: 598px !important;
+  left: 1384px !important;
+  top: 616px !important;
   width: auto !important;
-  padding: 2px 4px !important;
+  padding: 4px 10px 4px 11px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -3062,10 +3062,10 @@ body.audio-playing .deck-led {
 #console-3d-plaque {
   appearance: none !important;
   position: absolute !important;
-  left: 1334px !important;
-  top: 598px !important;
+  left: 1384px !important;
+  top: 616px !important;
   width: auto !important;
-  padding: 4px 8px !important;
+  padding: 4px 10px 4px 11px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -3101,10 +3101,10 @@ body.audio-playing .deck-led {
 #console-3d-plaque {
   appearance: none !important;
   position: absolute !important;
-  left: 1322px !important;
-  top: 564px !important;
+  left: 1384px !important;
+  top: 616px !important;
   width: auto !important;
-  padding: 0 !important;
+  padding: 4px 10px 4px 11px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -4492,4 +4492,1163 @@ body,
 .ap-cassette-sub {
   font-size: 7.8px;
   white-space: nowrap;
+}
+/* === 3D Studio Turntable Hardware, Zero-Overlap Tonearm & Rich Ambient Sync === */
+#active-sleeve {
+  z-index: 54 !important;
+  box-shadow:
+    -2px 0 0 rgba(255, 255, 255, 0.78),
+    3px 0 0 rgba(18, 19, 24, 0.28),
+    12px 0 24px -8px rgba(0, 0, 0, 0.48),
+    0 34px 66px -14px rgba(var(--accent-rgb), 0.54),
+    0 20px 38px -10px rgba(15, 16, 20, 0.44) !important;
+}
+
+#vinyl-disc {
+  z-index: 42 !important;
+  box-shadow:
+    0 28px 54px -10px rgba(0, 0, 0, 0.64),
+    0 10px 22px -6px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 18px rgba(0, 0, 0, 0.85) !important;
+}
+
+#vinyl-disc::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 14px rgba(255, 255, 255, 0.015),
+    inset 0 0 0 32px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 54px rgba(255, 255, 255, 0.02);
+  pointer-events: none;
+}
+
+#vinyl-label {
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2.5px rgba(255, 255, 255, 0.34),
+    inset 0 2px 6px rgba(255, 255, 255, 0.22) !important;
+}
+
+.spindle-hole {
+  width: 11px !important;
+  height: 11px !important;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #cfd2da 55%, #686d7a 100%) !important;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1.5px rgba(15, 16, 20, 0.75) !important;
+}
+
+/* Precision 3D Machined Gimbal Tonearm (Strictly over exposed right vinyl grooves) */
+#tonearm {
+  top: 102px !important;
+  margin-left: 164px !important;
+  width: 48px !important;
+  height: 172px !important;
+  z-index: 48 !important;
+  pointer-events: none;
+}
+
+.arm-pivot {
+  top: 0 !important;
+  right: 8px !important;
+  width: 28px !important;
+  height: 28px !important;
+  background:
+    radial-gradient(circle at 32% 28%, #8d93a3 0%, #3a3e49 38%, #16181e 78%, #0a0b0e 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.44),
+    0 2px 5px rgba(0, 0, 0, 0.32),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.48) !important;
+}
+
+.arm-pivot::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1b1d24 0%, #6d7382 45%, #23262f 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.38);
+}
+
+.arm-pivot::after {
+  inset: 6px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.38) !important;
+  background: radial-gradient(circle at 35% 35%, #565b68, #14161b) !important;
+}
+
+#arm-rod-wrap {
+  top: 14px !important;
+  right: 20px !important;
+  width: 4px !important;
+  height: 146px !important;
+  transform-origin: 2px 0px !important;
+  filter: drop-shadow(-4px 7px 5px rgba(0, 0, 0, 0.38)) !important;
+}
+
+#tonearm.paused #arm-rod-wrap {
+  transform: rotate(-6deg) translateY(-3px) scale(1.02) !important;
+  filter: drop-shadow(-6px 11px 8px rgba(0, 0, 0, 0.32)) !important;
+}
+
+.arm-rod {
+  width: 3.2px !important;
+  height: 136px !important;
+  border-radius: 2px !important;
+  background: linear-gradient(90deg, #272a33 0%, #cfd4df 42%, #686e7d 78%, #1d2027 100%) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35);
+}
+
+.arm-headshell {
+  bottom: -4px !important;
+  left: 50% !important;
+  transform: translateX(-50%) rotate(14deg) !important;
+  width: 11px !important;
+  height: 20px !important;
+  border-radius: 2.5px 2.5px 3.5px 3.5px !important;
+  background: linear-gradient(135deg, #3c404b 0%, #17191f 62%, #0c0d11 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.52),
+    inset 0 1px 1px rgba(255, 255, 255, 0.38) !important;
+}
+
+.arm-headshell::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ff4d6d;
+  box-shadow: 0 0 6px rgba(255, 77, 109, 0.85);
+}
+
+/* Deep, Rich Album-Synced Ambient Room Wash */
+body.has-active-track #wall-ambient-wash {
+  opacity: 1 !important;
+  background:
+    radial-gradient(ellipse 76% 68% at 47% 36%, rgba(var(--accent-rgb), 0.36) 0%, rgba(var(--ambient-rgb), 0.26) 52%, rgba(var(--ambient-rgb), 0.12) 82%, transparent 100%) !important;
+}
+
+body.has-active-track #room-color-wash {
+  opacity: 0.92 !important;
+  background:
+    radial-gradient(circle at 46% 35%, rgba(var(--accent-rgb), 0.38) 0%, rgba(var(--ambient-rgb), 0.32) 50%, rgba(var(--ambient-rgb), 0.52) 100%) !important;
+}
+
+
+/* === Clear Liquid Glass UI, Manrope Typography & Rich Spring Animations === */
+@keyframes glassSpecularSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  40% { opacity: 0.36; }
+  100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+}
+
+/* Editorial Typography (Manrope + Segoe UI Variable) */
+body,
+.brand-name,
+#tb-title,
+#tb-artist,
+#pc-title,
+#pc-artist,
+.drawer-title,
+.lwp-title {
+  font-family: "Manrope", "Segoe UI Variable Display", "Segoe UI", sans-serif !important;
+}
+
+.brand-sub,
+#tb-meta,
+#status-banner,
+#btn-flip-sleeve,
+.lwp-section-tag,
+.lwp-mood,
+.sb-sub,
+.sb-num,
+.sb-dur {
+  font-family: "Manrope", "Segoe UI Variable Text", "Segoe UI", sans-serif !important;
+  letter-spacing: 0.025em !important;
+}
+
+/* Unified Frosted Liquid Glass Navigation Dock */
+.view-toggle {
+  top: 23px !important;
+  left: 38% !important;
+  transform: translateX(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 3.5px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  box-shadow:
+    0 10px 28px -8px rgba(15, 16, 20, 0.14),
+    0 2px 6px -2px rgba(15, 16, 20, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(23, 24, 28, 0.06) !important;
+  overflow: hidden !important;
+  transition:
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.38s ease,
+    transform 0.38s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
+}
+
+.view-toggle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.58), transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.view-toggle:hover::before {
+  animation: glassSpecularSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Visual Hairline Divider Separating View Modes (Wall/Shelf) from Drawers (Library/Queue/Lyrics) */
+#btn-shelf {
+  margin-right: 6px !important;
+}
+
+#btn-shelf::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 22%;
+  height: 56%;
+  width: 1px;
+  background: rgba(23, 24, 28, 0.14);
+  pointer-events: none;
+}
+
+.toggle-btn {
+  position: relative !important;
+  appearance: none !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  color: rgba(23, 24, 28, 0.72) !important;
+  padding: 5.5px 11px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1),
+    background 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease !important;
+}
+
+.toggle-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.52) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  color: #111216 !important;
+  transform: translateY(-0.5px) !important;
+}
+
+/* Primary View Mode Active Capsule (Wall / Shelf) */
+#btn-wall.active,
+#btn-shelf.active {
+  background: linear-gradient(155deg, rgba(32, 34, 42, 0.92) 0%, rgba(16, 17, 22, 0.94) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow:
+    0 4px 12px -3px rgba(15, 16, 20, 0.32),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Drawer Toggle Active State (Library / Queue / Lyrics) - Subtle Frosted Accent Tint */
+#btn-library.active,
+#btn-queue.active,
+#btn-lyrics.active {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 100%) !important;
+  border-color: rgba(var(--accent-rgb), 0.32) !important;
+  color: #111216 !important;
+  font-weight: 700 !important;
+  box-shadow:
+    0 3px 10px -3px rgba(var(--accent-rgb), 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+/* Matching Frosted Liquid Glass Search Pill (Replaces Flat White Box) */
+.search-box,
+#search-wrap,
+#search-input {
+  border-radius: 999px !important;
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+}
+
+#search-input {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.26) 100%) !important;
+  backdrop-filter: blur(26px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  box-shadow:
+    0 8px 22px -8px rgba(15, 16, 20, 0.12),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.92) !important;
+  color: #17181c !important;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#search-input::placeholder {
+  color: rgba(23, 24, 28, 0.56) !important;
+  font-weight: 500 !important;
+}
+
+#search-input:focus {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.52) 100%) !important;
+  border-color: rgba(var(--accent-rgb), 0.45) !important;
+  box-shadow:
+    0 12px 28px -8px rgba(var(--accent-rgb), 0.22),
+    0 0 0 3px rgba(var(--accent-rgb), 0.12),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.98) !important;
+}
+
+/* High-Contrast Frosted Glass Status Banner & Flip Pill */
+#status-banner {
+  top: 62px !important;
+  left: 38% !important;
+  transform: translateX(-50%) !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.46) 100%) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  color: #17181c !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  padding: 4.5px 13px !important;
+  box-shadow:
+    0 6px 18px -6px rgba(15, 16, 20, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+
+#btn-flip-sleeve,
+.lwp-mood {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.38) 100%) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  color: #17181c !important;
+  font-weight: 600 !important;
+  box-shadow:
+    0 5px 14px -4px rgba(15, 16, 20, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+  transition: transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), background 0.22s ease !important;
+}
+
+#btn-flip-sleeve:hover,
+.lwp-mood:hover {
+  transform: translateY(-1.5px) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Soft Frosted Liquid Glass Floating Cards & Drawers */
+#lyrics-panel,
+#library-drawer,
+#queue-drawer,
+#about-panel {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.3) 100%) !important;
+  backdrop-filter: blur(30px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    0 20px 46px -12px rgba(15, 16, 20, 0.15),
+    0 4px 14px -4px rgba(var(--accent-rgb), 0.1),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94) !important;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1.35, 0.36, 1),
+    opacity 0.38s ease,
+    box-shadow 0.4s ease !important;
+}
+
+/* Smooth Spring Lyric & Cover Motion */
+.lyric-line {
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif !important;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1.35, 0.36, 1),
+    opacity 0.34s ease,
+    color 0.3s ease !important;
+}
+
+.lyric-line.active {
+  transform: scale(1.035) translateX(3px) !important;
+  font-weight: 800 !important;
+}
+
+.cover-item {
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1),
+    margin 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s ease !important;
+}
+
+/* Keep floating waveform & transport controls (#player-card) completely transparent & borderless */
+#player-card {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+/* === Ultra-Minimal Gallery-Grade Left Architectural Plaque === */
+#left-wall-plaque {
+  top: 98px !important;
+  left: 34px !important;
+  width: 158px !important;
+  max-width: 158px !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  opacity: 0.86 !important;
+  transition: opacity 0.35s ease !important;
+}
+
+#left-wall-plaque:hover {
+  opacity: 1 !important;
+}
+
+/* Remove cluttered horizontal rules & static 8-dot meter for clean wall breathing space */
+#left-wall-plaque .lwp-rule,
+#left-wall-plaque .lwp-meter {
+  display: none !important;
+}
+
+/* Whisper-quiet Live Status Header */
+#left-wall-plaque .lwp-kicker {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 0 8px 0 !important;
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: rgba(23, 24, 28, 0.78) !important;
+}
+
+#left-wall-plaque .lwp-dot {
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: var(--accent) !important;
+  box-shadow: 0 0 0 2.5px rgba(var(--accent-rgb), 0.16) !important;
+}
+
+/* Compact Inline Telemetry Row (31 Queue · 0 Liked · 20 Shelf) */
+#left-wall-plaque .lwp-specs {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px 8px !important;
+  margin: 0 0 18px 0 !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid rgba(23, 24, 28, 0.07) !important;
+}
+
+#left-wall-plaque .lwp-row {
+  display: inline-flex !important;
+  flex-direction: row-reverse !important;
+  align-items: baseline !important;
+  gap: 3px !important;
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 500 !important;
+  text-transform: capitalize !important;
+  letter-spacing: 0.01em !important;
+  color: rgba(23, 24, 28, 0.56) !important;
+}
+
+#left-wall-plaque .lwp-row span:first-child {
+  text-transform: lowercase !important;
+}
+
+#left-wall-plaque .lwp-row span:last-child {
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 700 !important;
+  font-size: 9.5px !important;
+  color: #17181c !important;
+}
+
+/* Minimal Section Micro-Headers */
+#left-wall-plaque .lwp-section-tag {
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 8.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: rgba(23, 24, 28, 0.44) !important;
+  margin: 0 0 8px 0 !important;
+}
+
+/* Translucent Hairline Ghost Pills for Moods & Deck Controls */
+#left-wall-plaque .lwp-moods,
+#left-wall-plaque .lwp-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 0 0 18px 0 !important;
+}
+
+#left-wall-plaque .lwp-mood {
+  appearance: none !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(23, 24, 28, 0.09) !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  padding: 4px 9px !important;
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  text-transform: lowercase !important;
+  letter-spacing: 0.01em !important;
+  color: rgba(23, 24, 28, 0.82) !important;
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1.35, 0.36, 1),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease !important;
+}
+
+#left-wall-plaque .lwp-mood::first-letter {
+  text-transform: uppercase !important;
+}
+
+#left-wall-plaque .lwp-mood:hover {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border-color: rgba(23, 24, 28, 0.18) !important;
+  color: #111216 !important;
+  transform: translateY(-1px) !important;
+}
+
+#left-wall-plaque .lwp-mood.active {
+  background: #17181c !important;
+  border-color: #17181c !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px -3px rgba(15, 16, 20, 0.28) !important;
+}
+
+#left-wall-plaque .lwp-mood-status {
+  margin: -12px 0 16px 0 !important;
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 8.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  color: rgba(23, 24, 28, 0.56) !important;
+}
+
+/* Editorial Recent Spins Tracklist */
+#left-wall-plaque .lwp-recent {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+#left-wall-plaque .lwp-recent-item {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 7px !important;
+  padding: 2px 0 !important;
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em !important;
+  color: rgba(23, 24, 28, 0.86) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease !important;
+}
+
+#left-wall-plaque .lwp-recent-item:hover {
+  opacity: 1 !important;
+  color: #000000 !important;
+  transform: translateX(3px) !important;
+}
+
+#left-wall-plaque .lwp-recent-num {
+  font-variant-numeric: tabular-nums !important;
+  font-size: 8.5px !important;
+  font-weight: 600 !important;
+  color: rgba(23, 24, 28, 0.38) !important;
+  opacity: 1 !important;
+}
+/* === Minimal Rich Archival Vinyl Shelf & Frosted Liquid Glass Tooltip === */
+/* Frosted Liquid Glass Spine Hover Tooltip (Replaces Heavy Black Box) */
+#spine-floating-tip {
+  padding: 7px 14px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    0 14px 32px -8px rgba(15, 16, 20, 0.16),
+    0 4px 10px -3px rgba(var(--accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  color: #17181c !important;
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif !important;
+  transition:
+    opacity 0.24s ease,
+    transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
+}
+
+#spine-floating-tip .tt-title,
+#spine-floating-tip div:first-child {
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  color: #111216 !important;
+  text-transform: none !important;
+}
+
+#spine-floating-tip .tt-artist,
+#spine-floating-tip div:last-child {
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 500 !important;
+  color: rgba(23, 24, 28, 0.62) !important;
+  margin-top: 1px !important;
+}
+
+/* Archival Gatefold Vinyl Spines with Paper Edge Bevels & Contact Depth */
+#shelf-ledge {
+  position: relative !important;
+}
+
+#shelf-ledge::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0px;
+  height: 6px;
+  background: radial-gradient(ellipse at center, rgba(15, 16, 20, 0.22) 0%, transparent 76%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spine {
+  border-radius: 3px 3px 1.5px 1.5px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.28),
+    inset -2px 0 3px rgba(0, 0, 0, 0.24),
+    0 4px 10px -2px rgba(15, 16, 20, 0.26) !important;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1.35, 0.36, 1),
+    box-shadow 0.34s ease,
+    filter 0.28s ease !important;
+}
+
+.spine:hover {
+  transform: translateY(-14px) rotate(-1.5deg) scale(1.035) !important;
+  box-shadow:
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.38),
+    inset -2px 0 4px rgba(0, 0, 0, 0.28),
+    0 16px 26px -6px rgba(15, 16, 20, 0.34) !important;
+  z-index: 44 !important;
+}
+
+.spine.pulled {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 2px 6px rgba(0, 0, 0, 0.14) !important;
+}
+
+.spine-title {
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+}
+
+.spine-artist {
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-weight: 500 !important;
+  opacity: 0.78 !important;
+}
+
+.spine-glyph {
+  opacity: 0.55 !important;
+  transform: scale(0.82) !important;
+}
+
+/* === Final Verified Overrides: Tactile ABOUT Pill & High-Contrast Right Wall Lyrics === */
+#console-3d-plaque {
+  appearance: none !important;
+  position: absolute !important;
+  left: 1381px !important;
+  top: 625px !important;
+  width: auto !important;
+  padding: 5px 10px !important;
+  border-radius: 3.5px !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  border-left-color: rgba(160, 165, 175, 0.55) !important;
+  border-bottom-color: rgba(145, 150, 160, 0.65) !important;
+  background: linear-gradient(150deg, #f7f8fa 0%, #e4e6eb 52%, #d5d8e0 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  /* Real 3D extruded plate thickness + directional ambient occlusion cast onto cabinet door */
+  box-shadow:
+    -1.5px 1.5px 0 #c2c6cf,
+    -3px 3px 0 #aeb3be,
+    -5px 7px 12px rgba(15, 18, 26, 0.24),
+    -2px 3px 5px rgba(15, 18, 26, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  cursor: pointer !important;
+  /* Matched to exact perspective & slope of the middle sideboard door */
+  transform: translate(-50%, -50%) perspective(720px) rotateY(-30deg) rotateZ(10.5deg) skewY(-1.5deg) !important;
+  transform-origin: center center !important;
+  z-index: 46 !important;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease !important;
+}
+
+/* Micro precision mounting rivets on left & right edges of the 3D metal plaque */
+#console-3d-plaque::before,
+#console-3d-plaque::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 50% !important;
+  width: 2.2px !important;
+  height: 2.2px !important;
+  border-radius: 50% !important;
+  transform: translateY(-50%) !important;
+  background: radial-gradient(circle at 35% 35%, #686d78, #b8bdc7) !important;
+  box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.9) !important;
+  pointer-events: none !important;
+}
+
+#console-3d-plaque::before {
+  left: 4px !important;
+}
+
+#console-3d-plaque::after {
+  right: 4px !important;
+}
+
+#console-3d-plaque .c3d-main {
+  display: inline-block !important;
+  font-family: "Manrope", "Segoe UI Variable Display", "Segoe UI", sans-serif !important;
+  font-size: 8.5px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.22em !important;
+  padding-left: 0.22em !important;
+  color: rgba(24, 26, 32, 0.84) !important;
+  text-shadow:
+    0 0.8px 0 rgba(255, 255, 255, 0.95),
+    0 -0.6px 0 rgba(15, 16, 20, 0.18) !important;
+  text-decoration: none !important;
+  line-height: 1 !important;
+}
+
+#console-3d-plaque .c3d-main::after {
+  content: none !important;
+  display: none !important;
+}
+
+#console-3d-plaque:hover,
+#console-3d-plaque:focus-visible {
+  background: linear-gradient(150deg, #ffffff 0%, #eceef2 52%, #dfe2e9 100%) !important;
+  transform: translate(-48%, -52%) perspective(720px) rotateY(-30deg) rotateZ(10.5deg) skewY(-1.5deg) scale(1.04) !important;
+  box-shadow:
+    -2px 2px 0 #c2c6cf,
+    -4px 4px 0 #aeb3be,
+    -8px 11px 18px rgba(15, 18, 26, 0.28),
+    -3px 4px 7px rgba(15, 18, 26, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+
+#console-3d-plaque:active {
+  transform: translate(-51%, -49%) perspective(720px) rotateY(-30deg) rotateZ(10.5deg) skewY(-1.5deg) scale(0.97) !important;
+  box-shadow:
+    -1px 1px 0 #b8bcc6,
+    -2px 3px 6px rgba(15, 18, 26, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Crisp High-Contrast Right Wall Lyrics */
+#right-wall-lyrics .rwl-label {
+  color: #17181c !important;
+  opacity: 0.88 !important;
+}
+
+#right-wall-lyrics .rwl-track-sub {
+  color: rgba(23, 24, 28, 0.82) !important;
+}
+
+#right-wall-lyrics .lyric-line {
+  --line-opacity: 0.68 !important;
+  opacity: 0.68 !important;
+  color: rgba(23, 24, 28, 0.66) !important;
+  font-weight: 600 !important;
+}
+
+#right-wall-lyrics .lyric-line.past {
+  --line-opacity: 0.48 !important;
+  opacity: 0.48 !important;
+  color: rgba(23, 24, 28, 0.48) !important;
+}
+
+#right-wall-lyrics .lyric-line.active,
+#right-wall-lyrics .lyric-line.active .lw,
+#right-wall-lyrics .lyric-line.active .lw.sung,
+#right-wall-lyrics .lyric-line.active .lw.singing {
+  --line-opacity: 1 !important;
+  opacity: 1 !important;
+  color: #111216 !important;
+  font-weight: 800 !important;
+}
+/* === Clean Architectural Cabinet & Top-Header About Placement === */
+#console-3d-plaque {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.brand-group {
+  cursor: pointer !important;
+  border-radius: 12px !important;
+  padding: 3px 8px 3px 3px !important;
+  margin-left: -3px !important;
+  transition: background 0.25s ease, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
+}
+
+.brand-group:hover {
+  background: rgba(255, 255, 255, 0.36) !important;
+  transform: translateY(-0.5px) !important;
+}
+
+#about-hud-btn {
+  opacity: 0.78 !important;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), background 0.22s ease !important;
+}
+
+#about-hud-btn:hover {
+  opacity: 1 !important;
+  transform: translateY(-1px) scale(1.06) !important;
+}
+/* === Gallery-Grade Luxury Lighting, Carousel Mask & Focus Mode === */
+
+/* 1. Balanced Symmetrical Header Alignment */
+.view-toggle,
+#status-banner {
+  left: 41.5% !important;
+}
+
+/* 2. Overhead Museum Spotlight & Architectural Plaster Depth */
+#wall::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 34%, rgba(255, 255, 255, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 100% 90% at 50% 50%, transparent 58%, rgba(18, 20, 28, 0.065) 100%) !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+
+/* 3. Seamless Gallery Edge-Fade on Wall Carousel (Eliminates Hard Right Clipping) */
+#cover-strip,
+.cover-strip,
+#wall-carousel {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 88%, transparent 100%) !important;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 88%, transparent 100%) !important;
+}
+
+/* 4. Tactile Vinyl Sleeve Specular Sheen & Ambient Color Halo on Focused Cover */
+.cover-item {
+  border-radius: 8px !important;
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1),
+    opacity 0.36s ease,
+    box-shadow 0.44s ease !important;
+}
+
+.cover-item:not(.focused) {
+  opacity: 0.84 !important;
+  box-shadow:
+    0 14px 28px -10px rgba(15, 16, 20, 0.18),
+    0 2px 6px rgba(15, 16, 20, 0.08) !important;
+}
+
+.cover-item:not(.focused):hover {
+  opacity: 0.98 !important;
+  transform: translateY(-4px) scale(1.015) !important;
+}
+
+.cover-item.focused {
+  opacity: 1 !important;
+  box-shadow:
+    0 28px 56px -14px rgba(15, 16, 20, 0.28),
+    0 14px 32px -10px rgba(var(--accent-rgb), 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+.cover-item.focused::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 62%) !important;
+  pointer-events: none !important;
+}
+
+/* 5. Editorial Caption Hierarchy: Track Title Bold First, Artist Muted Below */
+.cover-caption,
+.cover-meta {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  align-items: center !important;
+  gap: 2px !important;
+  margin-top: 12px !important;
+  text-align: center !important;
+}
+
+.cover-caption .cc-title,
+.cover-meta .cc-title,
+.cover-caption div:last-child,
+.cover-meta div:last-child {
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+  color: #111216 !important;
+  text-transform: none !important;
+}
+
+.cover-caption .cc-artist,
+.cover-meta .cc-artist,
+.cover-caption div:first-child,
+.cover-meta div:first-child {
+  font-family: "Manrope", "Segoe UI Variable Text", sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  color: rgba(23, 24, 28, 0.54) !important;
+}
+
+/* 6. Gallery Focus / Cinema Mode (Press 'F' or Double-Click Wall) */
+#left-wall-plaque,
+.wall-header,
+.view-toggle,
+#status-banner {
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.gallery-focus #left-wall-plaque,
+body.gallery-focus .wall-header,
+body.gallery-focus .view-toggle,
+body.gallery-focus #status-banner {
+  opacity: 0.12 !important;
+}
+
+body.gallery-focus #left-wall-plaque:hover,
+body.gallery-focus .wall-header:hover,
+body.gallery-focus .view-toggle:hover {
+  opacity: 1 !important;
+}
+
+/* === Verified Tonearm Groove Tracking & Smooth Pause Lift === */
+#cover-stage:not(.hidden-out) ~ #active-stage #tonearm,
+#tonearm:not(.visible) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#tonearm.visible.engaged #arm-rod-wrap {
+  transform: rotate(var(--arm-angle, 13deg)) !important;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease !important;
+}
+
+#tonearm.visible.engaged.paused #arm-rod-wrap {
+  transform: rotate(-6deg) translateY(-3px) scale(1.02) !important;
+  filter: drop-shadow(-6px 11px 8px rgba(0, 0, 0, 0.32)) !important;
+}
+
+
+/* === Collector-Grade Archival Vinyl Spines (Minimal & Rich) === */
+#shelf-ledge {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 2px !important;
+  padding-bottom: 2px !important;
+  perspective: 900px !important;
+}
+
+/* Soft studio floor shadow beneath the row of books */
+#shelf-ledge::after {
+  content: "" !important;
+  position: absolute !important;
+  left: -6px !important;
+  right: 140px !important;
+  bottom: -4px !important;
+  height: 12px !important;
+  background: radial-gradient(ellipse at center, rgba(15, 16, 20, 0.34) 0%, rgba(15, 16, 20, 0.12) 48%, transparent 78%) !important;
+  filter: blur(2px) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#shelf-ledge .spine,
+.spine {
+  position: relative !important;
+  border-radius: 1.5px 1px 1px 1.5px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.55) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  transform: rotateY(-12deg) !important;
+  transform-style: preserve-3d !important;
+  box-shadow:
+    -2px 4px 10px rgba(15, 16, 20, 0.16),
+    inset 1.5px 0 2px rgba(255, 255, 255, 0.25) !important;
+  overflow: visible !important;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1.35, 0.36, 1),
+    box-shadow 0.35s ease !important;
+}
+
+/* Subtle paper-stock vertical lighting gradient on the spine face */
+#shelf-ledge .spine::before,
+.spine::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, transparent 40%, rgba(0, 0, 0, 0.08) 100%) !important;
+  pointer-events: none !important;
+}
+
+/* Real 3D angled hardcover side-page return on the right edge of every book */
+#shelf-ledge .spine::after,
+.spine::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0.5px !important;
+  bottom: 0.5px !important;
+  right: -4.5px !important;
+  width: 4.5px !important;
+  background: linear-gradient(90deg, var(--book-side, rgba(0, 0, 0, 0.28)) 0%, rgba(244, 241, 234, 0.85) 55%, rgba(0, 0, 0, 0.22) 100%) !important;
+  transform: skewY(-18deg) !important;
+  transform-origin: left center !important;
+  border-radius: 0 1px 1px 0 !important;
+  pointer-events: none !important;
+}
+
+#shelf-ledge .spine:hover,
+.spine:hover {
+  transform: translateY(-16px) rotateY(-4deg) scale(1.04) !important;
+  box-shadow:
+    -4px 18px 28px -6px rgba(15, 16, 20, 0.30),
+    inset 1.5px 0 2px rgba(255, 255, 255, 0.35) !important;
+  z-index: 44 !important;
+}
+
+#shelf-ledge .spine.pulled,
+.spine.pulled {
+  transform: translateY(-28px) rotateY(0deg) !important;
+  opacity: 0.45 !important;
+}
+
+/* Top-to-bottom editorial spine typography matching reference showcase */
+.spine-text {
+  writing-mode: vertical-rl !important;
+  transform: none !important;
+  max-height: calc(100% - 16px) !important;
+  padding: 6px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+
+.spine-title {
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif !important;
+  font-size: 6.4px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  color: inherit !important;
+}
+
+.spine-artist {
+  display: none !important;
+}
+
+/* Tiny minimal publisher colophon dot at the bottom of each book spine */
+.spine-glyph {
+  display: block !important;
+  position: absolute !important;
+  bottom: 5px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 4.5px !important;
+  height: 4.5px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: currentColor !important;
+  opacity: 0.55 !important;
+}
+
+.spine-glyph::after {
+  display: none !important;
+}
+/* === Startup WebGL2 Jellyfish Intro Overlay === */
+#veyraq-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #f4f1ea;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.85s ease;
+}
+
+#veyraq-intro-overlay.leaving {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#veyraq-intro-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
 }

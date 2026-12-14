@@ -82,6 +82,8 @@ public sealed class VeyraqWebBridge : IDisposable
     private string? _lastLyricsSongId;
     private int _transportSeq;
     private (bool IsPlaying, bool IsLoading, int Volume)? _lastSentPlayState;
+    private double _lastSentPosition = -1;
+    private double _lastSentDuration = -1;
     private bool _disposed;
 
     public VeyraqWebBridge(CoreWebView2 webView, DispatcherQueue dispatch)
@@ -403,6 +405,7 @@ public sealed class VeyraqWebBridge : IDisposable
                             credits = creditsList.Count > 0 ? string.Join(" ┬╖ ", creditsList) : null,
                             tracks
                         };
+                        if (_albumCache.Count >= 40) { _albumCache.Clear(); }
                         _albumCache[albumId] = payload;
                         PostMessage(payload);
                     }
@@ -682,7 +685,7 @@ public sealed class VeyraqWebBridge : IDisposable
             PostMessage(new
             {
                 type = "initialShelf",
-                query = topArtists.Count > 0 ? $"For You ┬╖ {string.Join(" & ", topArtists)}" : "Trending Now",
+                query = topArtists.Count > 0 ? $"For You \u00B7 {string.Join(" & ", topArtists)}" : "Trending Now",
                 tracks = finalSongs.Select(s => ToTrackDto(s)).ToArray(),
             });
         }
@@ -757,7 +760,7 @@ public sealed class VeyraqWebBridge : IDisposable
             {
                 type = "searchResults",
                 query,
-                tracks = combined.Select(s => ToTrackDto(s)).ToArray(),
+                tracks = CacheSearch(cacheKey, combined.Select(s => ToTrackDto(s)).ToArray()),
             });
         }
         catch (OperationCanceledException)
@@ -1065,6 +1068,16 @@ public sealed class VeyraqWebBridge : IDisposable
         colour ?? string.Empty,
         App.Library.IsLiked(song),
         queueItemId);
+
+    private TrackDto[] CacheSearch(string key, TrackDto[] items)
+    {
+        if (!string.IsNullOrEmpty(key) && items.Length > 0)
+        {
+            if (_searchCache.Count >= 40) _searchCache.Clear();
+            _searchCache[key] = items;
+        }
+        return items;
+    }
 
     private void SendError(string code, string message) => PostMessage(new
     {

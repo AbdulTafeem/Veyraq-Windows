@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Startup WebGL2 Jellyfish Intro Experience -->
+  <div id="veyraq-intro-overlay" aria-label="Welcome to Veyraq Music">
+    <iframe id="veyraq-intro-frame" src="intro.html" title="Veyraq Music Intro" allow="autoplay"></iframe>
+  </div>
   <div id="viewport">
     <div id="canvas">
       <img
@@ -83,6 +87,14 @@
             </div>
 
             <div class="hud-rule"></div>
+
+            <button class="bell-btn" id="about-hud-btn" type="button" aria-label="About Veyraq" title="About Veyraq">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4"/>
+                <path d="M12 8h.01"/>
+              </svg>
+            </button>
 
             <button class="bell-btn" id="bell-btn" type="button" aria-label="Random record" title="Random record">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -282,7 +294,7 @@
 
             <div class="ap-zine-col ap-cassette-card">
               <div class="ap-cassette-head">
-                <span class="ap-cassette-code" id="ap-version">v0.4.1</span>
+                <span class="ap-cassette-code" id="ap-version">v0.4.2</span>
                 <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
               </div>
 
@@ -297,7 +309,7 @@
                 <div class="ap-cassette-sub">ABDULTAFEEM / VEYRAQ-WINDOWS</div>
               </div>
 
-              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.1) · Made by Tafeem.</div>
+              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.2) · Made by Tafeem.</div>
 
               <div class="ap-update-actions">
                 <button type="button" id="ap-check-update-btn" class="ap-btn-primary">CHECK UPDATE</button>
@@ -337,12 +349,12 @@
 
             <div class="ap-zine-col ap-cassette-card">
               <div class="ap-cassette-head">
-                <span class="ap-cassette-code" id="ap-version">v0.4.1</span>
+                <span class="ap-cassette-code" id="ap-version">v0.4.2</span>
                 <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
               </div>
               <div class="ap-cassette-title">RELEASE CHANNEL</div>
               <div class="ap-cassette-sub">GITHUB · ABDULTAFEEM/VEYRAQ-WINDOWS</div>
-              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.1) · Made by Tafeem.</div>
+              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.2) · Made by Tafeem.</div>
               <div class="ap-update-actions">
                 <button type="button" id="ap-check-update-btn" class="ap-btn-primary">CHECK UPDATE</button>
                 <a id="ap-release-link" href="https://github.com/AbdulTafeem/Veyraq-Windows/releases/latest" target="_blank" rel="noopener noreferrer" class="ap-btn-secondary" hidden>RELEASE ↗</a>

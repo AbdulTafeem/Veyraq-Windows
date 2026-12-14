@@ -10,7 +10,7 @@ public sealed class ReleaseUpdaterTests
     [Fact]
     public void ParseVersion_Handles_Tags_And_Prerelease_Suffixes()
     {
-        Assert.Equal(new Version(0, 4, 1), ReleaseUpdater.ParseVersion("v0.4.1"));
+        Assert.Equal(new Version(0, 4, 1), ReleaseUpdater.ParseVersion("v0.4.2"));
         Assert.Equal(new Version(0, 5, 0), ReleaseUpdater.ParseVersion("v0.5.0-beta.2"));
         Assert.Null(ReleaseUpdater.ParseVersion("nightly"));
     }
@@ -56,10 +56,10 @@ public sealed class ReleaseUpdaterTests
         var json = """
         [
           {
-            "tag_name": "v0.4.1",
+            "tag_name": "v0.4.2",
             "draft": false,
             "assets": [
-              { "name": "Veyraq-0.4.1-win-x64-setup.exe", "browser_download_url": "https://example.com/x64.exe", "size": 210 }
+              { "name": "Veyraq-0.4.2-win-x64-setup.exe", "browser_download_url": "https://example.com/x64.exe", "size": 210 }
             ]
           }
         ]

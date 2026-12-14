@@ -1,7 +1,16 @@
 const PALETTE = [
-  "#f2d312", "#2c8c84", "#e7c2c3", "#ee4f4d", "#18181a", "#d65f2a",
-  "#222a6c", "#d61f5b", "#b6995c", "#c5141d", "#3d6b8e", "#8a9a5b",
-  "#e08a2e", "#5c4a3d", "#1f4e5f", "#d9a441", "#b23a48", "#6a3d9a"
+  "#5C1D28", // Deep Archival Burgundy
+  "#1B2D45", // Midnight Prussian Navy
+  "#9E4731", // Warm Terracotta Clay
+  "#1F3B30", // Deep Botanical Forest
+  "#B58938", // Burnished Brass Ochre
+  "#274E59", // Nordic Slate Teal
+  "#46263C", // Velvet Plum Aubergine
+  "#4D614B", // Muted Sage Olive
+  "#7E3B26", // Burnt Umber Sienna
+  "#243E63", // Cobalt Archival Ink
+  "#C7B69B", // Warm Travertine Sand
+  "#1E2025"  // Obsidian Collector Edition
 ];
 
 const DEMO_TRACKS = [];
@@ -1429,9 +1438,9 @@ if (window.chrome && window.chrome.webview) {
   });
 }
 // === Step 2: Tonearm Follows Real Bridge Progress ===
-const ARM_REST_DEG = -14;
-const ARM_OUTER_GROOVE_DEG = 22;
-const ARM_TRAVEL_DEG = 17; // +22deg (outer vinyl groove) -> +39deg (inner groove near label) // 19deg at 0% -> 41deg at 100%
+const ARM_REST_DEG = -6;
+const ARM_OUTER_GROOVE_DEG = 13;
+const ARM_TRAVEL_DEG = 14; // +22deg (outer vinyl groove) -> +39deg (inner groove near label) // 19deg at 0% -> 41deg at 100%
 let isBufferingState = false;
 let hasActivePlaybackSession = false;
 let armProgressRatio = 0;
@@ -1440,7 +1449,7 @@ function applyTonearmPose() {
   const armWrap = document.getElementById("arm-rod-wrap");
   if (!armWrap) return;
 
-  if (!pulledRecord || !hasActivePlaybackSession) {
+  if ((!pulledRecord && !currentPlayingTrackId && !isPlaying && !isBufferingState) || (!hasActivePlaybackSession && !isPlaying && !isBufferingState)) {
     tonearmEl.classList.remove("engaged", "paused");
     armWrap.style.setProperty("--arm-angle", `${ARM_REST_DEG}deg`);
     return;
@@ -2199,7 +2208,7 @@ function syncFlipButtonVisibility() {
   window.chrome?.webview?.addEventListener("message", (event) => {
     const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
     if (!msg || (msg.type !== "updateInfo" && msg.type !== "updateStatus")) return;
-    const cur = String(msg.current || msg.version || "0.4.1").replace(/^v/i, "");
+    const cur = String(msg.current || msg.version || "0.4.2").replace(/^v/i, "");
     const lat = String(msg.latest || cur).replace(/^v/i, "");
     const parseVer = (v) => String(v).split(/[-+]/)[0].split(".").map((n) => parseInt(n, 10) || 0);
     const [la, lb, lc] = parseVer(lat);
@@ -2231,4 +2240,125 @@ window.addEventListener("unhandledrejection", (event) => {
     e.stopPropagation();
     plate.classList.toggle("paused");
   });
+})();
+
+/* === Top-Header About Trigger Wiring === */
+(function () {
+  const legacyPlaque = document.getElementById("console-3d-plaque");
+  const hudAboutBtn = document.getElementById("about-hud-btn");
+  const brandGroup = document.querySelector(".brand-group");
+  const openAbout = () => {
+    if (legacyPlaque) legacyPlaque.click();
+  };
+  if (hudAboutBtn) hudAboutBtn.addEventListener("click", openAbout);
+  if (brandGroup) {
+    brandGroup.style.cursor = "pointer";
+    brandGroup.title = "About Veyraq";
+    brandGroup.addEventListener("click", openAbout);
+  }
+})();
+
+/* === Gallery Focus Mode ('F' Key & Double-Click Wall) === */
+(function () {
+  const toggleFocus = () => document.body.classList.toggle("gallery-focus");
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      toggleFocus();
+    } else if (e.key === "Escape" && document.body.classList.contains("gallery-focus")) {
+      document.body.classList.remove("gallery-focus");
+    }
+  });
+  const wallEl = document.getElementById("wall");
+  if (wallEl) {
+    wallEl.addEventListener("dblclick", (e) => {
+      if (e.target === wallEl || e.target.id === "wall-ambient-wash") {
+        toggleFocus();
+      }
+    });
+  }
+})();
+
+
+/* === Sculptural 3D Editorial Books (Reference Showcase Style) === */
+(function () {
+  const editions = [
+    { bg: "#FF6B2B", side: "#D95218", fg: "#FFFDF9", w: 22, h: 102 }, // Tangerine Orange
+    { bg: "#149A43", side: "#0E7732", fg: "#F8FFF9", w: 19, h: 112 }, // Editorial Emerald
+    { bg: "#F4F1EA", side: "#DCD7CB", fg: "#141518", w: 18, h: 110 }, // Warm Ivory Linen
+    { bg: "#121316", side: "#2A2C32", fg: "#F5F4F0", w: 23, h: 114 }, // Jet Obsidian
+    { bg: "#0A28C2", side: "#061B8C", fg: "#F4F7FF", w: 16, h: 86  }, // Electric Cobalt (Short Edition)
+    { bg: "#E7E3D8", side: "#CCC6B8", fg: "#1A1B1F", w: 17, h: 108 }, // Stone Alabaster
+    { bg: "#F1B7C4", side: "#D496A4", fg: "#C84B31", w: 19, h: 116 }, // Soft Blush Edition
+    { bg: "#15161A", side: "#34363E", fg: "#F2EFE9", w: 21, h: 106 }, // Matte Noir
+    { bg: "#F6F4EF", side: "#DDD9CE", fg: "#141518", w: 20, h: 100 }, // Gallery White
+    { bg: "#2B3A4A", side: "#1C2733", fg: "#F4F1EA", w: 18, h: 111 }, // Deep Ink Slate
+    { bg: "#D8CFC0", side: "#BDB2A0", fg: "#18191C", w: 17, h: 94  }, // Raw Travertine
+    { bg: "#1E1F24", side: "#383A42", fg: "#E8C56E", w: 22, h: 113 }  // Noir & Gold Foil
+  ];
+
+  const applySculpturalBooks = () => {
+    const spines = document.querySelectorAll("#shelf-ledge .spine");
+    spines.forEach((el, idx) => {
+      const ed = editions[idx % editions.length];
+      el.style.setProperty("background", ed.bg, "important");
+      el.style.setProperty("background-color", ed.bg, "important");
+      el.style.setProperty("color", ed.fg, "important");
+      el.style.setProperty("width", `${ed.w}px`, "important");
+      el.style.setProperty("height", `${ed.h}px`, "important");
+      el.style.setProperty("--book-side", ed.side);
+    });
+  };
+
+  const shelf = document.getElementById("shelf-ledge");
+  if (shelf) {
+    new MutationObserver(applySculpturalBooks).observe(shelf, { childList: true });
+    applySculpturalBooks();
+  }
+})();
+
+/* === Startup Jellyfish Intro Overlay Transition === */
+(function () {
+  const overlay = document.getElementById("veyraq-intro-overlay");
+  if (!overlay) return;
+  const dismissIntro = (targetView) => {
+    if (overlay.classList.contains("leaving")) return;
+    overlay.classList.add("leaving");
+    if (targetView === "shelf") {
+      const shelfBtn = document.getElementById("btn-shelf");
+      if (shelfBtn) shelfBtn.click();
+    }
+    setTimeout(() => {
+      overlay.remove();
+    }, 900);
+  };
+  window.addEventListener("message", (event) => {
+    if (event.data && event.data.type === "enterVeyraqRoom") {
+      dismissIntro(event.data.view);
+    }
+  });
+})();
+
+/* === Notify Startup Intro When C# Backend Is Ready === */
+(function () {
+  let notified = false;
+  const notifyIntroReady = () => {
+    if (notified) return;
+    notified = true;
+    const frame = document.getElementById("veyraq-intro-frame");
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ type: "veyraqBackendReady" }, "*");
+    }
+  };
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", (event) => {
+      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      if (msg && (msg.type === "tracks" || msg.type === "library" || msg.type === "nowPlaying")) {
+        notifyIntroReady();
+      }
+    });
+  }
+  setTimeout(notifyIntroReady, 4500);
 })();

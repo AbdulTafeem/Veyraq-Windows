@@ -913,6 +913,8 @@ public sealed partial class MainWindow : Window
         Add(VirtualKey.Left, VirtualKeyModifiers.Control, () => _ = Playback.PreviousAsync());
         Add(VirtualKey.Left, VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu, () => Playback.Skip(-App.Settings.SkipSeconds));
         Add(VirtualKey.Right, VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu, () => Playback.Skip(App.Settings.SkipSeconds));
+        Add(VirtualKey.M, VirtualKeyModifiers.Control, () => OnMuteClick(this, new RoutedEventArgs()));
+        Add(VirtualKey.Number0, VirtualKeyModifiers.Control, () => { _zoom = 1.0; ApplyZoom(); });
         Root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
 
         // Space plays/pauses unless something that types or presses has focus.
