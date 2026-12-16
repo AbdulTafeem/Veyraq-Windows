@@ -453,13 +453,39 @@ public sealed partial class HomePage : Page
 
     private static void WriteSnapshot(Saved state)
     {
+        string? tempPath = null;
         try
         {
-            File.WriteAllText(SnapshotPath, JsonSerializer.Serialize(state, SnapshotJson));
+            var directory = Path.GetDirectoryName(SnapshotPath);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            var json = JsonSerializer.Serialize(state, SnapshotJson);
+            tempPath = $"{SnapshotPath}.{Guid.NewGuid():N}.tmp";
+
+            using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
+            {
+                writer.Write(json);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+            }
+
+            File.Move(tempPath, SnapshotPath, overwrite: true);
+            tempPath = null;
         }
         catch (Exception)
         {
             // Next launch loads from the network instead.
+        }
+        finally
+        {
+            if (tempPath is not null)
+            {
+                try { File.Delete(tempPath); } catch { }
+            }
         }
     }
 }
