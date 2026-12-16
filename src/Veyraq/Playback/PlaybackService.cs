@@ -1114,14 +1114,40 @@ public sealed class PlaybackService
 
     private void SaveQueue()
     {
+        string? tempPath = null;
         try
         {
+            var directory = Path.GetDirectoryName(QueuePath);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
             var state = new SavedState(_queue.Save(), PositionSeconds);
-            File.WriteAllText(QueuePath, JsonSerializer.Serialize(state));
+            var json = JsonSerializer.Serialize(state);
+            tempPath = $"{QueuePath}.{Guid.NewGuid():N}.tmp";
+
+            using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
+            {
+                writer.Write(json);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+            }
+
+            File.Move(tempPath, QueuePath, overwrite: true);
+            tempPath = null;
         }
         catch (Exception)
         {
             // A queue that can't be saved still plays; it just won't come back next launch.
+        }
+        finally
+        {
+            if (tempPath is not null)
+            {
+                try { File.Delete(tempPath); } catch { }
+            }
         }
     }
 
