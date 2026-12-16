@@ -12,16 +12,16 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-e05d44?style=for-the-badge" alt="GPL-3.0 License" /></a>
 </p>
 
-**Veyraq** is a native Windows desktop music and video client built with **WinUI 3** and **.NET 10**, designed around a minimalist **Listening Room** experience â€” combining a tactile vinyl shelf and interactive wall view with 120fps Pro-Motion word-by-word lyrics.
+**Veyraq** is a native Windows desktop music and video client built with **WinUI 3** and **.NET 10**, designed around a minimalist **Listening Room** experience — combining a tactile vinyl shelf and interactive wall view with 120fps Pro-Motion word-by-word lyrics.
 
-- **Zero ads & no API keys required** â€” stream music and video directly with optional YouTube Music sign-in.
-- **Listening Room Interface** â€” browse your collection across **Wall**, **Shelf**, **Library**, **Queue**, and **Lyrics** views with interactive sleeve unfolding and spinning vinyl playback.
-- **120fps Pro-Motion Word-by-Word Lyrics** â€” syllable-accurate synced lyrics with beat-accurate clock interpolation, depth blur, and karaoke sweep.
+- **Zero ads & no API keys required** — stream music and video directly with optional YouTube Music sign-in.
+- **Listening Room Interface** — browse your collection across **Wall**, **Shelf**, **Library**, **Queue**, and **Lyrics** views with interactive sleeve unfolding and spinning vinyl playback.
+- **120fps Pro-Motion Word-by-Word Lyrics** — syllable-accurate synced lyrics with beat-accurate clock interpolation, depth blur, and karaoke sweep.
 
 ## Screenshot
 
 <p align="center">
-  <img src="Screenshots/veyraq-listening-room.jpg" alt="Veyraq Music â€” Listening Room" width="100%" />
+  <img src="Screenshots/veyraq-listening-room.jpg" alt="Veyraq Music — Listening Room" width="100%" />
 </p>
 
 ## Installation
@@ -45,7 +45,7 @@
 
 ## Building from Source
 
-Requires **Windows 10/11**, the **.NET 10 SDK**, and the **Windows App SDK** workload â€” build `Veyraq.slnx` in `Release` configuration using `dotnet build`.
+Requires **Windows 10/11**, the **.NET 10 SDK**, and the **Windows App SDK** workload — build `Veyraq.slnx` in `Release` configuration using `dotnet build`.
 
 ## License
 
