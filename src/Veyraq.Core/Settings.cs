@@ -240,15 +240,126 @@ public sealed class Settings
     /// Only takes effect once <see cref="LosslessServerUrl"/> is set.</summary>
     public bool LosslessDownloads { get; set; }
 
-    /// <summary>The lossless server's address, typed in by the listener; null until they do.</summary>
+    private ISecretStore? _losslessSecretStore;
+    private ISecretStore? _losslessTokenStore;
+    private string? _legacyLosslessServerSecret;
+
+    /// <summary>The lossless server's address (with any /a/ token redacted when persisted to disk).</summary>
     public string? LosslessServerUrl { get; set; }
 
-    /// <summary>The lossless server's signing secret, if it asks for one; null signs nothing.</summary>
-    public string? LosslessServerSecret { get; set; }
-
-    /// <summary>True when lossless downloads are on and there is a server to take them from.</summary>
+    /// <summary>Legacy plaintext property read once during migration; never serialized to settings.json.</summary>
     [JsonIgnore]
-    public bool UsesLosslessServer => LosslessDownloads && !string.IsNullOrWhiteSpace(LosslessServerUrl);
+    public string? LosslessServerSecret
+    {
+        get => ResolvedLosslessServerSecret;
+        set
+        {
+            if (_losslessSecretStore is not null)
+            {
+                _losslessSecretStore.Write(string.IsNullOrWhiteSpace(value) ? null : value.Trim());
+                _legacyLosslessServerSecret = null;
+            }
+            else
+            {
+                _legacyLosslessServerSecret = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            }
+        }
+    }
+
+    /// <summary>Full lossless server URL with the stored token restored from Windows Credential Manager.</summary>
+    [JsonIgnore]
+    public string? ResolvedLosslessServerUrl
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(LosslessServerUrl)) return null;
+            var token = _losslessTokenStore?.Read();
+            return LosslessServer.RestoreUrl(LosslessServerUrl, token);
+        }
+    }
+
+    /// <summary>The lossless server's signing secret from Windows Credential Manager.</summary>
+    [JsonIgnore]
+    public string? ResolvedLosslessServerSecret =>
+        _losslessSecretStore is not null ? _losslessSecretStore.Read() : _legacyLosslessServerSecret;
+
+    /// <summary>True when lossless downloads are on and there is a valid https server to take them from.</summary>
+    [JsonIgnore]
+    public bool UsesLosslessServer =>
+        LosslessDownloads && LosslessServer.IsValidUrl(ResolvedLosslessServerUrl);
+
+    /// <summary>Binds Windows Credential Manager stores and migrates any legacy plaintext secret or URL token out of settings.json.</summary>
+    public void AttachLosslessSecrets(ISecretStore secretStore, ISecretStore tokenStore, string? settingsPath = null)
+    {
+        _losslessSecretStore = secretStore;
+        _losslessTokenStore = tokenStore;
+
+        var migrated = false;
+
+        if (!string.IsNullOrWhiteSpace(_legacyLosslessServerSecret))
+        {
+            secretStore.Write(_legacyLosslessServerSecret);
+            _legacyLosslessServerSecret = null;
+            migrated = true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(LosslessServerUrl))
+        {
+            var rawToken = LosslessServer.ExtractToken(LosslessServerUrl);
+            if (!string.IsNullOrWhiteSpace(rawToken))
+            {
+                tokenStore.Write(rawToken);
+                LosslessServerUrl = LosslessServer.RedactUrl(LosslessServerUrl);
+                migrated = true;
+            }
+        }
+
+        if (migrated)
+        {
+            SaveTo(settingsPath ?? Path);
+        }
+    }
+
+    /// <summary>Saves the lossless server address and signing secret into Windows Credential Manager without writing secrets to settings.json.</summary>
+    public void SetLosslessServer(string? url, string? secret, string? settingsPath = null)
+    {
+        var trimmedUrl = string.IsNullOrWhiteSpace(url) ? null : url.Trim();
+        var trimmedSecret = string.IsNullOrWhiteSpace(secret) ? null : secret.Trim();
+
+        if (trimmedUrl is null)
+        {
+            LosslessServerUrl = null;
+            _losslessTokenStore?.Write(null);
+            _losslessSecretStore?.Write(null);
+            _legacyLosslessServerSecret = null;
+        }
+        else
+        {
+            var token = LosslessServer.ExtractToken(trimmedUrl);
+            if (_losslessTokenStore is not null)
+            {
+                _losslessTokenStore.Write(string.IsNullOrWhiteSpace(token) ? null : token);
+                LosslessServerUrl = LosslessServer.RedactUrl(trimmedUrl);
+            }
+            else
+            {
+                LosslessServerUrl = trimmedUrl;
+            }
+
+            if (_losslessSecretStore is not null)
+            {
+                _losslessSecretStore.Write(trimmedSecret);
+                _legacyLosslessServerSecret = null;
+            }
+            else
+            {
+                _legacyLosslessServerSecret = trimmedSecret;
+            }
+        }
+
+        SaveTo(settingsPath ?? Path);
+        Changed?.Invoke(this);
+    }
 
     /// <summary>Raised when a setting changes, so what listens to it can follow.</summary>
     public event Action<Settings>? Changed;
@@ -286,17 +397,19 @@ public sealed class Settings
     }
 
     /// <summary>Writes the settings to their file.</summary>
-    public void Save()
+    public void Save() => SaveTo(Path);
+
+    internal void SaveTo(string targetPath)
     {
         try
         {
-            var directory = System.IO.Path.GetDirectoryName(Path);
+            var directory = System.IO.Path.GetDirectoryName(targetPath);
             if (!string.IsNullOrEmpty(directory))
             {
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(Path, JsonSerializer.Serialize(this, Options));
+            File.WriteAllText(targetPath, JsonSerializer.Serialize(this, Options));
         }
         catch (Exception)
         {
@@ -323,10 +436,29 @@ public sealed class Settings
                 return new Settings();
             }
 
-            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), Options);
+            var rawJson = File.ReadAllText(path);
+            var settings = JsonSerializer.Deserialize<Settings>(rawJson, Options);
             if (settings is null)
             {
                 return new Settings();
+            }
+
+            // Pick up legacy plaintext losslessServerSecret if an older settings.json had one.
+            try
+            {
+                using var doc = JsonDocument.Parse(rawJson);
+                if (doc.RootElement.TryGetProperty("losslessServerSecret", out var legacySecretProp)
+                    && legacySecretProp.ValueKind == JsonValueKind.String)
+                {
+                    var legacySecret = legacySecretProp.GetString();
+                    if (!string.IsNullOrWhiteSpace(legacySecret))
+                    {
+                        settings._legacyLosslessServerSecret = legacySecret.Trim();
+                    }
+                }
+            }
+            catch
+            {
             }
 
             // Services added in a later version join at the end of a saved order.

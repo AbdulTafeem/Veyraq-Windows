@@ -19,25 +19,49 @@ public sealed class LosslessServer : IDisposable
     private readonly string _baseUrl;
     private readonly string _secret;
 
+    public const string RedactedTokenPlaceholder = "{token}";
+
     public LosslessServer(string baseUrl, string? secret)
     {
+        if (!IsValidUrl(baseUrl))
+            throw new ArgumentException("Lossless server URL must use https://.", nameof(baseUrl));
         _baseUrl = baseUrl.Trim().TrimEnd('/');
         _secret = secret?.Trim() ?? "";
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         _http.DefaultRequestHeaders.Add("User-Agent", "Veyraq/1.0");
     }
 
-    /// <summary>True when the text is an http or https address Koda can use as a server.</summary>
+    /// <summary>True when the text is an https address Koda can use as a server.</summary>
     public static bool IsValidUrl(string? url) =>
         Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri)
-        && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+        && uri.Scheme == Uri.UriSchemeHttps;
 
     private string Token => ExtractToken(_baseUrl);
 
-    private static string ExtractToken(string url)
+    internal static string ExtractToken(string url)
     {
-        var m = Regex.Match(url, @"/a/([^/]+)");
-        return m.Success ? m.Groups[1].Value : "";
+        var m = Regex.Match(url, @"/a/([^/?#]+)");
+        if (!m.Success) return "";
+        var token = Uri.UnescapeDataString(m.Groups[1].Value);
+        return string.Equals(token, RedactedTokenPlaceholder, StringComparison.Ordinal) ? "" : token;
+    }
+
+    internal static string RedactUrl(string url)
+    {
+        var trimmed = url.Trim();
+        return Regex.Replace(trimmed, @"(/a/)([^/?#]+)", $"$1{RedactedTokenPlaceholder}", RegexOptions.CultureInvariant);
+    }
+
+    internal static string RestoreUrl(string storedUrl, string? token)
+    {
+        var trimmed = storedUrl.Trim();
+        if (string.IsNullOrWhiteSpace(token)) return trimmed;
+        var escaped = Uri.EscapeDataString(token.Trim());
+        return Regex.Replace(
+            trimmed,
+            @"(/a/)(\{token\}|[^/?#]+)",
+            $"$1{escaped}",
+            RegexOptions.CultureInvariant);
     }
 
     private (string ts, string sign) Sign(string method, string path)

@@ -49,14 +49,51 @@ public class SettingsTests
 
     [Theory]
     [InlineData("https://example.com/a/token/", true)]
-    [InlineData("http://192.168.1.4:8080/a/token", true)]
+    [InlineData("http://192.168.1.4:8080/a/token", false)]
     [InlineData("  https://example.com/  ", true)]
     [InlineData("example.com/a/token", false)]
     [InlineData("ftp://example.com/", false)]
     [InlineData("", false)]
     [InlineData(null, false)]
-    public void ALosslessServerIsAnHttpAddress(string? url, bool valid) =>
+    public void ALosslessServerIsAnHttpsAddress(string? url, bool valid) =>
         Assert.Equal(valid, LosslessServer.IsValidUrl(url));
+
+    [Fact]
+    public void LegacyPlaintextSecretAndUrlToken_MigrateToSecretStore_AndAreScrubbedFromJson()
+    {
+        var file = Path.Combine(Fixtures.Scratch, $"settings-migrate-{Guid.NewGuid():N}.json");
+        File.WriteAllText(file, """
+        {
+          "losslessDownloads": true,
+          "losslessServerUrl": "https://lossless.example.com/a/my-secret-token/",
+          "losslessServerSecret": "my-hmac-secret"
+        }
+        """);
+
+        var secretStore = new MemorySecretStore();
+        var tokenStore = new MemorySecretStore();
+
+        var settings = Settings.Load(file);
+        settings.AttachLosslessSecrets(secretStore, tokenStore, file);
+
+        Assert.Equal("my-hmac-secret", secretStore.Read());
+        Assert.Equal("my-secret-token", tokenStore.Read());
+        Assert.Equal("https://lossless.example.com/a/my-secret-token/", settings.ResolvedLosslessServerUrl);
+        Assert.Equal("my-hmac-secret", settings.ResolvedLosslessServerSecret);
+        Assert.True(settings.UsesLosslessServer);
+
+        var persistedJson = File.ReadAllText(file);
+        Assert.DoesNotContain("my-hmac-secret", persistedJson);
+        Assert.DoesNotContain("my-secret-token", persistedJson);
+        Assert.Contains("{token}", persistedJson);
+    }
+
+    private sealed class MemorySecretStore : ISecretStore
+    {
+        private string? _value;
+        public string? Read() => _value;
+        public void Write(string? value) => _value = value;
+    }
 
     [Fact]
     public void TheChoicesSurviveASaveAndLoad()

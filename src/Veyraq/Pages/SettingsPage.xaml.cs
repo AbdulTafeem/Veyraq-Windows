@@ -594,7 +594,7 @@ public sealed partial class SettingsPage : Page
         var on = LosslessDownloadsSwitch.IsOn;
 
         // Turning it on with no server yet asks for one; backing out leaves it off.
-        if (on && string.IsNullOrWhiteSpace(App.Settings.LosslessServerUrl)
+        if (on && !LosslessServer.IsValidUrl(App.Settings.ResolvedLosslessServerUrl)
             && !await AskLosslessServerAsync())
         {
             _loaded = false;
@@ -619,28 +619,24 @@ public sealed partial class SettingsPage : Page
     private async Task<bool> AskLosslessServerAsync()
     {
         var server = await Dialogs.AskLosslessServerAsync(
-            App.Settings.LosslessServerUrl, App.Settings.LosslessServerSecret);
+            App.Settings.ResolvedLosslessServerUrl, App.Settings.ResolvedLosslessServerSecret);
         if (server is not { } chosen)
         {
             return false;
         }
 
-        App.Settings.Update(s =>
-        {
-            s.LosslessServerUrl = chosen.Url;
-            s.LosslessServerSecret = chosen.Secret.Length > 0 ? chosen.Secret : null;
-        });
+        App.Settings.SetLosslessServer(chosen.Url, chosen.Secret);
         RefreshLosslessServer();
         return true;
     }
 
     private void RefreshLosslessServer()
     {
-        var url = App.Settings.LosslessServerUrl;
-        var hasServer = !string.IsNullOrWhiteSpace(url);
+        var url = App.Settings.ResolvedLosslessServerUrl;
+        var hasServer = LosslessServer.IsValidUrl(url);
         LosslessServerText.Text = hasServer && Uri.TryCreate(url, UriKind.Absolute, out var uri)
-            ? (App.Settings.LosslessServerSecret is { Length: > 0 } ? $"{uri.Host}, signed" : uri.Host)
-            : "Not set up. Lossless downloads need the address of a server to take them from.";
+            ? (App.Settings.ResolvedLosslessServerSecret is { Length: > 0 } ? $"{uri.Host}, signed" : uri.Host)
+            : "Not set up. Lossless downloads need an https:// server address to take them from.";
         LosslessServerButton.Content = hasServer ? "Change…" : "Set up…";
         AutomationProperties.SetName(LosslessServerButton,
             hasServer ? "Change lossless server" : "Set up lossless server");

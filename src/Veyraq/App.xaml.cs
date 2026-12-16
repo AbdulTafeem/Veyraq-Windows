@@ -119,6 +119,11 @@ public partial class App : Application
         Shell.Activate();
         Veyraq.Helpers.ShellChrome.ApplyTheme();
 
+        // Migrate any legacy plaintext lossless server secret / URL token into Windows Credential Manager.
+        Settings.AttachLosslessSecrets(
+            new Veyraq.Interop.CredentialStore("Koda/LosslessServer"),
+            new Veyraq.Interop.CredentialStore("Koda/LosslessServerToken"));
+
         // Downloads the last session left unfinished carry on, now the window is up.
         Downloads.Start();
 

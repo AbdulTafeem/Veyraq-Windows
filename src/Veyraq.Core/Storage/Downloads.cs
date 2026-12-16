@@ -234,7 +234,7 @@ public sealed class Downloads : IDisposable
             await _losslessSlots.WaitAsync(cancel.Token).ConfigureAwait(false);
             holdsSlot = true;
 
-            server = new LosslessServer(Settings.Current.LosslessServerUrl!, Settings.Current.LosslessServerSecret);
+            server = new LosslessServer(Settings.Current.ResolvedLosslessServerUrl!, Settings.Current.ResolvedLosslessServerSecret);
             var results = await server.SearchAsync($"{song.Title} {song.ArtistLine}", "hi_res_lossless", cancel.Token)
                 .ConfigureAwait(false);
             if (results.Count == 0)
