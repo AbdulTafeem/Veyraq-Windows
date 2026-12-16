@@ -37,6 +37,17 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
+
+$manifestPath = Join-Path $repo 'src\Veyraq\Package.appxmanifest'
+$csprojPath = Join-Path $repo 'src\Veyraq\Veyraq.csproj'
+$manifestVersion = ([xml](Get-Content $manifestPath -Raw)).Package.Identity.Version
+$csprojVersionRaw = ([xml](Get-Content $csprojPath -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+if (-not $csprojVersionRaw) { throw "Could not read <Version> from $csprojPath" }
+$expectedManifestVersion = if (($csprojVersionRaw -split '\.').Count -eq 3) { "$csprojVersionRaw.0" } else { $csprojVersionRaw }
+if ($manifestVersion -ne $expectedManifestVersion) {
+    throw "Version mismatch: Veyraq.csproj has '$csprojVersionRaw' (expected manifest '$expectedManifestVersion'), but Package.appxmanifest has '$manifestVersion'."
+}
+
 if (-not $Output) { $Output = Join-Path $repo 'artifacts\release' }
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 
