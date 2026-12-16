@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AbdulTafeem/Veyraq-Windows/releases"><img src="https://img.shields.io/badge/Version-v0.4.2-17181c?style=for-the-badge" alt="Version" /></a>
+  <a href="https://github.com/AbdulTafeem/Veyraq-Windows/releases"><img src="https://img.shields.io/badge/Version-v0.4.3-17181c?style=for-the-badge" alt="Version" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-2997ff?style=for-the-badge" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge" alt=".NET 10" />
   <img src="https://img.shields.io/badge/WinUI-3-0078d4?style=for-the-badge" alt="WinUI 3" />
