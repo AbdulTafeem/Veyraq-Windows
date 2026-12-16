@@ -401,6 +401,7 @@ public sealed class Settings
 
     internal void SaveTo(string targetPath)
     {
+        string? tempPath = null;
         try
         {
             var directory = System.IO.Path.GetDirectoryName(targetPath);
@@ -409,11 +410,30 @@ public sealed class Settings
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllText(targetPath, JsonSerializer.Serialize(this, Options));
+            var json = JsonSerializer.Serialize(this, Options);
+            tempPath = $"{targetPath}.{Guid.NewGuid():N}.tmp";
+
+            using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
+            {
+                writer.Write(json);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+            }
+
+            File.Move(tempPath, targetPath, overwrite: true);
+            tempPath = null;
         }
         catch (Exception)
         {
             // Settings that cannot be written are settings that keep their defaults.
+        }
+        finally
+        {
+            if (tempPath is not null)
+            {
+                try { File.Delete(tempPath); } catch { }
+            }
         }
     }
 

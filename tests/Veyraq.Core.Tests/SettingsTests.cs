@@ -220,4 +220,22 @@ public class SettingsTests
 
         Assert.Equal(kept, settings.CrossfadeSeconds);
     }
+
+    [Fact]
+    public void SaveTo_WritesAtomically_WithoutLeavingTempFilesBehind()
+    {
+        var dir = Path.Combine(Fixtures.Scratch, $"settings-atomic-{Guid.NewGuid():N}");
+        var file = Path.Combine(dir, "settings.json");
+
+        var settings = new Settings { Volume = 65, Theme = Theme.Dark };
+        settings.SaveTo(file);
+
+        settings.Volume = 80;
+        settings.SaveTo(file);
+
+        var loaded = Settings.Load(file);
+        Assert.Equal(80, loaded.Volume);
+        Assert.Equal(Theme.Dark, loaded.Theme);
+        Assert.Empty(Directory.GetFiles(dir, "*.tmp"));
+    }
 }
