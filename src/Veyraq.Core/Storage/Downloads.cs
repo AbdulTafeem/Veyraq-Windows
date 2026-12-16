@@ -244,11 +244,12 @@ public sealed class Downloads : IDisposable
             }
 
             // The closest title, by the same artist where the server says who it is.
-            var match = results.FirstOrDefault(r =>
-                    r.Title.Contains(song.Title, StringComparison.OrdinalIgnoreCase)
-                    && song.ArtistLine.Contains(r.Artist, StringComparison.OrdinalIgnoreCase))
-                ?? results.FirstOrDefault(r => r.Title.Contains(song.Title, StringComparison.OrdinalIgnoreCase))
-                ?? results[0];
+            var match = MatchLosslessResult(results, song);
+            if (match is null)
+            {
+                Forget(song.Id);
+                return;
+            }
 
             _store.BeginUse(song.Id);
             try
@@ -317,6 +318,26 @@ public sealed class Downloads : IDisposable
                 if (_running.TryGetValue(song.Id, out var current) && current == cancel) _running.Remove(song.Id);
             }
         }
+    }
+
+    internal static LosslessTrack? MatchLosslessResult(
+        IReadOnlyList<LosslessTrack> results,
+        Song song)
+    {
+        if (results.Count == 0 || string.IsNullOrWhiteSpace(song.Title))
+        {
+            return null;
+        }
+
+        return results.FirstOrDefault(r =>
+                !string.IsNullOrWhiteSpace(r.Title)
+                && r.Title.Contains(song.Title, StringComparison.OrdinalIgnoreCase)
+                && !string.IsNullOrWhiteSpace(r.Artist)
+                && !string.IsNullOrWhiteSpace(song.ArtistLine)
+                && song.ArtistLine.Contains(r.Artist, StringComparison.OrdinalIgnoreCase))
+            ?? results.FirstOrDefault(r =>
+                !string.IsNullOrWhiteSpace(r.Title)
+                && r.Title.Contains(song.Title, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Drops a lossless download that did not happen, here and in the store.</summary>
