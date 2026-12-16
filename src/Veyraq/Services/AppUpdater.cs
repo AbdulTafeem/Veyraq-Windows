@@ -119,16 +119,78 @@ public static class AppUpdater
             var exeMatch = Directory.GetFiles(extractDir, "Veyraq.exe", SearchOption.AllDirectories).FirstOrDefault();
             var sourceDir = exeMatch is not null ? Path.GetDirectoryName(exeMatch)! : extractDir;
             var targetDir = AppContext.BaseDirectory.TrimEnd('\\', '/');
+            var backupDir = Path.Combine(tempRoot, "backup");
+            var exePath = Path.Combine(targetDir, "Veyraq.exe");
+            var logPath = Path.Combine(targetDir, "updater-error.log");
             var pid = Environment.ProcessId;
+
+            var psSource = EscapePsSingleQuoted(sourceDir);
+            var psTarget = EscapePsSingleQuoted(targetDir);
+            var psBackup = EscapePsSingleQuoted(backupDir);
+            var psExe = EscapePsSingleQuoted(exePath);
+            var psTemp = EscapePsSingleQuoted(tempRoot);
+            var psLog = EscapePsSingleQuoted(logPath);
 
             var scriptPath = Path.Combine(tempRoot, "apply_update.ps1");
             var psScript = $@"
-$ErrorActionPreference = 'SilentlyContinue'
-Wait-Process -Id {pid} -Timeout 15
+$ErrorActionPreference = 'Stop'
+$sourceDir = '{psSource}'
+$targetDir = '{psTarget}'
+$backupDir = '{psBackup}'
+$exePath = '{psExe}'
+$tempRoot = '{psTemp}'
+$logPath = '{psLog}'
+
+Wait-Process -Id {pid} -Timeout 15 -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 600
-Copy-Item -Path '{sourceDir}\*' -Destination '{targetDir}' -Recurse -Force
-Start-Process -FilePath '{Path.Combine(targetDir, "Veyraq.exe")}'
-Remove-Item -Path '{tempRoot}' -Recurse -Force
+
+$backedUp = $false
+try {{
+    New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
+    Get-ChildItem -LiteralPath $targetDir -Force | ForEach-Object {{
+        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $backupDir $_.Name) -Recurse -Force
+    }}
+    $backedUp = $true
+
+    Get-ChildItem -LiteralPath $sourceDir -Force | ForEach-Object {{
+        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $targetDir $_.Name) -Recurse -Force
+    }}
+}}
+catch {{
+    $errMsg = ""[$(Get-Date -Format 'o')] Portable update failed: $($_.Exception.Message)""
+    try {{
+        Add-Content -LiteralPath $logPath -Value $errMsg -Encoding UTF8
+    }}
+    catch {{
+        try {{ Add-Content -LiteralPath (Join-Path $env:TEMP 'veyraq-updater-error.log') -Value $errMsg -Encoding UTF8 }} catch {{}}
+    }}
+
+    if ($backedUp -and (Test-Path -LiteralPath $backupDir)) {{
+        try {{
+            Get-ChildItem -LiteralPath $backupDir -Force | ForEach-Object {{
+                Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $targetDir $_.Name) -Recurse -Force
+            }}
+        }}
+        catch {{
+        }}
+    }}
+}}
+finally {{
+    try {{
+        if (Test-Path -LiteralPath $exePath) {{
+            Start-Process -FilePath $exePath
+        }}
+    }}
+    catch {{
+    }}
+    try {{
+        if (Test-Path -LiteralPath $tempRoot) {{
+            Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }}
+    }}
+    catch {{
+    }}
+}}
 ";
             await File.WriteAllTextAsync(scriptPath, psScript);
 
@@ -155,4 +217,6 @@ Remove-Item -Path '{tempRoot}' -Recurse -Force
             await errDialog.ShowAsync();
         }
     }
+
+    private static string EscapePsSingleQuoted(string value) => value.Replace("'", "''");
 }
