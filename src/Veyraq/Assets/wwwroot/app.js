@@ -316,8 +316,8 @@ function setFocusCover(idx) {
 
   const cur = featuredRecords[focusedIndex];
   focusCaptionEl.innerHTML =
-    `<div class="cap-artist">${cur.artist}</div>` +
-    `<div class="cap-title">${cur.title} <span class="cap-year">${cur.year || ""}</span></div>`;
+    `<div class="cap-artist">${escapeHtml(cur.artist)}</div>` +
+    `<div class="cap-title">${escapeHtml(cur.title)} <span class="cap-year">${escapeHtml(cur.year || "")}</span></div>`;
 }
 
 function renderShelfSpines() {
@@ -333,8 +333,8 @@ function renderShelfSpines() {
     btn.style.transform = `translate3d(0, 0, 0) rotate(${rec.tilt}deg)`;
     btn.setAttribute("aria-label", `${rec.title} by ${rec.artist}`);
     btn.innerHTML =
-      `<div class="spine-tooltip"><div class="tt-title">${rec.title}</div><div class="tt-artist">${rec.artist}</div></div>` +
-      `<div class="spine-text"><span class="spine-title">${rec.title}</span><span class="spine-artist">${rec.artist}</span></div>` +
+      `<div class="spine-tooltip"><div class="tt-title">${escapeHtml(rec.title)}</div><div class="tt-artist">${escapeHtml(rec.artist)}</div></div>` +
+      `<div class="spine-text"><span class="spine-title">${escapeHtml(rec.title)}</span><span class="spine-artist">${escapeHtml(rec.artist)}</span></div>` +
       `<span class="spine-glyph" aria-hidden="true"></span>`;
 
     btn.addEventListener("click", () => {
@@ -762,8 +762,8 @@ function renderDrawerTracks(tracks, currentIdx = -1) {
     const row = document.createElement("div");
     row.className = "drawer-row" + (idx === currentIdx ? " current" : "");
     row.innerHTML =
-      `<img src="${t.coverUrl || "assets/cover-0.webp"}" alt="" />` +
-      `<div class="drawer-meta"><div class="drawer-song">${t.title}</div><div class="drawer-artist">${t.artist}</div></div>`;
+      `<img src="${escapeHtml(t.coverUrl || "assets/cover-0.webp")}" alt="" />` +
+      `<div class="drawer-meta"><div class="drawer-song">${escapeHtml(t.title)}</div><div class="drawer-artist">${escapeHtml(t.artist)}</div></div>`;
     row.addEventListener("click", () => {
       closeDrawer();
       const rec = {
@@ -1394,10 +1394,10 @@ function renderSleeveBack(d) {
   const meta = [d.year > 0 ? String(d.year) : "", d.totalDuration > 0 ? formatTime(d.totalDuration) : ""].filter(Boolean).join(" · ");
   const rows = d.tracks.map((tr, i) => {
     const cur = currentPlayingTrackId && tr.id === currentPlayingTrackId ? " active" : "";
-    return `<button type="button" class="sb-track${cur}" data-track-id="${tr.id}"><span class="sb-num">${String(i + 1).padStart(2, "0")}</span><span class="sb-name">${tr.title}</span><span class="sb-dur">${tr.duration > 0 ? formatTime(tr.duration) : ""}</span></button>`;
+    return `<button type="button" class="sb-track${cur}" data-track-id="${escapeHtml(tr.id)}"><span class="sb-num">${String(i + 1).padStart(2, "0")}</span><span class="sb-name">${escapeHtml(tr.title)}</span><span class="sb-dur">${tr.duration > 0 ? escapeHtml(formatTime(tr.duration)) : ""}</span></button>`;
   }).join("");
-  const cred = d.credits ? `<div class="sb-credits">${d.credits}</div>` : "";
-  sleeveBackEl.innerHTML = `<div class="sb-header"><div class="sb-title">${d.title}</div><div class="sb-sub">${d.artist}${meta ? " · " + meta : ""}</div></div><div class="sb-tracklist">${rows}</div>${cred}`;
+  const cred = d.credits ? `<div class="sb-credits">${escapeHtml(d.credits)}</div>` : "";
+  sleeveBackEl.innerHTML = `<div class="sb-header"><div class="sb-title">${escapeHtml(d.title)}</div><div class="sb-sub">${escapeHtml(d.artist)}${meta ? " · " + escapeHtml(meta) : ""}</div></div><div class="sb-tracklist">${rows}</div>${cred}`;
   sleeveBackEl.querySelectorAll(".sb-track").forEach((b) => {
     b.addEventListener("click", (e) => { e.stopPropagation(); const id = b.getAttribute("data-track-id"); if (id) postToHost({ type: "play", trackId: id }); });
   });
