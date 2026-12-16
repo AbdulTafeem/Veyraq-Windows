@@ -1112,7 +1112,49 @@ public sealed class PlaybackService
 
     private sealed record SavedState(PlayQueue.Saved Queue, double Position);
 
+    private readonly object _queueWriteLock = new();
+    private Task _queueWriteChain = Task.CompletedTask;
+
     private void SaveQueue()
+    {
+        try
+        {
+            var state = new SavedState(_queue.Save(), PositionSeconds);
+            var json = JsonSerializer.Serialize(state);
+            lock (_queueWriteLock)
+            {
+                _queueWriteChain = _queueWriteChain.ContinueWith(
+                    _ => WriteQueueJsonAtomic(json),
+                    CancellationToken.None,
+                    TaskContinuationOptions.None,
+                    TaskScheduler.Default);
+            }
+        }
+        catch (Exception)
+        {
+            // A queue that can't be saved still plays; it just won't come back next launch.
+        }
+    }
+
+    private void SaveQueueImmediate()
+    {
+        try
+        {
+            var state = new SavedState(_queue.Save(), PositionSeconds);
+            var json = JsonSerializer.Serialize(state);
+            lock (_queueWriteLock)
+            {
+                _queueWriteChain.GetAwaiter().GetResult();
+                WriteQueueJsonAtomic(json);
+            }
+        }
+        catch (Exception)
+        {
+            // A queue that can't be saved still plays; it just won't come back next launch.
+        }
+    }
+
+    private static void WriteQueueJsonAtomic(string json)
     {
         string? tempPath = null;
         try
@@ -1123,18 +1165,8 @@ public sealed class PlaybackService
                 Directory.CreateDirectory(directory);
             }
 
-            var state = new SavedState(_queue.Save(), PositionSeconds);
-            var json = JsonSerializer.Serialize(state);
             tempPath = $"{QueuePath}.{Guid.NewGuid():N}.tmp";
-
-            using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
-            {
-                writer.Write(json);
-                writer.Flush();
-                stream.Flush(flushToDisk: true);
-            }
-
+            File.WriteAllText(tempPath, json, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             File.Move(tempPath, QueuePath, overwrite: true);
             tempPath = null;
         }
@@ -1171,13 +1203,13 @@ public sealed class PlaybackService
 
     /// <summary>Write the queue and the place without stopping anything: the end of a
     /// Windows session is not the listener asking Koda to quit.</summary>
-    public void SaveState() => SaveQueue();
+    public void SaveState() => SaveQueueImmediate();
 
     /// <summary>Terminal shutdown: keep the queue and place, stop audio, hand back the SMTC card.</summary>
     public void Shutdown()
     {
         SystemSleepGuard.Dispose();
-        SaveQueue();
+        SaveQueueImmediate();
         _positionTimer?.Stop();
         App.Library.Flush();
         App.AudioStore.Flush();
