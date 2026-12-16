@@ -95,6 +95,8 @@ public sealed class Library
     /// <summary>Listening time arrives every few seconds; it is written with the next change or <see cref="Flush"/>.</summary>
     private bool _hasUnsavedListening;
     private int _historySaveVersion;
+    private bool _canSaveLibrary = true;
+    private bool _canSaveHistory = true;
 
     public event Action? Changed;
 
@@ -121,6 +123,8 @@ public sealed class Library
             _s = new Snapshot();
             _history.Clear();
             _hasUnsavedListening = false;
+            _canSaveLibrary = true;
+            _canSaveHistory = true;
             Load();
             LoadHistory();
         }
@@ -581,12 +585,14 @@ public sealed class Library
         try
         {
             if (!File.Exists(_file)) return;
-            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(_file), Options) is { } snapshot)
-                _s = Normalized(snapshot);
+            var snapshot = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(_file), Options)
+                ?? throw new JsonException("Library file deserialized to null.");
+            _s = Normalized(snapshot);
         }
         catch (Exception)
         {
-            // A damaged file starts an empty library rather than breaking the app.
+            // Preserve the damaged file before any later save can overwrite it.
+            _canSaveLibrary = PreserveCorruptedFile(_file);
         }
     }
 
@@ -597,27 +603,53 @@ public sealed class Library
         try
         {
             if (!File.Exists(_historyFile)) return;
-            if (JsonSerializer.Deserialize<List<PlayEvent?>>(File.ReadAllText(_historyFile), Options) is { } events)
+            var events = JsonSerializer.Deserialize<List<PlayEvent?>>(File.ReadAllText(_historyFile), Options)
+                ?? throw new JsonException("History file deserialized to null.");
+            _history.AddRange(events.OfType<PlayEvent>().OrderByDescending(e => e.Date));
+            if (_history.Count > HistoryLimit)
             {
-                _history.AddRange(events.OfType<PlayEvent>().OrderByDescending(e => e.Date));
-                if (_history.Count > HistoryLimit)
-                {
-                    _history.RemoveRange(HistoryLimit, _history.Count - HistoryLimit);
-                }
+                _history.RemoveRange(HistoryLimit, _history.Count - HistoryLimit);
             }
         }
         catch (Exception)
         {
-            // A damaged history costs the page, never the library.
+            // Preserve the damaged history file before any later save can overwrite it.
+            _canSaveHistory = PreserveCorruptedFile(_historyFile);
+        }
+    }
+
+    private static bool PreserveCorruptedFile(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return true;
+            var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture);
+            var candidate = $"{path}.{stamp}.bad";
+            var attempt = 1;
+            while (File.Exists(candidate))
+            {
+                candidate = $"{path}.{stamp}.{attempt++}.bad";
+            }
+
+            File.Copy(path, candidate, overwrite: false);
+            return File.Exists(candidate);
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 
     /// <summary>Write the history a moment later, once, for the newest state.</summary>
     private void ScheduleHistorySave()
     {
-        if (_historyFile is null) return;
+        if (_historyFile is null || !_canSaveHistory) return;
         int version;
-        lock (_lock) version = ++_historySaveVersion;
+        lock (_lock)
+        {
+            if (!_canSaveHistory) return;
+            version = ++_historySaveVersion;
+        }
 
         _ = Task.Run(async () =>
         {
@@ -627,7 +659,7 @@ public sealed class Library
                 string? text;
                 lock (_lock)
                 {
-                    if (version != _historySaveVersion) return;
+                    if (!_canSaveHistory || version != _historySaveVersion) return;
                     text = JsonSerializer.Serialize(_history, Options);
                 }
 
@@ -646,6 +678,7 @@ public sealed class Library
         string text;
         lock (_lock)
         {
+            if (!_canSaveHistory) return;
             _historySaveVersion++;
             text = JsonSerializer.Serialize(_history, Options);
         }
@@ -725,7 +758,7 @@ public sealed class Library
     private void SaveLocked()
     {
         _hasUnsavedListening = false;
-        if (_file is null) return;
+        if (_file is null || !_canSaveLibrary) return;
         string? text = null;
         try
         {
