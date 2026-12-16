@@ -123,6 +123,14 @@
           <div id="focus-caption"></div>
         </div>
 
+        <aside id="drawer-panel" aria-label="Library and Queue">
+          <div class="panel-header">
+            <span id="drawer-title">LIBRARY</span>
+            <button class="panel-close" id="drawer-close" type="button" aria-label="Close">ESC</button>
+          </div>
+          <div id="drawer-list"></div>
+        </aside>
+
         <div id="active-stage" aria-live="polite">
           <div id="vinyl-disc" role="button" tabindex="0" aria-label="Play or pause record">
             <div id="vinyl-spin-layer">
@@ -150,14 +158,6 @@
               <div class="arm-headshell"></div>
             </div>
           </div>
-
-          <aside id="drawer-panel" aria-label="Library and Queue">
-            <div class="panel-header">
-              <span id="drawer-title">LIBRARY</span>
-              <button class="panel-close" id="drawer-close" type="button" aria-label="Close">ESC</button>
-            </div>
-            <div id="drawer-list"></div>
-          </aside>
 
           <div id="title-block">
             <div class="tb-artist" id="tb-artist"></div>
@@ -220,6 +220,72 @@
       </aside>
       <div id="shelf-shadow"></div>
       <nav id="shelf-ledge" aria-label="Vinyl shelf"></nav>
+      <!-- Leon Vasari Archival Book Expansion Sheet (Grows out of tapped shelf book via clip-path + ink-blot reveal) -->
+      <section id="book-detail-sheet" aria-label="Archival Book Edition" hidden>
+        <div class="bds-grain" aria-hidden="true"></div>
+        <button type="button" id="bds-close" class="bds-close-btn">CLOSE / ESC</button>
+        <div class="bds-brand">VEYRAQ MUSIC <span class="bds-brand-line"></span> ARCHIVAL EDITION</div>
+
+        <div class="bds-grid">
+          <div class="bds-left">
+            <div class="bds-mask"><div class="bds-line bds-sub" id="bds-artist">ARTIST</div></div>
+            <div class="bds-mask"><h1 class="bds-line bds-title" id="bds-title">Track Title</h1></div>
+            <div class="bds-mask"><div class="bds-line"><span class="bds-rule"></span></div></div>
+            <div class="bds-mask"><div class="bds-line bds-meta" id="bds-meta">SINGLE EDITION — 3:34</div></div>
+            <div class="bds-mask"><p class="bds-line bds-desc" id="bds-desc">Archival sound edition streaming lossless master audio with synced wall lyrics.</p></div>
+            <div class="bds-mask">
+              <div class="bds-line bds-live-bar">
+                <span class="bds-live-dot"></span>
+                <span id="bds-live-lyric">Streaming lossless master audio...</span>
+              </div>
+            </div>
+            <div class="bds-mask">
+              <div class="bds-line bds-actions">
+                <button type="button" id="bds-play-btn" class="bds-play-cta">❚❚ PLAYING IN ROOM</button>
+                <button type="button" id="bds-room-btn" class="bds-room-cta">VIEW IN 3D ROOM ↗</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bds-right">
+            <div class="bds-poster-wrap" id="bds-poster-wrap">
+              <div class="bds-disc-peek" id="bds-disc-peek">
+                <div class="bds-disc-spin" id="bds-disc-spin">
+                  <div class="bds-disc-sheen"></div>
+                  <img id="bds-disc-img" src="" alt="" />
+                  <span class="bds-disc-hole"></span>
+                </div>
+              </div>
+              <button type="button" id="bds-play-ring" class="bds-play-ring" aria-label="Play or pause">
+                <svg id="bds-ring-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                <svg id="bds-ring-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+              </button>
+              <svg class="bds-poster-svg" viewBox="0 0 600 600" aria-hidden="true">
+                <defs>
+                  <filter id="bds-ink-filter" x="-20%" y="-20%" width="140%" height="140%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7" result="noise" />
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="110" xChannelSelector="R" yChannelSelector="G" />
+                  </filter>
+                  <mask id="bds-ink-mask">
+                    <rect width="600" height="600" fill="black" />
+                    <g filter="url(#bds-ink-filter)" fill="white">
+                      <circle class="bds-blot" cx="190" cy="220" r="0" />
+                      <circle class="bds-blot" cx="430" cy="400" r="0" />
+                      <circle class="bds-blot" cx="310" cy="95" r="0" />
+                      <circle class="bds-blot" cx="120" cy="500" r="0" />
+                      <circle class="bds-blot" cx="500" cy="175" r="0" />
+                      <circle class="bds-blot" cx="330" cy="540" r="0" />
+                      <circle class="bds-blot" cx="295" cy="310" r="0" />
+                    </g>
+                  </mask>
+                </defs>
+                <image id="bds-poster-img" href="assets/cover-0.webp" x="0" y="0" width="600" height="600" preserveAspectRatio="xMidYMid slice" mask="url(#bds-ink-mask)" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Engraved Console ABOUT Overlay (Museum-Grade Swiss Archival Edition) -->
       <div id="about-page-overlay" role="dialog" aria-modal="true" aria-labelledby="ap-title">
         <div class="ap-sheet ap-zine">
@@ -294,7 +360,7 @@
 
             <div class="ap-zine-col ap-cassette-card">
               <div class="ap-cassette-head">
-                <span class="ap-cassette-code" id="ap-version">v0.4.2</span>
+                <span class="ap-cassette-code" id="ap-version">v0.4.3</span>
                 <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
               </div>
 
@@ -309,7 +375,7 @@
                 <div class="ap-cassette-sub">ABDULTAFEEM / VEYRAQ-WINDOWS</div>
               </div>
 
-              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.2) · Made by Tafeem.</div>
+              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.3) · Made by Tafeem.</div>
 
               <div class="ap-update-actions">
                 <button type="button" id="ap-check-update-btn" class="ap-btn-primary">CHECK UPDATE</button>
@@ -317,52 +383,6 @@
               </div>
             </div>
           </div>
-
-          <div class="ap-footer">
-            <span>FIELD NOTES : SOUND EDITION · MADE BY <strong>TAFEEM</strong></span>
-            <span>VEYRAQ WINDOWS · ALL SYSTEMS NOMINAL</span>
-          </div>
-        </div>
-      </div>
-
-              <div class="ap-zine-specs">
-                <div class="ap-spec-tag">TAFEEM / AUDIO SYSTEM</div>
-                <div class="ap-spec-row"><span>CORE</span><strong>C# / .NET 10 · WINUI 3</strong></div>
-                <div class="ap-spec-row"><span>STAGE</span><strong>1600×893 SPATIAL ROOM</strong></div>
-                <div class="ap-spec-row"><span>ENGINE</span><strong>CROSSFADE · GAPLESS</strong></div>
-                <div class="ap-spec-row"><span>STORAGE</span><strong>100% LOCAL-FIRST</strong></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="ap-zine-columns">
-            <div class="ap-zine-col">
-              <div class="ap-sec-label">01 · ARCHITECTURE &amp; CRAFT</div>
-              <p class="ap-text">
-                Built as a tactile Windows listening room pairing a multi-voice equal-power crossfade audio core with a hardware-accelerated spatial stage, live vinyl physics, and synced LRC projection.
-              </p>
-              <div class="ap-sec-label" style="margin-top:10px;">02 · TERMS &amp; PRIVACY</div>
-              <p class="ap-text">
-                Released publicly for open desktop listening and music discovery. Streams and lyrics belong to their respective artists and labels. Zero account passwords or telemetry leave your PC. Provided “as is”.
-              </p>
-            </div>
-
-            <div class="ap-zine-col ap-cassette-card">
-              <div class="ap-cassette-head">
-                <span class="ap-cassette-code" id="ap-version">v0.4.2</span>
-                <span id="ap-update-status" class="ap-badge">UP TO DATE</span>
-              </div>
-              <div class="ap-cassette-title">RELEASE CHANNEL</div>
-              <div class="ap-cassette-sub">GITHUB · ABDULTAFEEM/VEYRAQ-WINDOWS</div>
-              <div id="ap-update-feedback" class="ap-feedback">Running latest build (v0.4.2) · Made by Tafeem.</div>
-              <div class="ap-update-actions">
-                <button type="button" id="ap-check-update-btn" class="ap-btn-primary">CHECK UPDATE</button>
-                <a id="ap-release-link" href="https://github.com/AbdulTafeem/Veyraq-Windows/releases/latest" target="_blank" rel="noopener noreferrer" class="ap-btn-secondary" hidden>RELEASE ↗</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="ap-zine-watermark" aria-hidden="true">01</div>
 
           <div class="ap-footer">
             <span>FIELD NOTES : SOUND EDITION · MADE BY <strong>TAFEEM</strong></span>
@@ -372,6 +392,7 @@
       </div>
     </div>
   </div>
+
 
   <script src="app.js"></script>
 </body>

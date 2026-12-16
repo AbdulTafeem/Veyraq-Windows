@@ -67,9 +67,7 @@ public sealed class PlaybackService
     /// <summary>Since when the player has been waiting on the network while the listener wants sound.</summary>
     private DateTimeOffset? _stalledSince;
     private DispatcherQueueTimer? _sleepTimer;
-    private DispatcherQueueTimer? _queueSaveTimer;
     private DateTimeOffset _lastOutputCheck = DateTimeOffset.MinValue;
-    private bool _cachedHasOutput = true;
     private DateTimeOffset? _sleepAt;
     private int? _sleepMinutes;
     private bool _sleepAtEnd;
@@ -186,6 +184,7 @@ public sealed class PlaybackService
             ReportStart();
         }
 
+        SystemSleepGuard.SetActive(_wantsToPlay && state is MediaPlayerState.Playing or MediaPlayerState.Buffering or MediaPlayerState.Opening);
         PlayStateChanged?.Invoke();
         _smtc?.UpdatePlaybackState(state == MediaPlayerState.Playing);
     }
@@ -381,6 +380,7 @@ public sealed class PlaybackService
         if (_wantsToPlay)
         {
             _wantsToPlay = false;
+            SystemSleepGuard.SetActive(false);
             _player.Pause();
             SaveQueue(); // the place survives a crash while paused
         }
@@ -619,6 +619,7 @@ public sealed class PlaybackService
         if (_wantsToPlay)
         {
             _wantsToPlay = false;
+            SystemSleepGuard.SetActive(false);
             _player.Pause();
             PlayStateChanged?.Invoke();
             SaveQueue();
@@ -1024,6 +1025,7 @@ public sealed class PlaybackService
 
         // The end of the queue: the song stays in the bar, paused at its start.
         _wantsToPlay = false;
+        SystemSleepGuard.SetActive(false);
         _player.Pause();
         _player.Seek(0);
         PlayStateChanged?.Invoke();
@@ -1049,6 +1051,7 @@ public sealed class PlaybackService
         {
             _wantsToPlay = false;
             _resolving = false;
+            SystemSleepGuard.SetActive(false);
             _player.Pause();
             PlayStateChanged?.Invoke();
             if (!EnsureOutput()) return;
@@ -1147,6 +1150,7 @@ public sealed class PlaybackService
     /// <summary>Terminal shutdown: keep the queue and place, stop audio, hand back the SMTC card.</summary>
     public void Shutdown()
     {
+        SystemSleepGuard.Dispose();
         SaveQueue();
         _positionTimer?.Stop();
         App.Library.Flush();

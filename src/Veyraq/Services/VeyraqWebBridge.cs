@@ -24,8 +24,6 @@ public sealed class VeyraqWebBridge : IDisposable
     public const int MaxIncomingBytes = 8192;
     public const int MaxQueryLength = 120;
     public const int MaxIdLength = 64;
-    private const string LatestReleaseUrl = "https://api.github.com/repos/AbdulTafeem/Veyraq-Windows/releases/latest";
-    private const string DefaultReleasePageUrl = "https://github.com/AbdulTafeem/Veyraq-Windows/releases/latest";
 
     private static readonly HashSet<string> AllowedTypes = new(StringComparer.Ordinal)
     {
@@ -60,18 +58,6 @@ public sealed class VeyraqWebBridge : IDisposable
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 
-    private static readonly HttpClient ReleaseHttp = CreateReleaseClient();
-
-    private static HttpClient CreateReleaseClient()
-    {
-        var client = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(3),
-        };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Veyraq-Music");
-        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
-        return client;
-    }
 
     private readonly CoreWebView2 _webView;
     private readonly DispatcherQueue _dispatch;
@@ -81,9 +67,6 @@ public sealed class VeyraqWebBridge : IDisposable
     private CancellationTokenSource? _searchCts;
     private string? _lastLyricsSongId;
     private int _transportSeq;
-    private (bool IsPlaying, bool IsLoading, int Volume)? _lastSentPlayState;
-    private double _lastSentPosition = -1;
-    private double _lastSentDuration = -1;
     private bool _disposed;
 
     public VeyraqWebBridge(CoreWebView2 webView, DispatcherQueue dispatch)
@@ -402,7 +385,7 @@ public sealed class VeyraqWebBridge : IDisposable
                             artist = page.Album.ArtistLine,
                             year = page.Album.Year ?? 0,
                             totalDuration = page.Songs.Sum(s => s.Duration ?? 0),
-                            credits = creditsList.Count > 0 ? string.Join(" ┬╖ ", creditsList) : null,
+                            credits = creditsList.Count > 0 ? string.Join(" \u00B7 ", creditsList) : null,
                             tracks
                         };
                         if (_albumCache.Count >= 40) { _albumCache.Clear(); }
@@ -889,7 +872,6 @@ public sealed class VeyraqWebBridge : IDisposable
     private void OnPlayStateChanged()
     {
         var playback = PlaybackService.Instance;
-        _lastSentPlayState = (playback.IsPlaying, playback.IsLoading, (int)Math.Round(App.Volume));
         PostMessage(new
         {
             type = "playbackState",

@@ -311,8 +311,8 @@ function setFocusCover(idx) {
   coverTrackEl.querySelectorAll(".cover-item").forEach((el, i) => {
     el.classList.toggle("focused", i === focusedIndex);
   });
-  const offsetX = (1025 / 2) - (focusedIndex * 129 + 22 + 60);
-  coverTrackEl.style.transform = `translateX(${offsetX}px)`;
+  const offsetX = Math.round((1025 / 2) - (focusedIndex * 129 + 60));
+  coverTrackEl.style.transform = `translate3d(${offsetX}px, 0, 0)`;
 
   const cur = featuredRecords[focusedIndex];
   focusCaptionEl.innerHTML =
@@ -330,7 +330,7 @@ function renderShelfSpines() {
     btn.style.height = `${rec.height}px`;
     btn.style.backgroundColor = rec.colour;
     btn.style.color = isLightColor(rec.colour) ? "#17181c" : "#f6f3ec";
-    btn.style.transform = `rotate(${rec.tilt}deg)`;
+    btn.style.transform = `translate3d(0, 0, 0) rotate(${rec.tilt}deg)`;
     btn.setAttribute("aria-label", `${rec.title} by ${rec.artist}`);
     btn.innerHTML =
       `<div class="spine-tooltip"><div class="tt-title">${rec.title}</div><div class="tt-artist">${rec.artist}</div></div>` +
@@ -551,11 +551,11 @@ function nudgeLyricTiming(deltaSec) {
   syncLyricsAtClock(estPos);
 }
 
-document.getElementById("btn-lyric-minus")?.addEventListener("click", (e) => {
+document.getElementById("btn-lyric-earlier")?.addEventListener("click", (e) => {
   e.stopPropagation();
   nudgeLyricTiming(-0.2);
 });
-document.getElementById("btn-lyric-plus")?.addEventListener("click", (e) => {
+document.getElementById("btn-lyric-later")?.addEventListener("click", (e) => {
   e.stopPropagation();
   nudgeLyricTiming(0.2);
 });
@@ -1103,9 +1103,7 @@ if (window.chrome && window.chrome.webview) {
         if (likedCountEl) {
           likedCountEl.textContent = String(libraryState.likedCount);
         }
-        if (activeDrawer === "library") {
-          renderDrawerTracks([...libraryState.liked, ...libraryState.recent]);
-        }
+        if (activeDrawer === "library" && typeof renderLibraryDrawer === "function") { renderLibraryDrawer(); }
         break;
       }
 
@@ -1120,9 +1118,7 @@ if (window.chrome && window.chrome.webview) {
         if (queueCountEl) {
           queueCountEl.textContent = String(queueState.count);
         }
-        if (activeDrawer === "queue") {
-          renderDrawerTracks(queueState.items, queueState.currentIndex);
-        }
+        if (activeDrawer === "queue" && typeof renderQueueDrawer === "function") { renderQueueDrawer(); }
         break;
       }
 
@@ -1266,6 +1262,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "/") { e.preventDefault(); searchInput.focus(); }
   else if (e.key === "Escape") { if (activeDrawer) closeDrawer(); else putRecordBack(); }
   else if (e.key.toLowerCase() === "l") { btnLyrics.click(); }
+  else if (e.key.toLowerCase() === "q") { e.preventDefault(); openDrawer("queue"); }
   else if (e.code === "Space" && !e.repeat) {
     if (activeTag === "BUTTON") document.activeElement.blur();
     if (pulledRecord || isPlaying || hasLoadedTrack || currentPlayingTrackId) {
@@ -1897,19 +1894,24 @@ function renderQueueDrawer() {
 }
 
 openDrawer = function(mode) {
-  if (activeDrawer === mode) { closeDrawer(); return; }
-  activeDrawer = mode;
-  drawerPanelEl.classList.add("visible");
-  btnLibrary.classList.toggle("active", mode === "library");
-  btnQueue.classList.toggle("active", mode === "queue");
-  if (mode === "library") {
-    libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
-    showCreateCrateInput = false;
-    postToHost({ type: "getLibrary" });
-    renderLibraryDrawer();
-  } else if (mode === "queue") {
-    postToHost({ type: "getQueue" });
-    renderQueueDrawer();
+  try {
+    document.body.classList.remove("gallery-focus", "cinema-mode");
+    if (activeDrawer === mode) { closeDrawer(); return; }
+    activeDrawer = mode;
+    drawerPanelEl.classList.add("visible");
+    btnLibrary.classList.toggle("active", mode === "library");
+    btnQueue.classList.toggle("active", mode === "queue");
+    if (mode === "library") {
+      libraryViewState = { mode: "crates", crateTitle: "", crateTracks: [] };
+      showCreateCrateInput = false;
+      postToHost({ type: "getLibrary" });
+      renderLibraryDrawer();
+    } else if (mode === "queue") {
+      postToHost({ type: "getQueue" });
+      renderQueueDrawer();
+    }
+  } catch (err) {
+    console.error("openDrawer error:", err);
   }
 };
 resetAmbientColor();
@@ -2043,46 +2045,6 @@ function syncFlipButtonVisibility() {
     updateWindowActivity();
   }
 })();
-// === Veyraq About, Updates & Taste Sync ===
-(function wireAboutAndTasteSync() {
-  const btnAbout = document.getElementById("btn-about");
-  const aboutPanel = document.getElementById("about-panel");
-  const aboutClose = document.getElementById("about-close");
-  const btnCheckUpdate = document.getElementById("btn-check-update");
-  const aboutUpdateStatus = document.getElementById("about-update-status");
-
-  function setAboutOpen(open) {
-    if (!aboutPanel || !btnAbout) return;
-    aboutPanel.classList.toggle("visible", open);
-    btnAbout.classList.toggle("active", open);
-    btnAbout.setAttribute("aria-selected", open ? "true" : "false");
-  }
-
-  btnAbout?.addEventListener("click", () => {
-    const nextOpen = !aboutPanel?.classList.contains("visible");
-    if (nextOpen && typeof closeDrawer === "function") closeDrawer();
-    setAboutOpen(nextOpen);
-    if (nextOpen) postToHost({ type: "checkUpdate" });
-  });
-
-  aboutClose?.addEventListener("click", () => setAboutOpen(false));
-
-  btnCheckUpdate?.addEventListener("click", () => {
-    if (aboutUpdateStatus) aboutUpdateStatus.textContent = "CHECKING...";
-    postToHost({ type: "checkUpdate" });
-  });
-
-  if (window.chrome && window.chrome.webview) {
-    window.chrome.webview.addEventListener("message", (event) => {
-      const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-      if (!msg || msg.type !== "updateStatus") return;
-      const verEl = document.getElementById("about-version");
-      if (verEl && msg.version) verEl.textContent = String(msg.version);
-      if (aboutUpdateStatus && msg.status) aboutUpdateStatus.textContent = String(msg.status).toUpperCase();
-      if (msg.message && typeof showStatus === "function") showStatus(String(msg.message).toUpperCase());
-    });
-  }
-})();
 // === Borderless Waveform Player Sync ===
 (function initBorderlessWaveform() {
   const wf = document.getElementById("pc-waveform");
@@ -2208,7 +2170,7 @@ function syncFlipButtonVisibility() {
   window.chrome?.webview?.addEventListener("message", (event) => {
     const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
     if (!msg || (msg.type !== "updateInfo" && msg.type !== "updateStatus")) return;
-    const cur = String(msg.current || msg.version || "0.4.2").replace(/^v/i, "");
+    const cur = String(msg.current || msg.version || "0.4.3").replace(/^v/i, "");
     const lat = String(msg.latest || cur).replace(/^v/i, "");
     const parseVer = (v) => String(v).split(/[-+]/)[0].split(".").map((n) => parseInt(n, 10) || 0);
     const [la, lb, lc] = parseVer(lat);
@@ -2258,52 +2220,27 @@ window.addEventListener("unhandledrejection", (event) => {
   }
 })();
 
-/* === Gallery Focus Mode ('F' Key & Double-Click Wall) === */
-(function () {
-  const toggleFocus = () => document.body.classList.toggle("gallery-focus");
-  document.addEventListener("keydown", (e) => {
-    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-    if (tag === "input" || tag === "textarea" || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "f" || e.key === "F") {
-      e.preventDefault();
-      toggleFocus();
-    } else if (e.key === "Escape" && document.body.classList.contains("gallery-focus")) {
-      document.body.classList.remove("gallery-focus");
-    }
-  });
-  const wallEl = document.getElementById("wall");
-  if (wallEl) {
-    wallEl.addEventListener("dblclick", (e) => {
-      if (e.target === wallEl || e.target.id === "wall-ambient-wash") {
-        toggleFocus();
-      }
-    });
-  }
-})();
-
-
-/* === Sculptural 3D Editorial Books (Reference Showcase Style) === */
+/* === Realistic Collector Vinyl & Archival Spine Edition === */
 (function () {
   const editions = [
-    { bg: "#FF6B2B", side: "#D95218", fg: "#FFFDF9", w: 22, h: 102 }, // Tangerine Orange
-    { bg: "#149A43", side: "#0E7732", fg: "#F8FFF9", w: 19, h: 112 }, // Editorial Emerald
-    { bg: "#F4F1EA", side: "#DCD7CB", fg: "#141518", w: 18, h: 110 }, // Warm Ivory Linen
-    { bg: "#121316", side: "#2A2C32", fg: "#F5F4F0", w: 23, h: 114 }, // Jet Obsidian
-    { bg: "#0A28C2", side: "#061B8C", fg: "#F4F7FF", w: 16, h: 86  }, // Electric Cobalt (Short Edition)
-    { bg: "#E7E3D8", side: "#CCC6B8", fg: "#1A1B1F", w: 17, h: 108 }, // Stone Alabaster
-    { bg: "#F1B7C4", side: "#D496A4", fg: "#C84B31", w: 19, h: 116 }, // Soft Blush Edition
-    { bg: "#15161A", side: "#34363E", fg: "#F2EFE9", w: 21, h: 106 }, // Matte Noir
-    { bg: "#F6F4EF", side: "#DDD9CE", fg: "#141518", w: 20, h: 100 }, // Gallery White
-    { bg: "#2B3A4A", side: "#1C2733", fg: "#F4F1EA", w: 18, h: 111 }, // Deep Ink Slate
-    { bg: "#D8CFC0", side: "#BDB2A0", fg: "#18191C", w: 17, h: 94  }, // Raw Travertine
-    { bg: "#1E1F24", side: "#383A42", fg: "#E8C56E", w: 22, h: 113 }  // Noir & Gold Foil
+    { bg: "#5C222B", side: "#3D151B", fg: "#F6F2EA", w: 19, h: 106 }, // Archival Burgundy
+    { bg: "#1D2D42", side: "#111B29", fg: "#F4F1EA", w: 20, h: 112 }, // Midnight Prussian
+    { bg: "#9A4B36", side: "#6E3323", fg: "#FBF7F0", w: 18, h: 109 }, // Warm Terracotta
+    { bg: "#223B31", side: "#14261F", fg: "#F3F1EB", w: 19, h: 114 }, // Deep Botanical
+    { bg: "#B58A3E", side: "#846227", fg: "#181715", w: 17, h: 92  }, // Burnished Ochre
+    { bg: "#2A4C56", side: "#1B333B", fg: "#F4F2EC", w: 19, h: 108 }, // Nordic Slate
+    { bg: "#49293F", side: "#301A29", fg: "#F6F2EC", w: 20, h: 115 }, // Velvet Aubergine
+    { bg: "#4E5F4C", side: "#354234", fg: "#F5F3ED", w: 18, h: 105 }, // Muted Sage
+    { bg: "#7B3E2A", side: "#54281A", fg: "#FAF6EE", w: 18, h: 101 }, // Burnt Sienna
+    { bg: "#263D5E", side: "#18283E", fg: "#F4F2EC", w: 20, h: 111 }, // Archival Cobalt
+    { bg: "#DDD5C7", side: "#B9B0A0", fg: "#1A1917", w: 17, h: 98  }, // Raw Travertine Linen
+    { bg: "#1E2025", side: "#101114", fg: "#EFECE4", w: 21, h: 113 }  // Matte Obsidian
   ];
 
-  const applySculpturalBooks = () => {
+  const applyRealisticSpines = () => {
     const spines = document.querySelectorAll("#shelf-ledge .spine");
     spines.forEach((el, idx) => {
       const ed = editions[idx % editions.length];
-      el.style.setProperty("background", ed.bg, "important");
       el.style.setProperty("background-color", ed.bg, "important");
       el.style.setProperty("color", ed.fg, "important");
       el.style.setProperty("width", `${ed.w}px`, "important");
@@ -2314,8 +2251,8 @@ window.addEventListener("unhandledrejection", (event) => {
 
   const shelf = document.getElementById("shelf-ledge");
   if (shelf) {
-    new MutationObserver(applySculpturalBooks).observe(shelf, { childList: true });
-    applySculpturalBooks();
+    new MutationObserver(applyRealisticSpines).observe(shelf, { childList: true });
+    applyRealisticSpines();
   }
 })();
 
@@ -2361,4 +2298,371 @@ window.addEventListener("unhandledrejection", (event) => {
     });
   }
   setTimeout(notifyIntroReady, 4500);
+})();
+
+// Apple-grade damped 3D magnetic parallax tilt on active record sleeve
+(function initAppleSleeveParallax() {
+  const sleeve = document.getElementById("active-sleeve");
+  if (!sleeve || sleeve.dataset.appleParallaxBound) return;
+  sleeve.dataset.appleParallaxBound = "1";
+
+  let targetRx = 0, targetRy = 0, curRx = 0, curRy = 0, rafId = 0;
+  function tick() {
+    curRx += (targetRx - curRx) * 0.16;
+    curRy += (targetRy - curRy) * 0.16;
+    if (Math.abs(targetRx - curRx) < 0.02 && Math.abs(targetRy - curRy) < 0.02 && targetRx === 0 && targetRy === 0) {
+      sleeve.style.transform = "";
+      rafId = 0;
+      return;
+    }
+    sleeve.style.transform = `perspective(900px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) translate3d(0, -2px, 0)`;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  sleeve.addEventListener("pointermove", (e) => {
+    const r = sleeve.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = ((e.clientX - r.left) / r.width) - 0.5;
+    const ny = ((e.clientY - r.top) / r.height) - 0.5;
+    targetRy = nx * 7.5;
+    targetRx = -ny * 7.5;
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: true });
+
+  sleeve.addEventListener("pointerleave", () => {
+    targetRx = 0;
+    targetRy = 0;
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: true });
+})();
+/* === Gatefold Book Opening & Curved Shelf Arc Controller === */
+(function initGatefoldBookAndCurvedArc() {
+  const shelf = document.getElementById("shelf-ledge");
+  const sleeve = document.getElementById("active-sleeve");
+  const disc = document.getElementById("vinyl-disc");
+  if (!shelf || !sleeve || !disc) return;
+
+  function updateCurvedShelfArc() {
+    const spines = Array.from(shelf.querySelectorAll(".spine"));
+    if (!spines.length) return;
+    const viewCenter = shelf.scrollLeft + (shelf.clientWidth / 2);
+    const halfSpan = Math.max(1, shelf.clientWidth / 2);
+
+    spines.forEach((sp) => {
+      const spCenter = sp.offsetLeft + (sp.offsetWidth / 2);
+      const norm = Math.max(-1.25, Math.min(1.25, (spCenter - viewCenter) / halfSpan));
+      const ry = (-norm * 22).toFixed(1);
+      const z = (-Math.abs(norm) * 26).toFixed(1);
+      const y = (Math.pow(Math.abs(norm), 1.6) * 7).toFixed(1);
+      sp.style.setProperty("--arc-ry", `${ry}deg`);
+      sp.style.setProperty("--arc-z", `${z}px`);
+      sp.style.setProperty("--arc-y", `${y}px`);
+    });
+  }
+
+  shelf.addEventListener("scroll", updateCurvedShelfArc, { passive: true });
+  new MutationObserver(updateCurvedShelfArc).observe(shelf, { childList: true });
+  updateCurvedShelfArc();
+
+  // Choreograph: Book arrives -> Gatefold cover swings open -> CD glides out -> Song starts
+  const _basePull = pullRecord;
+  pullRecord = function (rec, triggerEnginePlay) {
+    sleeve.classList.remove("book-open");
+    _basePull(rec, triggerEnginePlay);
+    updateCurvedShelfArc();
+
+    // Step 1 (360ms): Gatefold front cover swings open on left spine hinge
+    setTimeout(() => {
+      if (pulledRecord && pulledRecord.id === rec.id) {
+        sleeve.classList.add("book-open");
+      }
+    }, 360);
+
+    // Step 2 (540ms): CD slides out smoothly from the opened gatefold pocket
+    setTimeout(() => {
+      if (pulledRecord && pulledRecord.id === rec.id) {
+        disc.classList.add("out");
+      }
+    }, 540);
+  };
+
+  const _basePutBack = putRecordBack;
+  putRecordBack = function () {
+    disc.classList.remove("out", "playing");
+    sleeve.classList.remove("book-open");
+    setTimeout(() => {
+      _basePutBack();
+      updateCurvedShelfArc();
+    }, 240);
+  };
+})();
+
+/* === Leon Vasari Book Clip-Path Expansion & Ink-Blot Controller === */
+(function initLeonVasariBookSheet() {
+  const shelf = document.getElementById("shelf-ledge");
+  const sheet = document.getElementById("book-detail-sheet");
+  const closeBtn = document.getElementById("bds-close");
+  const roomBtn = document.getElementById("bds-room-btn");
+  const playBtn = document.getElementById("bds-play-btn");
+  const playRing = document.getElementById("bds-play-ring");
+  const posterWrap = document.getElementById("bds-poster-wrap");
+  if (!shelf || !sheet) return;
+
+  let activeBookEl = null;
+  let sheetAnims = [];
+  let isClosing = false;
+
+  function syncSheetPlayUi() {
+    sheet.classList.toggle("playing", Boolean(isPlaying));
+    if (playBtn) {
+      playBtn.textContent = isPlaying ? "❚❚ PLAYING IN ROOM" : "▶ PAUSED — RESUME";
+    }
+    const rPause = document.getElementById("bds-ring-pause");
+    const rPlay = document.getElementById("bds-ring-play");
+    if (rPause) rPause.style.display = isPlaying ? "block" : "none";
+    if (rPlay) rPlay.style.display = isPlaying ? "none" : "block";
+  }
+
+  function getSpineClipRect(el) {
+    const vw = window.innerWidth || 1600;
+    const vh = window.innerHeight || 900;
+    const shelfRect = shelf.getBoundingClientRect();
+    if (!el || !shelfRect.width) {
+      return `inset(${Math.round(vh * 0.62)}px ${Math.round(vw * 0.49)}px ${Math.round(vh * 0.25)}px ${Math.round(vw * 0.49)}px round 3px)`;
+    }
+    const r = el.getBoundingClientRect();
+    const clampedLeft = Math.max(shelfRect.left + 8, Math.min(shelfRect.right - 24, r.left));
+    const clampedRight = Math.max(clampedLeft + 18, Math.min(shelfRect.right - 6, r.right));
+    const top = Math.max(0, r.top).toFixed(1);
+    const right = Math.max(0, vw - clampedRight).toFixed(1);
+    const bottom = Math.max(0, vh - r.bottom).toFixed(1);
+    const left = Math.max(0, clampedLeft).toFixed(1);
+    return `inset(${top}px ${right}px ${bottom}px ${left}px round 3px)`;
+  }
+
+  function openBookSheet(rec, bookBtn) {
+    isClosing = false;
+    activeBookEl = bookBtn;
+    sheetAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+    sheetAnims = [];
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coverSrc = rec.coverUrl || rec.thumbUrl || "assets/cover-0.webp";
+    const ed = formatEditorialTitle(rec.title, rec.album);
+
+    document.getElementById("bds-artist").textContent = rec.artist || "VEYRAQ ARCHIVE";
+    document.getElementById("bds-title").textContent = ed.headline || rec.title;
+
+    const rawAlbum = (ed.subtitlePrefix || rec.album || "").trim();
+    const cleanTitle = (ed.headline || rec.title || "").trim();
+    const editionLabel = rawAlbum && rawAlbum.toLowerCase() !== cleanTitle.toLowerCase()
+      ? rawAlbum
+      : "SINGLE EDITION";
+
+    const metaParts = [
+      editionLabel,
+      rec.year ? String(rec.year) : "",
+      rec.duration ? formatTime(rec.duration) : ""
+    ].filter(Boolean);
+    document.getElementById("bds-meta").textContent = metaParts.join(" — ");
+    document.getElementById("bds-desc").textContent =
+      `Archival sound edition by ${rec.artist}. Selected directly from the shelf — streaming lossless master audio with synced wall lyrics.`;
+
+    const liveLyricEl = document.getElementById("bds-live-lyric");
+    if (liveLyricEl) liveLyricEl.textContent = "Streaming lossless master audio...";
+
+    const posterImg = document.getElementById("bds-poster-img");
+    const discImg = document.getElementById("bds-disc-img");
+    if (posterImg) posterImg.setAttribute("href", coverSrc);
+    if (discImg) discImg.src = coverSrc;
+
+    const blots = Array.from(sheet.querySelectorAll(".bds-blot"));
+    const delays = [0, 120, 220, 300, 360, 420, 180];
+    blots.forEach((c) => c.setAttribute("r", "0"));
+
+    const lines = Array.from(sheet.querySelectorAll(".bds-line"));
+    lines.forEach((ln) => {
+      ln.style.transform = reduced ? "translateY(0)" : "translateY(115%)";
+    });
+
+    sheet.hidden = false;
+    sheet.classList.remove("open", "closing");
+    const startClip = getSpineClipRect(bookBtn);
+    sheet.style.clipPath = reduced ? "inset(0px 0px 0px 0px round 0px)" : startClip;
+
+    const clipAnim = sheet.animate(
+      [
+        { clipPath: startClip, transform: "scale(0.992)" },
+        { clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "scale(1)" }
+      ],
+      {
+        duration: reduced ? 1 : 980,
+        easing: "cubic-bezier(0.76, 0, 0.18, 1)",
+        fill: "forwards"
+      }
+    );
+    sheetAnims.push(clipAnim);
+
+    requestAnimationFrame(() => {
+      sheet.classList.add("open");
+      syncSheetPlayUi();
+    });
+
+    lines.forEach((ln, i) => {
+      const textAnim = ln.animate(
+        [
+          { transform: "translateY(115%)" },
+          { transform: "translateY(0%)" }
+        ],
+        {
+          duration: reduced ? 1 : 840,
+          delay: reduced ? 0 : 540 + i * 65,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          fill: "forwards"
+        }
+      );
+      sheetAnims.push(textAnim);
+    });
+
+    blots.forEach((circle, i) => {
+      const blotAnim = circle.animate(
+        [
+          { r: "0px" },
+          { r: "520px" }
+        ],
+        {
+          duration: reduced ? 1 : 1180,
+          delay: reduced ? 0 : 460 + (delays[i] || 0),
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards"
+        }
+      );
+      blotAnim.onfinish = () => circle.setAttribute("r", "520");
+      sheetAnims.push(blotAnim);
+    });
+
+    pullRecord(rec, true);
+  }
+
+  function closeBookSheet() {
+    if (sheet.hidden || isClosing) return;
+    isClosing = true;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    sheetAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+    sheetAnims = [];
+
+    const endClip = getSpineClipRect(activeBookEl);
+    sheet.style.clipPath = "inset(0px 0px 0px 0px round 0px)";
+    sheet.classList.add("closing");
+    sheet.classList.remove("open");
+
+    const lines = Array.from(sheet.querySelectorAll(".bds-line"));
+    lines.forEach((ln, i) => {
+      ln.style.transform = "translateY(0%)";
+      const revText = ln.animate(
+        [
+          { transform: "translateY(0%)" },
+          { transform: "translateY(115%)" }
+        ],
+        {
+          duration: reduced ? 1 : 280,
+          delay: reduced ? 0 : Math.max(0, (lines.length - 1 - i) * 24),
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          fill: "forwards"
+        }
+      );
+      sheetAnims.push(revText);
+    });
+
+    const blots = Array.from(sheet.querySelectorAll(".bds-blot"));
+    blots.forEach((circle, i) => {
+      circle.setAttribute("r", "520");
+      const revBlot = circle.animate(
+        [
+          { r: "520px" },
+          { r: "0px" }
+        ],
+        {
+          duration: reduced ? 1 : 420,
+          delay: reduced ? 0 : 40 + i * 20,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          fill: "forwards"
+        }
+      );
+      sheetAnims.push(revBlot);
+    });
+
+    const revClip = sheet.animate(
+      [
+        { clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "scale(1)" },
+        { clipPath: endClip, transform: "scale(0.985)" }
+      ],
+      {
+        duration: reduced ? 1 : 820,
+        delay: reduced ? 0 : 120,
+        easing: "cubic-bezier(0.76, 0, 0.18, 1)",
+        fill: "forwards"
+      }
+    );
+    revClip.onfinish = () => {
+      sheetAnims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+      sheetAnims = [];
+      sheet.classList.remove("closing", "playing");
+      sheet.hidden = true;
+      isClosing = false;
+    };
+    sheetAnims.push(revClip);
+  }
+
+  posterWrap?.addEventListener("pointermove", (e) => {
+    const r = posterWrap.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = ((e.clientX - r.left) / r.width) - 0.5;
+    const ny = ((e.clientY - r.top) / r.height) - 0.5;
+    posterWrap.style.transform = `perspective(1000px) rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
+  }, { passive: true });
+
+  posterWrap?.addEventListener("pointerleave", () => {
+    posterWrap.style.transform = "";
+  }, { passive: true });
+
+  const _origVisualStateForSheet = applyVisualPlayState;
+  applyVisualPlayState = function (play, loading = false) {
+    _origVisualStateForSheet(play, loading);
+    if (!sheet.hidden) syncSheetPlayUi();
+  };
+
+  const _origSyncLyricsForSheet = syncLyricsAtClock;
+  syncLyricsAtClock = function (rawPos) {
+    _origSyncLyricsForSheet(rawPos);
+    if (sheet.hidden) return;
+    const activeLine = document.querySelector("#lyrics-scroll .lyric-line.active");
+    const liveEl = document.getElementById("bds-live-lyric");
+    if (liveEl && activeLine && activeLine.textContent.trim()) {
+      liveEl.textContent = activeLine.textContent.trim();
+    }
+  };
+
+  shelf.addEventListener("click", (e) => {
+    const btn = e.target.closest(".spine");
+    if (!btn) return;
+    e.stopImmediatePropagation();
+    const idx = spineButtons.indexOf(btn);
+    const rec = idx >= 0 ? shelfRecords[idx] : null;
+    if (rec) openBookSheet(rec, btn);
+  }, true);
+
+  closeBtn?.addEventListener("click", closeBookSheet);
+  roomBtn?.addEventListener("click", closeBookSheet);
+  playBtn?.addEventListener("click", () => { togglePlayback(); syncSheetPlayUi(); });
+  playRing?.addEventListener("click", () => { togglePlayback(); syncSheetPlayUi(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !sheet.hidden) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeBookSheet();
+    }
+  }, true);
 })();

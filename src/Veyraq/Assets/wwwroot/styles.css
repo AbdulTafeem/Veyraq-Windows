@@ -4,8 +4,9 @@
   --accent: #17181c;
   --accent-rgb: 23, 24, 28;
   --ambient-rgb: 245, 244, 248;
-  --ease-main: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-main: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-spring: cubic-bezier(0.22, 1.14, 0.34, 1);
+  --ease-press: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 *, *::before, *::after {
@@ -288,7 +289,9 @@ body.has-active-track #wall-ambient-wash {
   display: flex;
   align-items: center;
   gap: 9px;
-  transition: transform 0.6s var(--ease-main);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.64s var(--ease-main);
 }
 
 #cover-track.dragging {
@@ -299,20 +302,40 @@ body.has-active-track #wall-ambient-wash {
   width: 120px;
   height: 120px;
   flex-shrink: 0;
-  border-radius: 5px;
+  border-radius: 7px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 14px 26px -14px rgba(56, 38, 92, 0.48);
-  transition: transform 0.45s var(--ease-main), margin 0.45s var(--ease-main), box-shadow 0.3s var(--ease-main);
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(0.96);
+  opacity: 0.84;
+  box-shadow: 0 14px 28px -14px rgba(23, 24, 28, 0.42);
+  transition:
+    transform 0.54s var(--ease-spring),
+    opacity 0.38s var(--ease-main),
+    box-shadow 0.42s var(--ease-main);
 }
 
 .cover-item:hover {
-  transform: translateY(-4px) scale(1.04);
-  box-shadow: 0 18px 32px -10px rgba(23, 24, 28, 0.55);
+  transform: translate3d(0, -6px, 0) scale(1.03);
+  opacity: 1;
+  box-shadow: 0 20px 36px -12px rgba(23, 24, 28, 0.52);
+}
+
+.cover-item:active {
+  transform: translate3d(0, -2px, 0) scale(0.97);
+  transition-duration: 0.14s;
+  transition-timing-function: var(--ease-press);
+}
+
+.cover-item.focused {
+  transform: translate3d(0, -4px, 0) scale(1.26);
+  opacity: 1;
+  z-index: 3;
+  box-shadow: 0 26px 46px -14px rgba(23, 24, 28, 0.58);
 }
 
 .cover-item.focused:hover {
-  transform: scale(1.33);
+  transform: translate3d(0, -8px, 0) scale(1.3);
 }
 
 .cover-item img,
@@ -323,11 +346,6 @@ body.has-active-track #wall-ambient-wash {
   object-fit: cover;
   display: block;
   image-rendering: high-quality;
-}
-
-.cover-item.focused {
-  transform: scale(1.3);
-  margin: 0 22px;
 }
 
 #focus-caption {
@@ -384,15 +402,16 @@ body.has-active-track #wall-ambient-wash {
     repeating-radial-gradient(circle at center, #111215 0px, #111215 2px, #1c1e24 3px, #111215 4px);
   box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.44);
   opacity: 0;
-  transform: translateX(0px);
-  transition: transform 0.8s var(--ease-main), opacity 0.35s var(--ease-main);
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transition: transform 0.84s var(--ease-spring), opacity 0.42s var(--ease-main);
   pointer-events: none;
   cursor: pointer;
 }
 
 #vinyl-disc.out {
   opacity: 1;
-  transform: translateX(128px);
+  transform: translate3d(128px, 0, 0) scale(1);
   pointer-events: auto;
 }
 
@@ -556,7 +575,7 @@ body.window-paused #player-card.playing .eq-bar {
 
 #right-wall-lyrics.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
 }
 
@@ -749,16 +768,17 @@ body.window-paused #player-card.playing .eq-bar {
   display: flex;
   flex-direction: column;
   padding: 10px 12px;
+  will-change: transform, opacity;
   opacity: 0;
-  transform: translateY(-8px);
-  transition: opacity 0.3s var(--ease-main), transform 0.3s var(--ease-main);
+  transform: translate3d(0, -10px, 0) scale(0.975);
+  transition: opacity 0.34s var(--ease-main), transform 0.48s var(--ease-spring);
   pointer-events: none;
   z-index: 52;
 }
 
 #drawer-panel.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
 }
 
@@ -873,9 +893,10 @@ body.window-paused #player-card.playing .eq-bar {
   padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid rgba(var(--accent-rgb), 0.18);
+  will-change: transform, opacity;
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.45s var(--ease-main), transform 0.45s var(--ease-main), border-color 0.6s var(--ease-main);
+  transform: translate3d(0, 16px, 0) scale(0.985);
+  transition: opacity 0.46s var(--ease-main), transform 0.58s var(--ease-spring), border-color 0.6s var(--ease-main);
 }
 
 #title-block.visible {
@@ -928,15 +949,16 @@ body.window-paused #player-card.playing .eq-bar {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  will-change: transform, opacity;
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.45s var(--ease-main), transform 0.45s var(--ease-main), border-color 0.6s var(--ease-main);
+  transform: translate3d(0, 16px, 0) scale(0.985);
+  transition: opacity 0.46s var(--ease-main), transform 0.58s var(--ease-spring), border-color 0.6s var(--ease-main);
   pointer-events: none;
 }
 
 #player-card.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
 }
 
@@ -2598,7 +2620,7 @@ body.has-active-track #room-color-wash {
 
 #about-panel.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
 }
 
@@ -3854,16 +3876,7 @@ body,
   animation-delay: 0.44s;
 }
 
-@keyframes appleDotBreath {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(0.76);
-    opacity: 0.34;
-  }
-  50% {
-    transform: translate3d(0, -2.8px, 0) scale(1.16);
-    opacity: 1;
-  }
-}
+
 
 /* 5. Responsive Tactile Button & Waveform Feedback */
 .toggle-btn,
@@ -5651,4 +5664,920 @@ body.gallery-focus .view-toggle:hover {
   height: 100%;
   border: 0;
   display: block;
+}
+
+/* =========================================================================
+   APPLE 120HZ PROMOTION FLUID MOTION & TACTILE DETENT SYSTEM
+   ========================================================================= */
+.spine {
+  will-change: transform;
+  transform-origin: bottom center;
+  transition:
+    transform 0.46s var(--ease-spring),
+    filter 0.3s var(--ease-main),
+    box-shadow 0.36s var(--ease-main);
+}
+
+.spine:hover {
+  transform: translate3d(0, -10px, 0) scale(1.035) !important;
+  filter: brightness(1.04);
+}
+
+.spine:active {
+  transform: translate3d(0, -3px, 0) scale(0.975) !important;
+  transition-duration: 0.12s;
+}
+
+#active-sleeve {
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform 0.62s var(--ease-spring), box-shadow 0.48s var(--ease-main);
+}
+
+.pc-btn,
+.panel-close,
+.shelf-pill,
+.nav-pill,
+button[data-action] {
+  transition:
+    transform 0.28s var(--ease-spring),
+    background-color 0.24s var(--ease-main),
+    border-color 0.24s var(--ease-main),
+    opacity 0.22s var(--ease-main);
+}
+
+.pc-btn:active,
+.panel-close:active,
+.shelf-pill:active,
+.nav-pill:active,
+button[data-action]:active {
+  transform: scale(0.94);
+  transition-duration: 0.1s;
+  transition-timing-function: var(--ease-press);
+}
+
+.drawer-row {
+  transition:
+    transform 0.34s var(--ease-spring),
+    background-color 0.22s var(--ease-main);
+}
+
+.drawer-row:hover {
+  transform: translate3d(3px, 0, 0);
+}
+
+.drawer-row:active {
+  transform: translate3d(1px, 0, 0) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* === 3-Color Architectural Gallery Room Polish === */
+/* 1. Vibrant album-driven 3-wall ambient color wash */
+body.has-active-track #wall-ambient-wash {
+  opacity: 1 !important;
+  background:
+    radial-gradient(ellipse 76% 72% at 50% 36%, rgba(var(--accent-rgb), 0.54) 0%, rgba(var(--ambient-rgb), 0.42) 62%, rgba(255, 255, 255, 0.16) 100%),
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.38) 0%, rgba(var(--ambient-rgb), 0.32) 78%, rgba(255, 255, 255, 0.34) 100%) !important;
+}
+
+body.has-active-track #room-color-wash {
+  opacity: 1 !important;
+  mix-blend-mode: multiply !important;
+  background:
+    radial-gradient(circle at 48% 36%, rgba(var(--accent-rgb), 0.48) 0%, rgba(var(--ambient-rgb), 0.36) 56%, rgba(var(--ambient-rgb), 0.54) 100%) !important;
+}
+
+/* 2. Top frosted navigation pill */
+.view-toggle {
+  background: rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 8px 22px -10px rgba(23, 24, 28, 0.18) !important;
+}
+
+.toggle-btn.active {
+  background: var(--ink) !important;
+  color: #ffffff !important;
+}
+
+/* 3. FLIP pill tucked right under the album sleeve (clear of title & shelf) */
+#btn-flip-sleeve {
+  bottom: 174px !important;
+  z-index: 36 !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 6px 16px -6px rgba(23, 24, 28, 0.22) !important;
+}
+
+/* 4. Box-free title block positioned cleanly ABOVE shelf spines (zero overlap) */
+#title-block {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  bottom: 126px !important;
+  left: 34px !important;
+  max-width: 34% !important;
+  z-index: 34 !important;
+}
+
+.tb-artist {
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: rgba(23, 24, 28, 0.62) !important;
+  margin-bottom: 3px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.tb-title {
+  font-size: 25px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.06 !important;
+  color: var(--ink) !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.tb-meta {
+  font-size: 8.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  color: rgba(23, 24, 28, 0.56) !important;
+  margin-top: 4px !important;
+}
+
+/* 5. Box-free waveform & circular black play/pause aligned on the same horizontal plane */
+#player-card {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  bottom: 120px !important;
+  right: 36px !important;
+  width: 276px !important;
+  gap: 9px !important;
+  z-index: 34 !important;
+}
+
+#player-card .pc-time {
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+
+#player-card .pc-controls {
+  justify-content: space-between !important;
+  padding: 0 12px !important;
+}
+
+#player-card .pc-play-hero {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  background: var(--ink) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px -6px rgba(23, 24, 28, 0.45) !important;
+}
+
+#player-card .ctrl-btn:not(.pc-play-hero) {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(23, 24, 28, 0.76) !important;
+}
+
+#player-card .ctrl-btn:not(.pc-play-hero):hover {
+  color: var(--ink) !important;
+  background: rgba(23, 24, 28, 0.08) !important;
+}
+
+/* 6. Left architectural wall inline specs & Title-Case translucent pills */
+#left-wall-plaque .lwp-specs {
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+#left-wall-plaque .lwp-row {
+  display: inline-flex !important;
+  flex-direction: row-reverse !important;
+  gap: 3px !important;
+  font-size: 8px !important;
+  text-transform: lowercase !important;
+  color: rgba(23, 24, 28, 0.66) !important;
+}
+
+#left-wall-plaque .lwp-row span:last-child {
+  font-weight: 800 !important;
+  color: var(--ink) !important;
+}
+
+#left-wall-plaque .lwp-mood {
+  background: rgba(255, 255, 255, 0.52) !important;
+  border: 1px solid rgba(255, 255, 255, 0.70) !important;
+  border-radius: 999px !important;
+  text-transform: capitalize !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+}
+
+#left-wall-plaque .lwp-mood.active {
+  background: var(--ink) !important;
+  color: #ffffff !important;
+  border-color: var(--ink) !important;
+}
+
+/* 7. Right architectural wall synced lyrics projection */
+#right-wall-lyrics .lyric-line {
+  font-weight: 500 !important;
+  color: rgba(23, 24, 28, 0.42) !important;
+}
+
+#right-wall-lyrics .lyric-line.active {
+  font-weight: 800 !important;
+  color: var(--ink) !important;
+}
+/* === Seamless Box-Free Wall Projection Fix === */
+#wall {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+body.has-active-track #wall-ambient-wash {
+  opacity: 1 !important;
+  background:
+    radial-gradient(ellipse 72% 66% at 50% 42%, rgba(var(--accent-rgb), 0.44) 0%, rgba(var(--ambient-rgb), 0.28) 60%, transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 76%, rgba(0,0,0,0) 100%) !important;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 76%, rgba(0,0,0,0) 100%) !important;
+}
+
+body.has-active-track #room-color-wash {
+  opacity: 1 !important;
+  mix-blend-mode: multiply !important;
+  background:
+    radial-gradient(circle at 48% 38%, rgba(var(--accent-rgb), 0.42) 0%, rgba(var(--ambient-rgb), 0.30) 58%, rgba(var(--ambient-rgb), 0.46) 100%) !important;
+}
+/* === Final Architectural Room & Telemetry Polish === */
+/* Crisp left-wall gallery print contrast */
+#left-wall-plaque {
+  opacity: 0.90 !important;
+}
+#left-wall-plaque:hover {
+  opacity: 1 !important;
+}
+#left-wall-plaque .lwp-recent-item {
+  color: rgba(23, 24, 28, 0.82) !important;
+  font-weight: 500 !important;
+}
+#left-wall-plaque .lwp-recent-item.active,
+#left-wall-plaque .lwp-recent-item:first-child {
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+}
+
+/* Right-wall synced lyrics crisp active focus & nudge pills */
+#right-wall-lyrics .rwl-nudge button {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 5px !important;
+  background: rgba(255, 255, 255, 0.54) !important;
+  border: 1px solid rgba(23, 24, 28, 0.12) !important;
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+}
+#right-wall-lyrics .rwl-nudge button:hover {
+  background: var(--ink) !important;
+  color: #ffffff !important;
+}
+#right-wall-lyrics .lyric-line {
+  color: rgba(23, 24, 28, 0.44) !important;
+  font-weight: 500 !important;
+  transition: transform 0.32s var(--ease-main), color 0.28s var(--ease-main), opacity 0.28s var(--ease-main) !important;
+}
+#right-wall-lyrics .lyric-line.active {
+  color: var(--ink) !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+}
+
+/* Physical turntable status LED sync */
+body.audio-playing #turntable-deck-fx .deck-led {
+  background: #22c55e !important;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.85) !important;
+}
+
+/* Smooth GPU-composited hover micro-interactions on shelf spines & controls */
+#shelf-ledge .spine {
+  will-change: transform;
+}
+#shelf-ledge .spine:hover {
+  transform: translate3d(0, -10px, 0) !important;
+  filter: brightness(1.06);
+}
+#shelf-ledge .spine.pulled {
+  transform: translate3d(0, -16px, 0) !important;
+}
+/* === Queue & Library Drawer Stability Fix === */
+#drawer-panel {
+  top: 78px !important;
+  left: 24px !important;
+  width: 304px !important;
+  height: 368px !important;
+  z-index: 80 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.24s var(--ease-main), visibility 0.24s var(--ease-main) !important;
+}
+
+#drawer-panel.visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+/* === Photorealistic Archival Vinyl Spines & Shelf Contact Depth === */
+#shelf-ledge {
+  gap: 2.5px !important;
+  padding-bottom: 3px !important;
+  padding-left: 4px !important;
+}
+
+/* Deep grounded ambient occlusion along the shelf surface where spines rest */
+#shelf-ledge::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 80px !important;
+  bottom: 0px !important;
+  height: 9px !important;
+  background: linear-gradient(180deg, rgba(15, 16, 20, 0.36) 0%, rgba(15, 16, 20, 0.14) 55%, transparent 100%) !important;
+  filter: blur(1.5px) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+#shelf-ledge .spine,
+.spine {
+  border-radius: 2.5px 1.5px 1px 2px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.45) !important;
+  /* Cylindrical spine curvature shading + top/bottom embossed foil bands + grounded contact shadow */
+  background-image:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.08) 24%,
+      rgba(0, 0, 0, 0.04) 68%,
+      rgba(0, 0, 0, 0.26) 100%),
+    linear-gradient(180deg,
+      transparent 0%,
+      transparent 7px,
+      rgba(255, 255, 255, 0.18) 7.5px,
+      rgba(0, 0, 0, 0.18) 8.5px,
+      transparent 9px,
+      transparent calc(100% - 15px),
+      rgba(255, 255, 255, 0.16) calc(100% - 14.5px),
+      rgba(0, 0, 0, 0.18) calc(100% - 13.5px),
+      transparent calc(100% - 13px)) !important;
+  box-shadow:
+    -1.5px 3px 6px rgba(15, 16, 20, 0.22),
+    0 2px 3px rgba(15, 16, 20, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+  z-index: 4 !important;
+}
+
+/* Realistic paper-page stack & board thickness on the right edge */
+#shelf-ledge .spine::after,
+.spine::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 1px !important;
+  bottom: 0.5px !important;
+  right: -4px !important;
+  width: 4px !important;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(242, 238, 229, 0.92) 0px,
+      rgba(218, 212, 200, 0.92) 1px,
+      rgba(246, 243, 236, 0.95) 2px) !important;
+  border-right: 1px solid var(--book-side, rgba(20, 20, 24, 0.45)) !important;
+  transform: skewY(-16deg) !important;
+  transform-origin: left center !important;
+  border-radius: 0 1px 1px 0 !important;
+  box-shadow: 1px 2px 3px rgba(15, 16, 20, 0.16) !important;
+}
+
+#shelf-ledge .spine:hover,
+.spine:hover {
+  transform: translate3d(0, -14px, 0) rotateY(-3deg) scale(1.03) !important;
+  box-shadow:
+    -3px 16px 24px -4px rgba(15, 16, 20, 0.34),
+    0 4px 8px rgba(15, 16, 20, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  z-index: 44 !important;
+}
+
+/* Pulled spine sits cleanly elevated with a soft recessed shadow instead of faded transparency */
+#shelf-ledge .spine.pulled,
+.spine.pulled {
+  transform: translate3d(0, -22px, 0) rotateY(0deg) !important;
+  opacity: 0.88 !important;
+  filter: brightness(0.92) !important;
+  box-shadow:
+    0 18px 26px -6px rgba(15, 16, 20, 0.32),
+    0 4px 10px rgba(15, 16, 20, 0.18) !important;
+}
+
+/* Crisp letterpress spine typography */
+.spine-title {
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif !important;
+  font-size: 6.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.22) !important;
+}
+/* === 3D Curved Book Shelf, Gatefold Opening & CD Slide-Out === */
+#shelf-ledge {
+  perspective: 1200px !important;
+  transform-style: preserve-3d !important;
+}
+
+#shelf-ledge .spine {
+  transform: perspective(900px) rotateY(var(--arc-ry, -10deg)) translateZ(var(--arc-z, 0px)) translateY(var(--arc-y, 0px)) !important;
+  transition:
+    transform 0.44s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.3s ease,
+    box-shadow 0.36s ease !important;
+}
+
+#shelf-ledge .spine:hover {
+  transform: perspective(900px) rotateY(0deg) translateZ(18px) translateY(-16px) scale(1.04) !important;
+  z-index: 46 !important;
+}
+
+#shelf-ledge .spine.pulled {
+  transform: perspective(900px) rotateY(0deg) translateZ(10px) translateY(-24px) !important;
+  opacity: 0.42 !important;
+}
+
+/* Gatefold Book Stage: Front Cover Opens on Left Spine Hinge, Revealing Inside Liner + CD Tray */
+#active-sleeve {
+  perspective: 1400px !important;
+  transform-style: preserve-3d !important;
+}
+
+/* Inside right-hand paper liner & recessed CD hub tray (visible as cover swings open) */
+#active-sleeve::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 6px !important;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(23, 24, 28, 0.16) 0 18px, rgba(23, 24, 28, 0.06) 19px 42px, transparent 43px),
+    linear-gradient(155deg, #f5f2ea 0%, #e7e2d6 100%) !important;
+  border: 1px solid rgba(23, 24, 28, 0.16) !important;
+  box-shadow: inset 10px 0 18px -8px rgba(23, 24, 28, 0.22) !important;
+  opacity: 0 !important;
+  transition: opacity 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#active-sleeve.book-open::after {
+  opacity: 1 !important;
+}
+
+#sleeve-flip-card {
+  transform-origin: left center !important;
+  transition: transform 0.78s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  z-index: 3 !important;
+}
+
+/* Gatefold front cover swings open when book opens, or flips 180deg for tracklist */
+#active-sleeve.book-open:not(.flipped) #sleeve-flip-card {
+  transform: rotateY(-34deg) !important;
+  box-shadow: 16px 14px 32px -10px rgba(15, 16, 20, 0.42) !important;
+}
+
+#active-sleeve.flipped #sleeve-flip-card {
+  transform-origin: center center !important;
+  transform: rotateY(180deg) !important;
+}
+
+/* === Leon Vasari Book Clip-Path Expansion & Ink-Blot Sheet === */
+#book-detail-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 98000;
+  background: #F3F0EA;
+  color: #141414;
+  display: grid;
+  align-items: center;
+  padding: 96px 6vw 56px 7vw;
+  overflow: hidden;
+  will-change: clip-path, transform;
+}
+
+#book-detail-sheet[hidden] {
+  display: none !important;
+}
+
+.bds-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.048;
+  background-image: radial-gradient(#141414 0.8px, transparent 0.8px);
+  background-size: 6px 6px;
+}
+
+.bds-close-btn {
+  position: absolute;
+  top: 28px;
+  left: 36px;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid rgba(20, 20, 20, 0.85);
+  background: transparent;
+  color: #141414;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  z-index: 5;
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+
+.bds-close-btn:hover {
+  background: #141414;
+  color: #F3F0EA;
+  transform: translateY(-1px);
+}
+
+.bds-brand {
+  position: absolute;
+  top: 32px;
+  right: 36px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #1F3FB0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bds-brand-line {
+  width: 28px;
+  height: 1px;
+  background: #1F3FB0;
+}
+
+.bds-grid {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 4vw;
+  align-items: center;
+}
+
+.bds-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 540px;
+}
+
+.bds-mask {
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+.bds-line {
+  will-change: transform;
+}
+
+.bds-sub {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #1F3FB0;
+}
+
+.bds-title {
+  font-family: "Manrope", "Segoe UI Variable Display", sans-serif;
+  font-size: clamp(38px, 4.6vw, 72px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: #1F3FB0;
+}
+
+.bds-rule {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: #1F3FB0;
+}
+
+.bds-meta {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6D6A63;
+}
+
+.bds-desc {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #141414;
+  max-width: 42ch;
+}
+
+.bds-live-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-size: 14.5px;
+  color: #1F3FB0;
+  min-height: 20px;
+}
+
+.bds-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1F3FB0;
+  flex-shrink: 0;
+  animation: bdsPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bdsPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.bds-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.bds-play-cta,
+.bds-room-cta {
+  height: 42px;
+  padding: 0 18px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.22s ease, color 0.22s ease;
+}
+
+.bds-play-cta {
+  border: 1px solid #1F3FB0;
+  background: #1F3FB0;
+  color: #F3F0EA;
+}
+
+.bds-play-cta:hover {
+  background: #162f8a;
+  transform: translateY(-1px);
+}
+
+.bds-room-cta {
+  border: 1px solid rgba(20, 20, 20, 0.82);
+  background: transparent;
+  color: #141414;
+}
+
+.bds-room-cta:hover {
+  background: #141414;
+  color: #F3F0EA;
+  transform: translateY(-1px);
+}
+
+.bds-right {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bds-poster-wrap {
+  position: relative;
+  width: min(440px, 36vw);
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bds-poster-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 34px 64px -26px rgba(20, 16, 10, 0.52);
+  z-index: 2;
+}
+
+.bds-play-ring {
+  position: absolute;
+  left: -16px;
+  bottom: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.2px solid #1F3FB0;
+  background: rgba(243, 240, 234, 0.9);
+  color: #1F3FB0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 4;
+  box-shadow: 0 10px 24px -8px rgba(20, 20, 20, 0.32);
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.65s, background-color 0.2s ease, color 0.2s ease;
+}
+
+#book-detail-sheet.open .bds-play-ring {
+  transform: scale(1);
+}
+
+.bds-play-ring:hover {
+  background: #1F3FB0;
+  color: #F3F0EA;
+  transform: scale(1.08);
+}
+
+.bds-disc-peek {
+  position: absolute;
+  top: 7%;
+  right: -24%;
+  width: 86%;
+  height: 86%;
+  border-radius: 50%;
+  z-index: 1;
+  transform: translateX(-38%) scale(0.94);
+  transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) 0.48s;
+}
+
+#book-detail-sheet.open .bds-disc-peek {
+  transform: translateX(0%) scale(1);
+}
+
+#book-detail-sheet.closing .bds-disc-peek {
+  transform: translateX(-42%) scale(0.9) !important;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1) 0s !important;
+}
+
+#book-detail-sheet.closing .bds-play-ring {
+  transform: scale(0) !important;
+  transition: transform 0.22s ease 0s !important;
+}
+
+.bds-disc-spin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, transparent 0 34%, rgba(255, 255, 255, 0.08) 34.5%, transparent 35.5%),
+    repeating-radial-gradient(circle at center, #0e0f12 0px, #17191f 1.5px, #0b0c0e 3px, #1c1e26 4.5px);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.54);
+  display: grid;
+  place-items: center;
+  animation: spinDisc 2.8s linear infinite;
+  animation-play-state: paused;
+}
+
+#book-detail-sheet.open.playing .bds-disc-spin {
+  animation-play-state: running;
+}
+
+.bds-disc-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.16) 28deg,
+    transparent 60deg,
+    transparent 185deg,
+    rgba(255, 255, 255, 0.12) 210deg,
+    transparent 240deg
+  );
+  pointer-events: none;
+}
+
+.bds-disc-spin img {
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.bds-disc-hole {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #F3F0EA;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* === Pure Black 180g Collector Disc (Final EOF Lock) === */
+#vinyl-disc {
+  background:
+    radial-gradient(circle at center, transparent 0 38px, rgba(255, 255, 255, 0.08) 38.5px, transparent 39.5px),
+    radial-gradient(circle at center, transparent 0 44px, rgba(0, 0, 0, 0.88) 44.5px, transparent 45.5px),
+    repeating-radial-gradient(
+      circle at center,
+      #0c0d10 0px,
+      #15171d 1px,
+      #090a0d 2px,
+      #191b22 3px
+    ) !important;
+  box-shadow:
+    0 26px 50px -12px rgba(0, 0, 0, 0.64),
+    0 8px 18px -6px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+}
+
+.vinyl-sheen {
+  background: conic-gradient(
+    from 22deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.16) 26deg,
+    transparent 58deg,
+    transparent 182deg,
+    rgba(255, 255, 255, 0.12) 208deg,
+    transparent 240deg
+  ) !important;
+  mix-blend-mode: screen !important;
+}
+/* === Seamless Feathered Wall Glow (Zero Rectangular Box Edge) === */
+#wall {
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#wall::after {
+  display: none !important;
+}
+
+body.has-active-track #wall-ambient-wash {
+  opacity: 1 !important;
+  inset: -40px -60px -40px -60px !important;
+  background:
+    radial-gradient(ellipse 54% 48% at 50% 42%, rgba(var(--accent-rgb), 0.36) 0%, rgba(var(--ambient-rgb), 0.18) 46%, rgba(var(--ambient-rgb), 0) 74%) !important;
+  -webkit-mask-image: radial-gradient(ellipse 64% 58% at 50% 44%, #000 35%, transparent 76%) !important;
+  mask-image: radial-gradient(ellipse 64% 58% at 50% 44%, #000 35%, transparent 76%) !important;
+}
+
+body.has-active-track #room-color-wash {
+  opacity: 0.88 !important;
+  mix-blend-mode: multiply !important;
+  background:
+    radial-gradient(ellipse 62% 54% at 48% 38%, rgba(var(--accent-rgb), 0.34) 0%, rgba(var(--ambient-rgb), 0.24) 55%, rgba(var(--ambient-rgb), 0.42) 100%) !important;
 }

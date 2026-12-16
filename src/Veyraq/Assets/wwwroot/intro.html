@@ -4,55 +4,205 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Veyraq Music</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
-:root{--u:min(calc(100vw/1600),calc(100vh/900));--ink:#141519}
+:root{
+  --u:min(calc(100vw/1600),calc(100vh/900));
+  --ink:#17181c;
+  --ink-mid:rgba(23,24,28,.62);
+  --ink-soft:rgba(23,24,28,.48);
+  --paper:#f5f4f8;
+  --ease-main:cubic-bezier(0.19,1,0.22,1);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#f4f1ea;color:var(--ink);font-family:"Space Mono",ui-monospace,monospace;-webkit-font-smoothing:antialiased;user-select:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.view{position:fixed;inset:0;overflow:hidden;background:#f4f1ea}
+html,body{
+  height:100%;
+  overflow:hidden;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Manrope","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+  user-select:none;
+}
+.view{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  background:var(--paper);
+  contain:strict;
+}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ui{position:absolute;inset:0;pointer-events:none}
-.ui button{pointer-events:auto}
-.logo{position:absolute;left:calc(36*var(--u));top:calc(28*var(--u));display:flex;align-items:center;gap:calc(12*var(--u));font:600 calc(22*var(--u))/1 "Outfit","Segoe UI Variable Display",sans-serif;letter-spacing:-.015em;opacity:.92}
-.logo svg{width:calc(44*var(--u));height:calc(26*var(--u));fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round}
-.cap{position:absolute;left:50%;bottom:calc(62*var(--u));width:calc(680*var(--u));margin-left:calc(-340*var(--u));text-align:center;font:400 calc(21*var(--u))/1.22 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:.018em;height:calc(58*var(--u))}
-.cap p{position:absolute;left:0;right:0;top:0;will-change:opacity}
-.panel{position:absolute;top:50%;width:calc(320*var(--u));font:400 calc(22*var(--u))/1.18 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:.016em;opacity:0;will-change:opacity,transform}
-.p1{left:calc(88*var(--u))}.p2{right:calc(88*var(--u));text-align:right}
-.status-wrap{position:absolute;left:50%;bottom:calc(24*var(--u));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(8*var(--u))}
-.progress-rail{width:calc(180*var(--u));height:1.5px;background:rgba(20,21,25,.12);overflow:hidden;border-radius:2px}
-.progress-fill{width:100%;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left center;will-change:transform}
-.load-status{display:inline-flex;align-items:center;gap:calc(7*var(--u));font-size:calc(10*var(--u));letter-spacing:.14em;text-transform:uppercase;color:rgba(20,21,25,.58);white-space:nowrap}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.ui{position:absolute;inset:0;pointer-events:none;contain:layout style}
+
+/* Keep video element mounted at 1x1px so Chromium keeps hardware-accelerated decode active */
+#jellyVid{
+  position:fixed;
+  left:0;
+  top:0;
+  width:1px;
+  height:1px;
+  opacity:0.001;
+  pointer-events:none;
+}
+
+.logo{
+  position:absolute;
+  left:clamp(28px,calc(42*var(--u)),52px);
+  top:clamp(22px,calc(32*var(--u)),40px);
+  display:flex;
+  align-items:center;
+  gap:11px;
+  opacity:0;
+  transform:translate3d(0,6px,0);
+  animation:riseIn .7s var(--ease-main) .03s forwards;
+}
+.logo-name{
+  font:700 clamp(19px,calc(21*var(--u)),23px)/1 "Manrope","Segoe UI",sans-serif;
+  letter-spacing:-.025em;
+  color:var(--ink);
+}
+.logo svg{
+  width:clamp(36px,calc(40*var(--u)),44px);
+  height:clamp(20px,calc(22*var(--u)),25px);
+  fill:none;
+  stroke:var(--ink);
+  stroke-width:1.5;
+  stroke-linecap:round;
+  opacity:.86;
+}
+
+.cap{
+  position:absolute;
+  left:50%;
+  bottom:clamp(68px,calc(78*var(--u)),90px);
+  width:min(760px,calc(100vw - 48px));
+  transform:translate3d(-50%,0,0);
+  text-align:center;
+  height:54px;
+}
+.cap-line{
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  overflow:hidden;
+  padding:5px 0;
+}
+.cap-line span{
+  display:block;
+  font:600 clamp(16px,calc(18*var(--u)),20px)/1.42 "Manrope","Segoe UI",sans-serif;
+  letter-spacing:-.016em;
+  color:var(--ink);
+  will-change:transform,opacity;
+}
+
+.panel{
+  position:absolute;
+  top:50%;
+  width:clamp(260px,calc(320*var(--u)),360px);
+  font:700 clamp(18px,calc(20.5*var(--u)),23px)/1.3 "Manrope","Segoe UI",sans-serif;
+  letter-spacing:-.018em;
+  color:var(--ink);
+  opacity:0;
+  will-change:opacity,transform;
+}
+.panel span.sub{
+  display:block;
+  color:var(--ink-mid);
+  font-weight:500;
+  font-size:0.88em;
+  margin-top:4px;
+}
+.p1{left:clamp(38px,calc(80*var(--u)),108px)}
+.p2{right:clamp(38px,calc(80*var(--u)),108px);text-align:right}
+
+.status-wrap{
+  position:absolute;
+  left:50%;
+  bottom:clamp(24px,calc(30*var(--u)),36px);
+  transform:translate3d(-50%,0,0);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  opacity:0;
+  animation:fadeIn .65s var(--ease-main) .08s forwards;
+}
+.progress-rail{
+  position:relative;
+  width:clamp(168px,calc(196*var(--u)),220px);
+  height:2px;
+  background:rgba(23,24,28,.12);
+  border-radius:999px;
+  overflow:hidden;
+}
+.progress-fill{
+  width:100%;
+  height:100%;
+  background:var(--ink);
+  transform:scale3d(0,1,1);
+  transform-origin:left center;
+  will-change:transform;
+}
+.load-status{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font:500 clamp(10.5px,calc(11.5*var(--u)),12px)/1 "JetBrains Mono",Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  white-space:nowrap;
+}
+.load-pct{
+  color:var(--ink);
+}
+
+@keyframes riseIn{
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes fadeIn{
+  to{opacity:1}
+}
+
 @media (max-width:820px){
-  :root{--u:1px}
-  .logo{left:18px;top:18px;font-size:19px}
-  .cap{width:calc(100% - 36px);left:18px;margin:0;bottom:86px;font-size:16px;height:48px}
-  .cap br{display:none}
-  .status-wrap{bottom:54px}
-  .panel{top:auto;bottom:92px;left:18px;right:18px;width:auto;text-align:left;font-size:19px}
-  }
+  .panel{top:auto;bottom:94px;left:24px;right:24px;width:auto;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .logo,.status-wrap{animation:none;opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
-<div class="view">
-  <canvas id="gl" aria-label="Veyraq Music ambient startup visual"></canvas>
+<div class="view" id="introView">
+  <video id="jellyVid" muted loop playsinline preload="auto"></video>
+  <canvas id="gl" aria-label="Veyraq startup animation"></canvas>
   <div class="ui">
-    <div class="logo" aria-label="Veyraq Music">Veyraq Music<svg viewBox="0 0 50 30" aria-hidden="true"><path d="M2 22C8 20 12 6 15 3c2-2-3 20-1 21 3 1 5-9 8-9-1 3-2 8 0 8 3 0 4-8 7-8s-1 8 2 8 5-6 8-6 2 4 9 2"/></svg></div>
+    <div class="logo" aria-label="Veyraq">
+      <span class="logo-name">Veyraq</span>
+      <svg viewBox="0 0 50 30" aria-hidden="true"><path d="M2 22C8 20 12 6 15 3c2-2-3 20-1 21 3 1 5-9 8-9-1 3-2 8 0 8 3 0 4-8 7-8s-1 8 2 8 5-6 8-6 2 4 9 2"/></svg>
+    </div>
+
     <div class="cap">
-      <p id="c1">Welcome to Veyraq Music &mdash; an architectural listening room <br>crafted for pure, unhurried sound</p>
-      <p id="c2" style="opacity:0">Tactile vinyl playback, curated albums, <br>and real-time synced lyrics</p>
+      <div class="cap-line"><span id="c1">A quiet space built around the records you love.</span></div>
+      <div class="cap-line"><span id="c2" style="opacity:0;transform:translate3d(0,100%,0)">Lossless playback, tactile vinyl, and live synced lyrics.</span></div>
     </div>
+
     <div class="status-wrap" aria-live="polite">
-      <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="load-status"><span id="loadText">Preparing your listening room &middot; 0%</span></div>
+      <div class="progress-rail" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="load-status">
+        <span id="loadLabel">Loading library</span>
+        <span>&middot;</span>
+        <span class="load-pct" id="loadPct">0%</span>
+      </div>
     </div>
-    <p class="panel p1" id="p1">Quiet precision. Warm analog character. Every detail tuned for deep listening.</p>
-    <p class="panel p2" id="p2">Your listening room is ready. Enjoy your music.</p>
-    
+
+    <p class="panel p1" id="p1">Warm analog feel.<span class="sub">Zero clutter, instant response.</span></p>
+    <p class="panel p2" id="p2">Ready to play.<span class="sub">Welcome back to Veyraq.</span></p>
   </div>
 </div>
 <script>
@@ -61,11 +211,22 @@ const STILL_REMOTE='https://images.higgs.ai/?default=1&output=webp&url=https%3A%
 const VIDEO_LOCAL='assets/intro-jelly.mp4';
 const VIDEO_REMOTE='https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261102_045327_a6584765-3154-43e6-b1c9-4e574f83a811.mp4';
 
-const WORDS=['VEYRAQ','HI-FI SOUND','VINYL SOUL','SYNCED LYRICS','ENJOY MUSIC'];
-const STEP=.14,GAP=3.4,RADIUS=9,CAM=11,FOCAL=8.14;
+const WORDS=['VEYRAQ','SOUND','VINYL','LYRICS','LISTEN'];
+const STEP=.15,GAP=4.0,RADIUS=9.8,CAM=11.4,FOCAL=7.8;
 const $=id=>document.getElementById(id),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},ease=x=>x*x*x*(x*(6*x-15)+10);
-const cv=$('gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+
+/*bypasses extra compositor queue latency in WebView2 */
+const cv=$('gl');
+const gl=cv.getContext('webgl2',{
+  alpha:false,
+  depth:false,
+  stencil:false,
+  antialias:false,
+  premultipliedAlpha:true,
+  preserveDrawingBuffer:false,
+  powerPreference:'high-performance'
+});
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 let rafId=0,disposed=false,backendReady=false,entered=false;
@@ -74,15 +235,14 @@ function cleanupAndEnter(){
   if(entered)return;
   entered=true;
   if(window.parent && window.parent !== window){
-    window.parent.postMessage({type:'enterVeyraqRoom',view:'wall'},'*');
+    window.parent.postMessage({type:'enterVeyraqRoom',view:'shelf'},'*');
   }
   setTimeout(()=>{
     disposed=true;
     if(rafId)cancelAnimationFrame(rafId);
     try{video.pause();video.removeAttribute('src');video.load();}catch(_){}
-    
     try{const ext=gl&&gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext();}catch(_){}
-  },950);
+  },760);
 }
 
 window.addEventListener('message',(e)=>{
@@ -92,41 +252,83 @@ window.addEventListener('message',(e)=>{
 });
 
 function program(vs,fs,names){
-  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision mediump float;\n'+s);gl.compileShader(o);
     if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
   const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
   const u={};names.forEach(n=>u[n]=gl.getUniformLocation(p,n));return{p,u};
 }
 const QUAD=`out vec2 v;void main(){vec2 c=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=c;gl_Position=vec4(c*2.-1.,0,1);}`;
-const skyP=program(QUAD,`in vec2 v;out vec4 O;
+
+const skyP=program(QUAD,`in vec2 v;uniform float T;uniform vec3 J;out vec4 O;
   void main(){
-    vec2 p=(v-0.5)*vec2(1.18,1.0);
-    float d=length(p);
-    vec3 galleryCenter=vec3(0.976,0.970,0.955);
-    vec3 warmLinen=vec3(0.922,0.906,0.874);
-    float halo=smoothstep(1.06,0.0,d);
-    vec3 col=mix(warmLinen,galleryCenter,halo*0.84+0.16);
-    float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
-    col+=(n-0.5)*0.007;
+    vec2 p=(v-0.5)*vec2(1.16,1.0);
+    float d=length(p-vec2(-0.05,0.12));
+    vec3 keyLight=vec3(0.985,0.984,0.992);
+    vec3 roomAlabaster=vec3(0.961,0.957,0.973);
+    vec3 edgeShade=vec3(0.916,0.912,0.932);
+    float halo=smoothstep(1.12,0.0,d)+0.006*sin(T*0.5);
+    vec3 col=mix(edgeShade,roomAlabaster,smoothstep(1.22,0.18,d));
+    col=mix(col,keyLight,clamp(halo*0.72,0.0,1.0));
+
+    vec2 wp=(v-vec2(0.52+J.x*0.42,0.50+J.y*0.40))*vec2(2.6,1.45);
+    float wallAo=exp(-dot(wp,wp)*2.1)*(0.042-J.z*0.005);
+
+    vec2 fp=(v-vec2(0.515+J.x*0.42,0.145))*vec2(1.75,6.8);
+    float floorAo=exp(-dot(fp,fp)*2.2)*0.048;
+
+    float sh=wallAo+floorAo;
+    col-=vec3(sh*0.96,sh*0.96,sh*0.92);
     O=vec4(col,1.0);
-  }`,[]);
-const wordP=program(`layout(location=0) in vec2 a;uniform vec4 W;uniform vec4 B;uniform float A;uniform vec3 L;out vec2 v;
+  }`,['T','J']);
+
+const wordP=program(`layout(location=0) in vec2 a;uniform vec4 W;uniform vec4 B;uniform float A;uniform vec3 L;out vec2 v;out float fade;out float uvY;out float curveZ;
   void main(){
     float t=(a.x-.5)*W.x+W.y;
-    float th=clamp(t/${RADIUS.toFixed(1)},-1.45,1.45);
-    float x=${RADIUS.toFixed(1)}*sin(th),z=${RADIUS.toFixed(1)}*(1.-cos(th))*.82;
-    float y=(a.y-.5)*L.x+L.y-L.z-3.6*pow(smoothstep(.8,8.,t),1.25)-.012*t*t;
+    float th=clamp(t/${RADIUS.toFixed(1)},-1.34,1.34);
+    float x=${RADIUS.toFixed(1)}*sin(th);
+    float z=${RADIUS.toFixed(1)}*(1.-cos(th))*.82;
+    float y=(a.y-.5)*L.x+L.y-L.z-3.1*pow(smoothstep(.85,8.,t),1.25)-.009*t*t;
     v=vec2(mix(B.x,B.z,a.x),mix(B.w,B.y,a.y));
+    uvY=a.y;
+    curveZ=cos(th);
+    fade=1.0-smoothstep(0.52,1.28,abs(th));
     gl_Position=vec4(x*${FOCAL.toFixed(2)}/A,y*${FOCAL.toFixed(2)},0.,${CAM.toFixed(1)}-z);
-  }`,`in vec2 v;uniform sampler2D T;out vec4 O;void main(){float a=texture(T,v).a;O=vec4(vec3(0.078,0.082,0.098)*a,a);}`,['W','B','A','L','T']);
-const dotP=program(`layout(location=0) in vec4 a;uniform float S,H,P;out float k;out float r;
-  void main(){k=a.w;float y=fract(a.y+S*.010*(.4+a.z))*2.3-1.15;float x=fract(a.x+H*(a.w>.5?.028:.003))*2.4-1.2+.024*sin(S*.18+a.z*9.);
-    gl_Position=vec4(x,y,0,1);gl_PointSize=(a.w>.5?4.+a.z*11.:4.+a.z*18.)*P;r=S*.5+a.z*7.+H;}`,
-  `in float k;in float r;out vec4 O;void main(){vec2 p=gl_PointCoord-.5;
-    if(k>.5){float c=cos(r),s=sin(r);p=mat2(c,-s,s,c)*p;float a=step(max(abs(p.x),abs(p.y)),.28);O=vec4(vec3(0.08,0.085,0.10)*a*0.55,a*0.55);}
-    else{float a=smoothstep(.5,.12,length(p))*.72;O=vec4(vec3(1.0)*a,a);}}`,['S','H','P']);
+  }`,`in vec2 v;in float fade;in float uvY;in float curveZ;uniform sampler2D T;out vec4 O;
+  void main(){
+    float a=texture(T,v).a;
+    float topLight=smoothstep(0.15,0.95,uvY);
+    vec3 baseInk=vec3(0.090,0.094,0.110);
+    vec3 litInk=vec3(0.220,0.226,0.255);
+    vec3 faceCol=mix(baseInk,litInk,topLight*0.58+curveZ*0.42);
+    float faceAlpha=a*fade*0.86;
+    O=vec4(faceCol*faceAlpha,faceAlpha);
+  }`,['W','B','A','L','T']);
+
+const dotP=program(`layout(location=0) in vec4 a;uniform float S,H,P;out float k;out float r;out float d;
+  void main(){
+    k=a.w;d=a.z;
+    float y=fract(a.y+S*.008*(.35+a.z))*2.3-1.15;
+    float x=fract(a.x+H*(a.w>.5?.022:.0025))*2.4-1.2+.02*sin(S*.16+a.z*9.);
+    gl_Position=vec4(x,y,0,1);
+    gl_PointSize=(a.w>.5?3.0+a.z*7.5:3.5+a.z*12.)*P;
+    r=S*.4+a.z*7.+H;
+  }`,
+  `in float k;in float r;in float d;out vec4 O;
+  void main(){
+    vec2 p=gl_PointCoord-.5;
+    if(k>.5){
+      float c=cos(r),s=sin(r);p=mat2(c,-s,s,c)*p;
+      float a=step(max(abs(p.x),abs(p.y)),.24)*(0.18+d*0.16);
+      O=vec4(vec3(0.09,0.094,0.11)*a,a);
+    }else{
+      float a=smoothstep(.5,.12,length(p))*(0.42+d*0.18);
+      O=vec4(vec3(1.0)*a,a);
+    }
+  }`,['S','H','P']);
+
 const jellyP=program(`uniform mat3 M;out vec2 v;void main(){vec2 c=vec2((gl_VertexID<<1)&2,gl_VertexID&2);if(gl_VertexID==3)c=vec2(2,2);c*=.5;v=vec2(c.x,1.-c.y);gl_Position=vec4((M*vec3(c-.5,1.)).xy,0,1);}`,
-  `in vec2 v;uniform sampler2D T;out vec4 O;void main(){
+  `in vec2 v;uniform sampler2D T;out vec4 O;
+  void main(){
     vec2 px=1.0/vec2(textureSize(T,0));
     vec3 c=texture(T,v).rgb;
     vec3 blur=(
@@ -138,30 +340,33 @@ const jellyP=program(`uniform mat3 M;out vec2 v;void main(){vec2 c=vec2((gl_Vert
     vec3 sharp=clamp(c+(c-blur)*1.45,0.0,1.0);
     float d=c.g-max(c.r,c.b);
     float edge=smoothstep(0.0,0.06,v.x)*smoothstep(1.0,0.94,v.x)*smoothstep(0.0,0.05,v.y)*smoothstep(1.0,0.95,v.y);
-    float a=(1.-smoothstep(.05,.33,d))*edge;
-    sharp.g=min(sharp.g,max(sharp.r,sharp.b)*.90);
+    float a=(1.-smoothstep(.042,.30,d))*edge;
+    sharp.g=min(sharp.g,max(sharp.r,sharp.b)*.86);
+    float rim=smoothstep(0.90,0.16,a)*a;
+    sharp+=vec3(0.08,0.07,0.08)*rim;
     sharp=pow(sharp,vec3(0.95));
-    O=vec4(sharp*a,a);}`,['M','T']);
+    O=vec4(sharp*a,a);
+  }`,['M','T']);
 
-const ROW=512,EM=440,atlas=document.createElement('canvas');atlas.width=4096;atlas.height=ROW*WORDS.length;
+const ROW=256,EM=184,atlas=document.createElement('canvas');atlas.width=2048;atlas.height=ROW*WORDS.length;
 let layout=[];
 function drawAtlas(){
   const x=atlas.getContext('2d');x.clearRect(0,0,atlas.width,atlas.height);
-  x.font=`700 ${EM}px "Anton","Impact","Arial Narrow",sans-serif`;
+  x.font=`700 ${EM}px "Manrope","Segoe UI",sans-serif`;
   x.textBaseline='alphabetic';x.fillStyle='#000';x.textAlign='left';
   if('letterSpacing' in x)x.letterSpacing='8px';
   let c=0;layout=[];
   WORDS.forEach((w,i)=>{
-    const m=x.measureText(w).width+16;x.fillText(w,8,i*ROW+EM*.92+6);
-    const uW=m/EM*.86;layout.push({len:uW,c:c+uW/2,u:m/atlas.width,top:i/WORDS.length,bot:(i+1)/WORDS.length});c+=uW+GAP;
+    const m=x.measureText(w).width+24;x.fillText(w,12,i*ROW+EM*.88+10);
+    const uW=m/EM*.88;layout.push({len:uW,c:c+uW/2,u:m/atlas.width,top:i/WORDS.length,bot:(i+1)/WORDS.length});c+=uW+GAP;
   });
 }
+
 const tex=(unit,filter)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t};
 const tWords=tex(1,gl.LINEAR_MIPMAP_LINEAR),tJelly=tex(2,gl.LINEAR);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,255,0,255]));
-const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
 
 function loadWithFallback(primary,fallback){
   return new Promise(r=>{
@@ -176,17 +381,16 @@ function loadWithFallback(primary,fallback){
   });
 }
 
-const cols=64,ribbon=new Float32Array((cols+1)*4);
+const cols=44,ribbon=new Float32Array((cols+1)*4);
 for(let i=0;i<=cols;i++){ribbon.set([i/cols,0,i/cols,1],i*4)}
 const vaoW=gl.createVertexArray();gl.bindVertexArray(vaoW);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,ribbon,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-const dots=[];let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-for(let i=0;i<28;i++)dots.push(rnd(),rnd(),rnd(),i%4?0:1);
+const dots=[];let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+for(let i=0;i<16;i++)dots.push(rnd(),rnd(),rnd(),i%4?0:1);
 const vaoD=gl.createVertexArray();gl.bindVertexArray(vaoD);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dots),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
 const vaoE=gl.createVertexArray();
 
-const video=document.createElement('video');
-video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';
-video.playbackRate=0.85;
+const video=$('jellyVid');
+video.playbackRate=1.0;
 video.src=VIDEO_LOCAL;
 video.onerror=()=>{
   if(video.src.indexOf('intro-jelly.mp4')!==-1){
@@ -196,110 +400,147 @@ video.onerror=()=>{
   }
 };
 
-let videoFrameDirty=false;
-if('requestVideoFrameCallback' in video){
-  const onVideoFrame=()=>{
-    if(disposed)return;
-    videoFrameDirty=true;
-    video.requestVideoFrameCallback(onVideoFrame);
-  };
-  video.requestVideoFrameCallback(onVideoFrame);
+let W=1,H=1,asp=1,lastT=-1,lastUploadMs=0;
+function size(){
+  if(disposed)return;
+  W=Math.max(1,Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,1.25)));
+  H=Math.max(1,Math.round(cv.clientHeight*Math.min(devicePixelRatio||1,1.25)));
+  cv.width=W;cv.height=H;asp=W/H;
+  gl.viewport(0,0,W,H);
 }
-
-let W=1,H=1,dpr=1,asp=1,lastT=-1;
-function size(){if(disposed)return;dpr=Math.min(devicePixelRatio||1,2);W=Math.round(cv.clientWidth*dpr);H=Math.round(cv.clientHeight*dpr);cv.width=W;cv.height=H;asp=W/H;gl.viewport(0,0,W,H)}
-addEventListener('resize',size);
+addEventListener('resize',size,{passive:true});
 
 function pushVideo(){
   if(video.readyState<2)return;
-  if(!videoFrameDirty && video.currentTime===lastT)return;
-  videoFrameDirty=false;
+  if(video.currentTime===lastT)return;
   lastT=video.currentTime;
   try{
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tJelly);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
   }catch(_){}
 }
+const elC1=$('c1'),elC2=$('c2'),elP1=$('p1'),elP2=$('p2'),elFill=$('progressFill'),elLbl=$('loadLabel'),elPct=$('loadPct');
+const matJelly=new Float32Array(9);
 
 function draw(s,sec){
   pushVideo();
   const n=WORDS.length,span=STEP*(n-1),k=clamp(s/span)*(n-1),i=Math.min(n-2,Math.floor(k)),f=k-i;
   const c0=layout[i].c,c1=layout[i+1].c,head=c0+(c1-c0)*ease(f);
-  const sink=ease(smooth(span+.015,span+.105,s))*6;
-  const grow=ease(smooth(span+.08,span+.22,s)),side=smooth(.76,.82,s)-2*smooth(.88,.94,s);
+  const sink=ease(smooth(span+.015,span+.11,s))*5.5;
+  const grow=ease(smooth(span+.08,span+.22,s));
+  const side=smooth(.74,.82,s)-2*smooth(.87,.94,s);
+  const exitZoom=ease(smooth(.94,1.0,s))*0.09;
+  const ox=(mx*.024+side*.30*Math.min(1,asp));
 
-  gl.disable(gl.BLEND);gl.useProgram(skyP.p);gl.bindVertexArray(vaoE);gl.drawArrays(gl.TRIANGLES,0,3);
+  const pulsePhase=sec*1.55;
+  const pulse=Math.sin(pulsePhase);
+  const thrust=Math.max(0,Math.sin(pulsePhase-0.55));
+  const h=(.96+grow*.34+exitZoom)*clamp(.62+asp*.4,.6,1)*(1+.024*pulse);
+  const w=h*(1080/1920)/asp*(.96-.030*pulse+.025*Math.cos(s*10));
+  const roll=(.062*Math.sin(s*10.5+.4)+.020*Math.sin(sec*.48)-mx*.05)*(1+grow*.26);
+  const co=Math.cos(roll),si=Math.sin(roll);
+  const oy=.034+.020*thrust+.013*Math.sin(sec*.7)+my*.020-grow*.070;
+
+  gl.disable(gl.BLEND);gl.useProgram(skyP.p);gl.bindVertexArray(vaoE);gl.uniform1f(skyP.u.T,sec);gl.uniform3f(skyP.u.J,ox,oy,pulse);gl.drawArrays(gl.TRIANGLES,0,3);
 
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  gl.useProgram(dotP.p);gl.bindVertexArray(vaoD);gl.uniform1f(dotP.u.S,sec);gl.uniform1f(dotP.u.H,head*.1+s*4);gl.uniform1f(dotP.u.P,dpr*H/dpr/900);gl.drawArrays(gl.POINTS,0,28);
+  gl.useProgram(dotP.p);gl.bindVertexArray(vaoD);gl.uniform1f(dotP.u.S,sec);gl.uniform1f(dotP.u.H,head*.09+s*3.6);gl.uniform1f(dotP.u.P,H/900);gl.drawArrays(gl.POINTS,0,16);
 
   gl.useProgram(wordP.p);gl.bindVertexArray(vaoW);gl.uniform1i(wordP.u.T,1);gl.uniform1f(wordP.u.A,asp);
-  const hs=clamp(asp*.58,.26,1);gl.uniform3f(wordP.u.L,hs,.19+.1*(1-hs),sink);
-  layout.forEach(w=>{const t=w.c-head;if(Math.abs(t)>24)return;
-    gl.uniform4f(wordP.u.W,w.len*hs,t*hs,0,0);gl.uniform4f(wordP.u.B,0,w.top,w.u,w.bot);gl.drawArrays(gl.TRIANGLE_STRIP,0,(cols+1)*2)});
+  const hs=clamp(asp*.42,.24,.68);gl.uniform3f(wordP.u.L,hs,.19+.08*(1-hs),sink);
+  for(let idx=0;idx<layout.length;idx++){
+    const wItem=layout[idx],t=wItem.c-head;
+    if(Math.abs(t)>24)continue;
+    gl.uniform4f(wordP.u.W,wItem.len*hs,t*hs,0,0);
+    gl.uniform4f(wordP.u.B,0,wItem.top,wItem.u,wItem.bot);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,(cols+1)*2);
+  }
 
   gl.useProgram(jellyP.p);gl.bindVertexArray(vaoE);gl.uniform1i(jellyP.u.T,2);
-  const h=(.98+grow*.40)*clamp(.62+asp*.4,.6,1),w=h*(1080/1920)/asp*(.94+.06*Math.cos(s*12+sec*.6));
-  const roll=(.08*Math.sin(s*11+.4)+.025*Math.sin(sec*.48))*(1+grow*.4),co=Math.cos(roll),si=Math.sin(roll);
-  const ox=(mx*.020+side*.34*Math.min(1,asp)),oy=.03+.020*Math.sin(sec*.75)+my*.020-grow*.09;
-  gl.uniformMatrix3fv(jellyP.u.M,false,[w*2*co,w*2*si*asp,0,-h*2*si/asp,h*2*co,0,ox,oy,1]);
+  matJelly[0]=w*2*co;matJelly[1]=w*2*si*asp;matJelly[2]=0;
+  matJelly[3]=-h*2*si/asp;matJelly[4]=h*2*co;matJelly[5]=0;
+  matJelly[6]=ox;matJelly[7]=oy;matJelly[8]=1;
+  gl.uniformMatrix3fv(jellyP.u.M,false,matJelly);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   ui(s);
 }
 
-let lastPct=-1;
+let lastPct=-1,lastUiS=-1;
 function ui(s){
-  const op=(a,b,c,d)=>smooth(a,b,s)*(1-smooth(c,d,s));
-  $('c1').style.opacity=1-smooth(.10,.18,s);
-  $('c2').style.opacity=op(.18,.26,.58,.66);
-  const a=op(.70,.76,.83,.88),b=op(.89,.94,1.1,1.2);
-  $('p1').style.opacity=a;$('p1').style.transform=`translate3d(0,calc(-50% + ${(1-a)*16}px),0)`;
-  $('p2').style.opacity=b;$('p2').style.transform=`translate3d(0,calc(-50% + ${(1-b)*16}px),0)`;
-  $('progressFill').style.transform=`scaleX(${s.toFixed(4)})`;
+  if(Math.abs(s-lastUiS)>0.0008){
+    lastUiS=s;
+    const op=(a,b,c,d)=>smooth(a,b,s)*(1-smooth(c,d,s));
+    const c1In=1-smooth(.11,.19,s);
+    const c2In=op(.19,.27,.58,.66);
+    elC1.style.opacity=c1In.toFixed(3);
+    elC1.style.transform=`translate3d(0,${((1-c1In)*-100).toFixed(1)}%,0)`;
+    elC2.style.opacity=c2In.toFixed(3);
+    elC2.style.transform=`translate3d(0,${((1-c2In)*100).toFixed(1)}%,0)`;
+
+    const a=op(.70,.76,.83,.88),b=op(.89,.94,1.1,1.2);
+    elP1.style.opacity=a.toFixed(3);
+    elP1.style.transform=`translate3d(0,calc(-50% + ${((1-a)*16).toFixed(1)}px),0)`;
+    elP2.style.opacity=b.toFixed(3);
+    elP2.style.transform=`translate3d(0,calc(-50% + ${((1-b)*16).toFixed(1)}px),0)`;
+
+    elFill.style.transform=`scale3d(${s.toFixed(4)},1,1)`;
+  }
+
   const pct=Math.min(100,Math.round(s*100));
   if(pct!==lastPct){
     lastPct=pct;
-    $('loadText').textContent=pct>=99
-      ?'Listening room ready'
-      :`Preparing your listening room · ${pct}%`;
+    elLbl.textContent=pct>=99?'Ready':(pct>60?'Opening room':'Loading library');
+    elPct.textContent=pct+'%';
   }
 }
 
-let target=0,now=0,mx=0,my=0,tmx=0,tmy=0,prevTs=0,elapsedTotal=0;
-addEventListener('wheel',(e)=>{
-  if(e.deltaY>0)target=clamp(target+e.deltaY*0.00018);
-},{passive:true});
+let target=0,now=0,nowVel=0;
+let mx=0,my=0,vx=0,vy=0,tmx=0,tmy=0;
+let prevTs=0,elapsedTotal=0;
 addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth*2-1;tmy=1-e.clientY/innerHeight*2},{passive:true});
+
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    prevTs=0;
+    if(!disposed && !rafId)rafId=requestAnimationFrame(loop);
+  }
+});
 
 function loop(t){
   if(disposed)return;
+  if(document.hidden){rafId=0;return;}
   if(!prevTs)prevTs=t;
   const dt=Math.min((t-prevTs)/1000,0.05);
   prevTs=t;
   elapsedTotal+=dt;
 
-  // Base unhurried glide (~11.5s), accelerating smoothly once C# backend signals readiness after min 6.5s showcase
-  const rate=(backendReady && elapsedTotal>6.5) ? (1/4.2) : (1/12.5);
+  const rate=(backendReady && elapsedTotal>4.8) ? (1/3.0) : (1/9.8);
   target=clamp(target+dt*rate);
 
-  if(now>=0.992 && (backendReady || elapsedTotal>13.5)){
+  if(now>=0.992 && (backendReady || elapsedTotal>10.8)){
     cleanupAndEnter();
   }
 
-  const kEase=calm?1:(1-Math.exp(-dt*6.0));
-  const mEase=1-Math.exp(-dt*4.5);
-  now+=(target-now)*kEase;
-  mx+=(tmx-mx)*mEase;
-  my+=(tmy-my)*mEase;
+  if(calm){
+    now=target;mx=tmx;my=tmy;
+  }else{
+    const fNow=(target-now)*46 - nowVel*13.6;
+    nowVel+=fNow*dt;
+    now+=nowVel*dt;
+
+    const fx=(tmx-mx)*28 - vx*9.5;
+    const fy=(tmy-my)*28 - vy*9.5;
+    vx+=fx*dt;vy+=fy*dt;
+    mx+=vx*dt;my+=vy*dt;
+  }
 
   draw(now,t/1000);
   rafId=requestAnimationFrame(loop);
 }
 
-
 const fontReady=Promise.race([
-  document.fonts.load(`700 ${EM}px "Anton"`),
-  new Promise(r=>setTimeout(r,500))
+  document.fonts.ready,
+  new Promise(r=>setTimeout(r,200))
 ]);
 
 Promise.all([
@@ -309,7 +550,6 @@ Promise.all([
   drawAtlas();
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tWords);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);
-  if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);
   if(still){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tJelly);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,still)}
   if(!calm)video.play().catch(()=>{});
   size();rafId=requestAnimationFrame(loop);
